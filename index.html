@@ -829,7 +829,7 @@ function listen(){if(!SRec)return false;try{REC&&REC.abort()}catch(e){}
   r.onend=()=>{const was=REC===r;V.listening=false;REC=null;refreshSheet();if(was&&(V.text||'').trim())ACT.vparse(null,true)};
   try{r.start();V.listening=true;refreshSheet();return true}catch(e){return false}}
 function micHelp(){const inClaude=window.top!==window;return{title:'Mic ki ijazat',html:()=>`<div class="ur" style="text-align:right;margin-top:12px">
-  ${inClaude?`<p><b>Claude کے اندر کھلی ہوئی ایپ میں مائیک نہیں چلتا۔</b> اپنا GitHub والا لنک Safari میں کھولیں۔</p>`:''}
+  ${inClaude?`<p><b>سب سے آسان:</b> لکھنے والے خانے پر ٹیپ کریں، پھر iPhone کے <b>کی بورڈ کا 🎤 بٹن</b> دبا کر بولیں۔ یہ ہر جگہ چلتا ہے۔</p>`:''}
   <p>ایک بار یہ سیٹنگ کر دیں، پھر ہر بار اجازت نہیں مانگے گا:</p>
   <p>1۔ iPhone کی <b>Settings → General → Keyboard</b> میں <b>Enable Dictation</b> آن کریں۔</p>
   <p>2۔ <b>Settings → Apps → Safari → Microphone</b> میں <b>Allow</b> چنیں (Ask نہیں)۔</p>
@@ -1973,7 +1973,7 @@ const ACT={
   iper:b=>{if(b.dataset.k){IPK=b.dataset.k;renderInv();$('#iscroll').scrollTop=0}},
   invmic:()=>{stopCD();V={text:'',items:[],busy:false,listening:false,mode:'inv'};openSheet(voiceSheet());if(SRec&&window.top===window){if(!listen())openSheet(micHelp())}else if(DICT){ACT.dict()}else{const t=document.getElementById('vtext');t&&t.focus()}},
   mic:()=>{if(INVOPEN)return ACT.invmic();stopCD();V={text:'',items:[],busy:false,listening:false};openSheet(voiceSheet());if(SRec&&window.top===window){if(!listen())openSheet(micHelp())}else if(DICT){ACT.dict()}else{const t=document.getElementById('vtext');t&&t.focus()}},
-  vlisten:()=>{stopCD();if(V.listening){stopListen();return}if(window.top!==window||!listen())openSheet(micHelp())},
+  vlisten:()=>{stopCD();if(V.listening){if(REC)stopListen();else if(DICT)ACT.dict();else{V.listening=false;refreshSheet()}return}if(window.top===window&&listen())return;if(DICT)return ACT.dict();const t=document.getElementById('vtext');if(t){t.focus();toast('Keyboard ka 🎤 dabayein aur bolein')}else openSheet(micHelp())},
   vlang:b=>{VLANG=b.dataset.l;try{localStorage.setItem('hk_vlang',VLANG)}catch(e){}refreshSheet()},
   vcancel:()=>{stopCD();refreshSheet()},
   dict:async()=>{if(!DICT)return;if(V.listening){V.listening=false;try{await DICT.stop()}catch(e){}refreshSheet();return}
