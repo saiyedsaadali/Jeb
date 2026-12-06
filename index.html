@@ -446,7 +446,7 @@ async function flush(){
   flushing=false}
 async function connect(){
   for(let i=0;i<20&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,250));
-  if(!window.claude||!window.claude.use){setSync('local');return}
+  if(!window.claude||!window.claude.use){setSync('local');if(window.top===window&&gStart()){renderInv();refreshSheet();render()}return}
   try{
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     claude.use('sample').then(s=>{SAMPLE=s}).catch(()=>{});
@@ -1134,7 +1134,7 @@ const mrow=(act,icon,t,s,extra='')=>`<button class="li" data-act="${act}" ${extr
 function menuSheet(){return{title:'Menu',live:true,html:()=>`<div class="appsw" role="group" aria-label="Choose app"><button data-act="appmode" data-v="jeb" class="${INVOPEN||GOLDOPEN||TRVOPEN?'':'on'}">${ic('wallet')}<span><b>Jeb</b><i>Paisa, wallets</i></span></button><button data-act="appmode" data-v="inv" class="${INVOPEN&&!GOLDOPEN&&!TRVOPEN?'on':''}">${ic('trend')}<span><b>Jeb Invest</b><i>Shares, PSX</i></span></button><button data-act="appmode" data-v="gold" class="${GOLDOPEN&&!TRVOPEN?'on':''}">${ic('coins')}<span><b>Jeb Gold</b><i>Sona, rate</i></span></button><button data-act="appmode" data-v="trv" class="${TRVOPEN?'on':''}">${ic('plane')}<span><b>Jeb Travel</b><i>Kiraya, hotels</i></span></button></div><p class="mut sm" style="margin:6px 4px 0">Jo chunein, app agli baar wahi khulegi.</p><div class="list" style="margin-top:12px">${mrow('users','user',esc(prof().name||'Me'),'Users, login aur PIN')}${mrow('accounts','wallet','Wallets','Wallets aur log kholein, badlein ya chhupayein')}${mrow('cats','tag','Categories','Add karein, naam badlein ya hatayein')}${mrow('match','check','Match balances','Har account ka asal balance set karein')}${mrow('chat','chat','Jeb AI','Apne hisaab ke baare mein poochein')}${mrow('hist','hist','History','Saari entries','data-m=""')}</div>
   <div class="list"><label class="li" style="cursor:pointer">${ic('up','mut')}<span class="grow"><div class="t">Upload file</div><div class="s">HysabKytab Excel / CSV file</div></span><input type="file" accept=".csv,.xlsx,.xls,text/csv" data-chg="import" style="position:absolute;opacity:0;width:1px;height:1px"></label>
   <button class="li" data-act="export">${ic('down','mut')}<span class="grow"><div class="t">Download file</div><div class="s">HysabKytab jaisi file, Excel mein khulti he</div></span></button></div>
-  ${themeCtl()}${zoomCtl()}<div class="list">${GM?mrow('drvnow','cloud','Google Drive',esc(drvStatus())):''}${mrow('settings2','gear','Settings','Passcode, currency, backup, wipe data')}</div>`}}
+  ${themeCtl()}${zoomCtl()}<div class="list">${GSTAND?mrow('glogin','user',GEMAIL&&gReady()?'Google: '+esc(GEMAIL):'Google se login','Data aap ki Google Drive mein, trades Gmail se'):''}${GM?mrow('drvnow','cloud','Google Drive',esc(drvStatus())):''}${mrow('settings2','gear','Settings','Passcode, currency, backup, wipe data')}</div>`}}
 function accountsSheet(){return{title:'Accounts',live:true,html:()=>{const b=bal();
   return `<div class="btns" style="margin-top:12px"><button class="btn" data-act="addacc">${ic('plus')} NEW WALLET</button></div>`+[['Cash & wallets','cash'],['Banks','bank'],['People','person']].map(([t,k])=>{const l=S.accounts.filter(a=>a.kind===k);if(!l.length)return '';
    return `<div class="dh">${t}</div><div class="list" style="margin-top:8px">${l.map(a=>{const v=b[a.id]||0;return `<button class="li" data-act="account" data-id="${esc(a.id)}">${accAv(a)}<span class="grow"><div class="t">${esc(a.name)}${a.hidden?' <span class="mut sm">(hidden)</span>':''}</div><div class="s">${k==='person'?(v>0?'Aap ka udhaar':v<0?'Aap pe udhaar':'Barabar'):'Balance'}</div></span><b class="num ${v<0&&k!=='person'?'red':''}">${fm(k==='person'?Math.abs(v):v)}</b></button>`}).join('')}</div>`}).join('')}}}
@@ -1607,17 +1607,69 @@ async function gmSync(all){if(!GM)return toast('Gmail yahan available nahi');if(
     if(!ok)return;const r=list.length?applyContract(list):{add:0,upd:0};for(const d of newD)I.trades.push(d);
     for(const id of done)seen.add(id);for(const d of divs)seen.add(d.gm);I.gm.seen=[...seen].slice(-800);I.gm.since=addDays(today(),-3);
     closeAll();if(!INVOPEN)openInv();save();toast(`${r.add} new trades · ${r.upd} updated · ${newD.length} dividends`)}
-  catch(e){st.remove();const c=e&&e.code;toast(c==='needs_reauth'?'Gmail dobara connect karein (claude.ai Settings → Connectors)':c==='server_not_connected'?'Gmail connector add karein (claude.ai Settings → Connectors)':c==='not_in_manifest'||c==='approval_required'?'Gmail ki ijazat nahi mili':'Gmail se nahi mila. Thodi der baad try karein.')}
+  catch(e){st.remove();const c=e&&e.code;toast(c==='g_login'?'Pehle Google se login karein':c==='g_http'?'Gmail ki ijazat nahi mili (Google login dobara karein)':c==='needs_reauth'?'Gmail dobara connect karein (claude.ai Settings → Connectors)':c==='server_not_connected'?'Gmail connector add karein (claude.ai Settings → Connectors)':c==='not_in_manifest'||c==='approval_required'?'Gmail ki ijazat nahi mili':'Gmail se nahi mila. Thodi der baad try karein.')}
   finally{GMBUSY=false}}
+/* ---------- Standalone (GitHub Pages): Google login -> Drive + Gmail via Google APIs ---------- */
+const GCID='23050720556-6jehhsii1tmkv5anr4vf720ld29m54p2.apps.googleusercontent.com';
+const GSCOPE='openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/gmail.readonly';
+const GAPI='https://www.googleapis.com/';
+let GSTAND=false,GTOK=null,GTEXP=0,GEMAIL='',GTC=null,GAFTER=null,GSKIP=false;
+try{const t=JSON.parse(localStorage.getItem('hk_gtok')||'null');if(t){GTOK=t.t;GTEXP=+t.e||0;GEMAIL=t.m||''}}catch(e){}
+const gReady=()=>!!GTOK&&Date.now()<GTEXP-60000;
+const gOn=()=>/apps\.googleusercontent\.com$/.test(GCID);
+function gLib(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=rej;document.head.appendChild(s)})}
+function gClient(){if(GTC||!(window.google&&google.accounts&&google.accounts.oauth2))return;
+  GTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,include_granted_scopes:true,
+    callback:async r=>{if(!r||!r.access_token){GAFTER=null;toast('Google login nahi hua');return}
+      GTOK=r.access_token;GTEXP=Date.now()+(+r.expires_in||3600)*1000;
+      try{const u=await(await fetch(GAPI+'oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+GTOK}})).json();if(u&&u.email)GEMAIL=u.email}catch(e){}
+      try{localStorage.setItem('hk_gtok',JSON.stringify({t:GTOK,e:GTEXP,m:GEMAIL}))}catch(e){}
+      DRVMSG='';gBar();render();renderInv();refreshSheet();
+      const f=GAFTER;GAFTER=null;if(f)f();else drvLoad()},
+    error_callback:()=>{GAFTER=null;gBar()}})}
+function gLogin(after){if(after)GAFTER=after;if(!GTC){gLib().then(gClient).catch(()=>{});toast('Google load ho raha hai, ek second baad dobara tap karein');return}
+  GTC.requestAccessToken(GEMAIL?{prompt:'',login_hint:GEMAIL}:{prompt:'select_account'})}
+function gLogout(){try{GTOK&&google.accounts.oauth2.revoke(GTOK,()=>{})}catch(e){}GTOK=null;GTEXP=0;GEMAIL='';try{localStorage.removeItem('hk_gtok')}catch(e){}DRVMSG='';gBar();render();refreshSheet();toast('Google se logout ho gaya')}
+function gNeed(after){if(!GSTAND||gReady())return false;gLogin(after);return true}
+function gBar(){let b=document.getElementById('gbar');const show=GSTAND&&!gReady()&&!GSKIP;
+  if(!show){b&&b.remove();return}
+  if(!b){b=document.createElement('div');b.id='gbar';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:90;background:light-dark(#fff,#1d2626);color:light-dark(#16201f,#e6eeee);box-shadow:0 6px 24px rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;width:min(380px,94vw);font-size:14px';document.body.appendChild(b)}
+  b.innerHTML=`<span style="flex:1">${GEMAIL?'Google ('+esc(GEMAIL)+') se dobara connect karein, taake Drive mein save ho':'Google se login karein: data aap ki Google Drive mein save hoga, Gmail se trades aayenge'}</span><button class="btn" id="gbgo" style="padding:8px 14px;width:auto;flex:none;margin:0">${GEMAIL?'Connect':'Login'}</button><button id="gbx" style="background:none;border:0;color:inherit;font-size:20px;padding:4px" aria-label="Close">×</button>`;
+  b.querySelector('#gbgo').onclick=()=>gLogin();b.querySelector('#gbx').onclick=()=>{GSKIP=true;gBar()}}
+function gStart(){if(!gOn())return false;GSTAND=true;GM=GSHIM;gLib().then(gClient).catch(()=>{});gBar();
+  setInterval(()=>{if(!gReady()&&!document.getElementById('gbar')&&!GSKIP)gBar()},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){GSKIP=false;gBar();if(gReady())drvLoad()}});return true}
+async function gFetch(url,opt={}){if(!gReady())throw{code:'g_login'};const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+GTOK}});
+  if(r.status===401){GTOK=null;gBar();throw{code:'g_login'}}if(!r.ok)throw{code:'g_http',status:r.status};return r}
+function bytesB64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+const gQ=q=>String(q||'').replace(/\btitle\b/g,'name').replace(/parentId = '([^']+)'/g,"'$1' in parents");
+const GSHIM={
+  async listTools(){return{fileArgs:true}},
+  async callTool(server,tool,inp){inp=inp||{};
+    if(server===DRV){
+      if(tool==='search_files'){const u=new URL(GAPI+'drive/v3/files');u.searchParams.set('q',gQ(inp.query));u.searchParams.set('pageSize',String(inp.pageSize||20));u.searchParams.set('fields','files(id,name)');u.searchParams.set('spaces','drive');if(inp.orderBy)u.searchParams.set('orderBy',inp.orderBy);
+        const j=await(await gFetch(u)).json();return{payload:{files:(j.files||[]).map(f=>({id:f.id,title:f.name}))}}}
+      if(tool==='create_file'){const meta={name:inp.title,mimeType:inp.contentMimeType,...(inp.parentId?{parents:[inp.parentId]}:{})};
+        if(inp.contentMimeType==='application/vnd.google-apps.folder'){const j=await(await gFetch(GAPI+'drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(meta)})).json();return{payload:{id:j.id}}}
+        let body=inp.textContent;if(body==null&&inp.base64Content&&inp.base64Content.$file)body=inp.base64Content.$file.data;
+        const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));fd.append('file',body instanceof Blob?body:new Blob([String(body??'')],{type:inp.contentMimeType||'application/json'}));
+        const j=await(await gFetch(GAPI+'upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd})).json();return{payload:{id:j.id}}}
+      if(tool==='download_file_content'){const b=await(await gFetch(GAPI+'drive/v3/files/'+encodeURIComponent(inp.fileId)+'?alt=media')).arrayBuffer();return{payload:{blob:bytesB64(new Uint8Array(b))}}}
+      if(tool==='trash_file'){await gFetch(GAPI+'drive/v3/files/'+encodeURIComponent(inp.fileId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});return{payload:{}}}}
+    if(server==='Gmail'){
+      if(tool==='search_threads'){const u=new URL(GAPI+'gmail/v1/users/me/messages');u.searchParams.set('q',inp.query||'');u.searchParams.set('maxResults',String(inp.pageSize||50));if(inp.pageToken)u.searchParams.set('pageToken',inp.pageToken);
+        const j=await(await gFetch(u)).json();return{payload:{threads:(j.messages||[]).map(m=>({messages:[{id:m.id}]})),nextPageToken:j.nextPageToken}}}
+      if(tool==='get_message'){const j=await(await gFetch(GAPI+'gmail/v1/users/me/messages/'+encodeURIComponent(inp.messageId)+'?format=raw')).json();return{payload:{raw:j.raw}}}}
+    throw{code:'not_in_manifest'}}};
 /* ---------- Google Drive: one new "Jeb data <profile> <rev>.json" per save in folder "Jeb"; load the newest if newer than this phone ---------- */
 const DRV='Google Drive';let DRVT=null,DRVBUSY=false,DRVLAST=0,DRVMSG='';
 const drvKey=()=>'Jeb data '+PID+' ';
-function drvStatus(){let t=0;try{t=+localStorage.getItem(skey('hk_drvat'))||0}catch(e){}return DRVMSG||(t?'Saved '+dLabel(ymd(new Date(t)))+', '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · tap to save now':'Data Drive mein save hota hai · tap to save now')}
+function drvStatus(){if(GSTAND&&!gReady()&&!DRVMSG)return 'Google se login karein · tap karein';let t=0;try{t=+localStorage.getItem(skey('hk_drvat'))||0}catch(e){}return DRVMSG||(t?'Saved '+dLabel(ymd(new Date(t)))+', '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · tap to save now':'Data Drive mein save hota hai · tap to save now')}
 function drvFiles(p){const a=(p&&(p.files||p.items||p.results))||(Array.isArray(p)?p:[]);return a.map(f=>({id:String(f.id||f.fileId||''),title:String(f.title||f.name||'')})).filter(f=>f.id)}
-async function drvDir(){let id='';try{id=localStorage.getItem('hk_drvdir')||''}catch(e){}if(id)return id;
+async function drvDir(){const dk=GSTAND?'hk_drvdir_'+GEMAIL:'hk_drvdir';let id='';try{id=localStorage.getItem(dk)||''}catch(e){}if(id)return id;
   const r=await GM.callTool(DRV,'search_files',{query:"title = 'Jeb' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",pageSize:5,excludeContentSnippets:true},{cache:false});
   let f=drvFiles(r.payload)[0];if(!f){const c=await GM.callTool(DRV,'create_file',{title:'Jeb',contentMimeType:'application/vnd.google-apps.folder'},{cache:false});const p=c.payload||{};f={id:String(p.id||p.fileId||(p.file&&p.file.id)||'')}}
-  if(!f.id)throw new Error('no folder');try{localStorage.setItem('hk_drvdir',f.id)}catch(e){}return f.id}
+  if(!f.id)throw new Error('no folder');try{localStorage.setItem(dk,f.id)}catch(e){}return f.id}
 async function drvList(){const dir=await drvDir();const r=await GM.callTool(DRV,'search_files',{query:`parentId = '${dir}' and title contains '${drvKey()}' and trashed = false`,orderBy:'modifiedTime desc',pageSize:20,excludeContentSnippets:true},{cache:false});
   return drvFiles(r.payload).map(f=>({...f,rev:+((f.title.match(/(\d{12,})/)||[])[1]||0)})).filter(f=>f.title.startsWith(drvKey())).sort((a,b)=>b.rev-a.rev)}
 async function drvLoad(){if(!GM||!LOGGED||DRVBUSY)return;DRVBUSY=true;const pid=PID;
@@ -1637,7 +1689,7 @@ async function drvSave(manual){if(!GM||!LOGGED||!S.rev)return;if(DRVBUSY){if(man
       for(const f of L.slice(4))GM.callTool(DRV,'trash_file',{fileId:f.id},{cache:false}).catch(()=>{})}
     DRVLAST=Date.now();try{localStorage.setItem(skey('hk_drvat'),DRVLAST)}catch(e){}DRVMSG='';if(manual)toast('Google Drive mein save ho gaya');refreshSheet()}
   catch(e){drvErr(e,manual)}finally{DRVBUSY=false}}
-function drvErr(e,manual){const c=e&&e.code;DRVMSG=c==='needs_reauth'?'Drive dobara connect karein (Settings → Connectors)':c==='server_not_connected'?'Google Drive connector add karein':c==='not_in_manifest'||c==='approval_required'?'Drive ki ijazat nahi mili · tap karke dobara':c==='too_big'?'Data bohat bara hai Drive ke liye':'Drive save nahi hua · tap karke dobara';if(manual)toast(DRVMSG);refreshSheet()}
+function drvErr(e,manual){const c=e&&e.code;DRVMSG=c==='g_login'?'Google se login karein · tap karein':c==='needs_reauth'?'Drive dobara connect karein (Settings → Connectors)':c==='server_not_connected'?'Google Drive connector add karein':c==='not_in_manifest'||c==='approval_required'?'Drive ki ijazat nahi mili · tap karke dobara':c==='too_big'?'Data bohat bara hai Drive ke liye':'Drive save nahi hua · tap karke dobara';if(manual)toast(DRVMSG);refreshSheet()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&DRVT){drvSave(false)}});
 function psxSyms(){const I=INV();return [...new Set(I.trades.map(t=>t.sym).filter(Boolean).map(x=>String(x).toUpperCase()))].sort()}
 function psxApply(d){if(!d||!d.p||!d.at)return false;const at=Date.parse(d.at)||0;const I=INV(),P=I.prices;const prev=I.prev||(I.prev={});
@@ -1915,8 +1967,9 @@ const ACT={
   goldadd:()=>openSheet(goldItemSheet()),
   goldedit:b=>{const it=GOLD().items.find(x=>x.id===b.dataset.id);if(it)openSheet(goldItemSheet(it))},
   psxnow:()=>psxRefresh(),
-  drvnow:()=>drvSave(true),
-  gmsync:async()=>{const v=await dlg({title:'Gmail se lo',body:`<div class="list" style="box-shadow:none;margin-top:10px"><label class="li"><input type="radio" name="m" value="new" checked><span><b>Sirf naye emails</b><div class="s">Pichli baar ke baad wale</div></span></label><label class="li"><input type="radio" name="m" value="all"><span><b>Saara purana bhi (check)</b><div class="s">Tamam dividend warrants aur Dec 2024 se tamam KTrade trade emails dobara parho, Jeb se milao. Kuch minute lagenge. Save se pehle farq dikhayega.</div></span></label></div>`,ok:'Shuru karein'});if(v)gmSync(v.m==='all')},
+  drvnow:()=>{if(gNeed(()=>drvSave(true)))return;drvSave(true)},
+  glogin:()=>{if(GSTAND&&gReady()&&GEMAIL){dlg({title:'Google account',body:`<p style="margin-top:10px">${esc(GEMAIL)}</p>`,ok:'Logout'}).then(v=>{if(v)gLogout()})}else gLogin()},
+  gmsync:async()=>{if(gNeed(()=>ACT.gmsync()))return;const v=await dlg({title:'Gmail se lo',body:`<div class="list" style="box-shadow:none;margin-top:10px"><label class="li"><input type="radio" name="m" value="new" checked><span><b>Sirf naye emails</b><div class="s">Pichli baar ke baad wale</div></span></label><label class="li"><input type="radio" name="m" value="all"><span><b>Saara purana bhi (check)</b><div class="s">Tamam dividend warrants aur Dec 2024 se tamam KTrade trade emails dobara parho, Jeb se milao. Kuch minute lagenge. Save se pehle farq dikhayega.</div></span></label></div>`,ok:'Shuru karein'});if(v)gmSync(v.m==='all')},
   invadd:()=>openSheet(invFormSheet()),
   invedit:b=>{const t=INV().trades.find(x=>x.id===b.dataset.id);if(t)openSheet(invFormSheet(t))},
   invtype:b=>{const f=document.getElementById('invf');if(f)for(const k of ['date','sym','qty','rate','amount','charges','tax','brk','fed','cvt','wht','note','sym2','qty2'])if(f[k])IDR[k]=f[k].value;IDR.type=b.dataset.t;drawSheet(SH[SH.length-1])},
