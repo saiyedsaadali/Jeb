@@ -825,8 +825,12 @@ const canListen=()=>!!(SRec||DICT);
 function listen(){if(!SRec)return false;try{REC&&REC.abort()}catch(e){}
   let r;try{r=new SRec()}catch(e){return false}REC=r;r.lang=VLANG;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;V.text='';V.items=[];
   r.onresult=e=>{let f='',m='';for(const x of e.results){if(x.isFinal)f+=x[0].transcript+' ';else m+=x[0].transcript}V.text=(f+m).trim();const t=document.getElementById('vtext');if(t)t.value=V.text};
-  r.onerror=e=>{V.listening=false;refreshSheet();if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')openSheet(micHelp())};
-  r.onend=()=>{const was=REC===r;V.listening=false;REC=null;refreshSheet();if(was&&(V.text||'').trim())ACT.vparse(null,true)};
+  let err='';
+  r.onerror=e=>{err=e.error||'x';V.listening=false;refreshSheet();
+    if(err==='language-not-supported'&&r.lang!=='en-IN'){VLANG='en-IN';try{localStorage.setItem('hk_vlang',VLANG)}catch(e){}refreshSheet();toast('Is phone pe Urdu mic nahi chalta. English/Roman Urdu pe kar diya, mic dobara dabayein');return}
+    if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){openSheet(micHelp());return}
+    if(err!=='aborted')micFallback(err==='no-speech'?'Awaz nahi aayi.':'Mic nahi chala ('+err+').')};
+  r.onend=()=>{const was=REC===r;V.listening=false;REC=null;refreshSheet();if(was&&(V.text||'').trim())ACT.vparse(null,true);else if(was&&!err)micFallback('Kuch suna nahi.')};
   try{r.start();V.listening=true;refreshSheet();return true}catch(e){return false}}
 function micHelp(){const inClaude=window.top!==window;return{title:'Mic ki ijazat',html:()=>`<div class="ur" style="text-align:right;margin-top:12px">
   ${inClaude?`<p><b>سب سے آسان:</b> لکھنے والے خانے پر ٹیپ کریں، پھر iPhone کے <b>کی بورڈ کا 🎤 بٹن</b> دبا کر بولیں۔ یہ ہر جگہ چلتا ہے۔</p>`:''}
@@ -836,6 +840,7 @@ function micHelp(){const inClaude=window.top!==window;return{title:'Mic ki ijaza
   <p>3۔ یا Safari میں یہ صفحہ کھول کر ایڈریس بار کے <b>aA</b> بٹن → <b>Website Settings</b> → <b>Microphone → Allow</b>۔</p>
   <p>پھر ایپ بند کر کے دوبارہ کھولیں اور اوپر والا مائیک دبائیں۔</p></div>
   <div class="btns"><button class="btn" data-act="close">ٹھیک ہے</button></div>`}}
+function micFallback(m){const t=document.getElementById('vtext');if(t)t.focus();toast(m+' Keyboard ka 🎤 dabaa kar bolein');}
 function stopListen(){try{REC&&REC.stop()}catch(e){}}
 const validItem=e=>V.mode==='inv'?invValid(e):e.amount>0&&e.acc&&(e.type!=='transfer'||(e.to&&e.to!==e.acc))&&(e.type!=='person'||e.person||e.newPerson)&&(e.type==='transfer'||e.type==='person'||e.cat);
 function startCD(){stopCD();V.cd=4;V.cdT=setInterval(()=>{V.cd--;const el=document.getElementById('cd');if(el)el.textContent=V.cd;if(V.cd<=0){stopCD();ACT.vsave()}},1000)}
