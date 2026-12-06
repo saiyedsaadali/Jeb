@@ -676,17 +676,18 @@ function accountSheet(id){return{title:'Account',live:true,html:()=>{const a=acc
 
 /* ---------- history ---------- */
 let HF={};
-function histSheet(f){HF={type:'',m:'',q:'',cat:'',event:'',...f};
+function histSheet(f){HF={type:'',m:'',q:'',cat:'',event:'',cats:[],from:'',to:'',rl:'',...f};
   return{title:'History',live:true,html:()=>{
     const q=HF.q.toLowerCase();
-    const list=S.txs.filter(t=>(!HF.type||t.type===HF.type)&&(!HF.m||t.date.startsWith(HF.m))&&(!HF.cat||t.cat===HF.cat)&&(!HF.event||t.event===HF.event)&&(!q||[txInfo(t).title,txInfo(t).sub,t.desc,(t.tags||[]).join(' '),t.loc,String(t.amount)].join(' ').toLowerCase().includes(q))).sort(sortTx);
+    const list=S.txs.filter(t=>(!HF.type||t.type===HF.type)&&(!HF.m||t.date.startsWith(HF.m))&&(!HF.cat||t.cat===HF.cat)&&(!HF.cats.length||HF.cats.includes(t.cat))&&(!HF.from||t.date>=HF.from)&&(!HF.to||t.date<=HF.to)&&(!HF.event||t.event===HF.event)&&(!q||[txInfo(t).title,txInfo(t).sub,t.desc,(t.tags||[]).join(' '),t.loc,String(t.amount)].join(' ').toLowerCase().includes(q))).sort(sortTx);
     const tot=list.reduce((x,t)=>x+t.amount*txInfo(t).sign,0);let last='';
     return `<div class="row" style="margin-top:14px;gap:10px"><div style="position:relative;flex:1"><input class="inp" style="padding-left:42px" placeholder="Search name, note, amount" value="${esc(HF.q)}" data-hq="1"><span style="position:absolute;left:12px;top:13px" class="mut">${ic('search')}</span></div></div>
      <div class="chips" style="margin-top:12px">${[['','All'],['expense','Expense'],['income','Income'],['transfer','Transfer'],['person','Person']].map(([v,l])=>`<button data-act="hf" data-k="type" data-v="${v}" class="${HF.type===v?'on':''}">${l}</button>`).join('')}</div>
      <div class="chips" style="margin-top:8px"><button data-act="hf" data-k="m" data-v="" class="${!HF.m?'on':''}">All time</button>${[0,-1,-2,-3,-4,-5].map(n=>shiftMonth(curMonth(),n)).concat(HF.m&&!([0,-1,-2,-3,-4,-5].map(n=>shiftMonth(curMonth(),n)).includes(HF.m))?[HF.m]:[]).map(x=>`<button data-act="hf" data-k="m" data-v="${x}" class="${HF.m===x?'on':''}">${monthLabel(x)}</button>`).join('')}</div>
      ${HF.cat?`<div class="chips" style="margin-top:8px"><button class="on" data-act="hf" data-k="cat" data-v="">${esc((cat('expense',HF.cat)||cat('income',HF.cat))?.name||'')} ✕</button></div>`:''}
+     ${HF.cats.length||HF.from||HF.to?`<div class="chips" style="margin-top:8px">${HF.from||HF.to?`<button class="on" data-act="hfr">${esc(HF.rl||((HF.from?dLabel(HF.from):'')+' – '+(HF.to?dLabel(HF.to):'')))} ✕</button>`:''}${HF.cats.map(id=>`<button class="on" data-act="hfc" data-v="${esc(id)}">${esc((cat('expense',id)||cat('income',id))?.name||'')} ✕</button>`).join('')}</div>`:''}
      ${HF.event?`<div class="chips" style="margin-top:8px"><button class="on" data-act="hf" data-k="event" data-v="">${esc((S.events||[]).find(e=>e.id===HF.event)?.name||'Event')} ✕</button></div>`:''}
-     <div class="mut sm" style="margin-top:12px">${list.length} transactions${HF.type==='expense'||HF.type==='income'||HF.cat||HF.event?` · total <b class="num">${fm(Math.abs(tot))}</b>`:''}</div>
+     <div class="mut sm" style="margin-top:12px">${list.length} transactions${HF.type==='expense'||HF.type==='income'||HF.cat||HF.cats.length||HF.event?` · total <b class="num">${fm(Math.abs(tot))}</b>`:''}</div>
      ${list.slice(0,400).map(t=>{const h=t.date!==last?`<div class="dh">${esc(dLabel(t.date))}</div>`:'';last=t.date;return h+txRow(t)}).join('')||'<div class="card empty" style="margin-top:12px">Nothing found.</div>'}`}}}
 
 /* ---------- budget, events, goals ---------- */
@@ -866,7 +867,7 @@ function itemToTx(e){
 
 /* ---------- login ---------- */
 let LOGGED=false,unlocked=true;
-function enter(pid){loadProfile(pid);LOGGED=true;const w=$('.lock');w&&w.remove();closeAll();TAB='home';render();setTimeout(drvLoad,300);{const a=getApp();closeTrv();if(a==='inv'){closeGold();openInv()}else if(a==='gold'){closeInv();openGold()}else if(a==='trv'){closeGold();closeInv();openTrv()}else{closeGold();closeInv()}}runRecurring();if(DB)syncLoad();else setSync(syncState);runSay()}
+function enter(pid){loadProfile(pid);LOGGED=true;const w=$('.lock');w&&w.remove();closeAll();TAB='home';render();setTimeout(drvLoad,300);{const a=getApp();closeTrv();if(a==='inv'){closeGold();openInv()}else if(a==='gold'){closeInv();openGold()}else if(a==='trv'){closeGold();closeInv();openTrv()}else{closeGold();closeInv()}}runRecurring();if(DB)syncLoad();else setSync(syncState);runSay();showWelcome()}
 function loginScreen(sel){const old=$('.lock');old&&old.remove();let pick=sel||null,typed='';
   const w=document.createElement('div');w.className='lock';
   const draw=()=>{const p=PROFS.find(x=>x.id===pick);
@@ -907,7 +908,7 @@ function applyZoom(){document.documentElement.style.setProperty('--z',String(ZOO
 function setZoom(z){ZOOM=Math.min(1.4,Math.max(.6,Math.round(z*100)/100));try{localStorage.setItem('hk_zoom',ZOOM)}catch(e){}applyZoom();const v=document.getElementById('zv');if(v)v.textContent=Math.round(ZOOM*100)+'%';const r=document.querySelector('[data-zoom]');if(r)r.value=Math.round(ZOOM*100)}
 /* ---------- Jeb AI chat ---------- */
 let CH={msgs:[],busy:false};
-const CHSUG=['Is mahine kitna kharcha hua?','Is mahine aur pichle mahine ka comparison','6 mahine ka kharcha chart','Petrol ka chart','Pichle mahine ki kamai?','Mere wallets mein kitne paise hain?','Kis pe kitna udhaar he?','Mera portfolio kaisa he?','Mera sona kitne ka he?'];
+const CHSUG=['Is mahine kitna kharcha hua?','Is mahine ka PDF bana do','Poore hisaab ka summary PDF','Is saal ka Excel bana do','Is mahine aur pichle mahine ka comparison','6 mahine ka kharcha chart','Petrol ka chart','Pichle mahine ki kamai?','Mere wallets mein kitne paise hain?','Kis pe kitna udhaar he?','Mera portfolio kaisa he?','Mera sona kitne ka he?'];
 function chatSheet(){return{title:'Jeb AI',live:true,html:()=>{const m=CH.msgs;
   return `${m.length?'':`<div class="card" style="margin-top:12px"><b class="mont">Salam! Main Jeb hun.</b><div class="mut sm" style="margin-top:4px">Apne kharche, kamai, wallets, udhaar, shares aur sona ke baare mein poochein. Entry bhi likhwa sakte hain, jaise "petrol 3000 cash se".</div></div>`}
    <div class="chm" id="chm">${m.map(x=>`<div class="chb ${x.r}">${esc(x.t)}${x.html||''}${x.r==='a'&&x.src?`<span class="src">${x.src==='local'?'Jeb ne khud hisaab lagaya · free':x.src==='mem'?'Pehle ka jawab yaad tha · free':'Claude se jawab'}</span>`:''}</div>`).join('')}${CH.busy?'<div class="chb a mut">Soch raha hun…</div>':''}</div>
@@ -1051,15 +1052,141 @@ function chHow(q){if(!/ (kaise|kese|kaisay|how|kahan|kahaan|where|tareeqa|tarika
 const chKey=q=>q.toLowerCase().replace(/[^a-z0-9؀-ۿ ]/g,' ').replace(/\s+/g,' ').trim();
 function chMemGet(q){try{const m=JSON.parse(localStorage.getItem(skey('hk_chmem'))||'{}');const e=m[chKey(q)];if(e&&e.rev===S.rev&&Date.now()-e.at<7*864e5)return e.t}catch(e){}return null}
 function chMemPut(q,t){try{const m=JSON.parse(localStorage.getItem(skey('hk_chmem'))||'{}');m[chKey(q)]={t,rev:S.rev,at:Date.now()};const ks=Object.keys(m);if(ks.length>60)for(const k of ks.sort((a,b)=>m[a].at-m[b].at).slice(0,ks.length-60))delete m[k];localStorage.setItem(skey('hk_chmem'),JSON.stringify(m))}catch(e){}}
+/* chat follow-ups: remember what the last question was about (type, category, period) */
+const CHTYPE=/ (kharch|kharcha|kharche|kharchay|kharach|expense|expenses|spend|spent|kamai|kamaai|income|salary|aamdani|amdani|earning|portfolio|share|shares|stock|stocks|dividend|udhar|udhaar|qarz|sona|gold|tola|balance|wallet|wallets|paise) /;
+const chHasSubj=q=>CHTYPE.test(q)||chCats(q,'expense').length>0||chCats(q,'income').length>0;
+function chSubj(q){const keep=[];const words=q.trim().split(' ');const cn=[...(S.cats.expense||[]),...(S.cats.income||[])].flatMap(c=>c.name.toLowerCase().split(/[ &]+/).filter(x=>x.length>3));
+  for(let i=0;i<words.length;i++){const w=words[i],s=' '+w+' ';
+    if(CHTYPE.test(s)||cn.some(x=>w.startsWith(x))||Object.values(CHKW).some(re=>re.test(s))||/^(20\d\d|saal|year|sal)$/.test(w))keep.push(w);
+    else if(/^(pichle|pichla|last|is)$/.test(w)&&/^(saal|year|sal)$/.test(words[i+1]||''))keep.push(w)}
+  return keep.join(' ')}
+function chFollow(raw){if(!CH.lastQ||/[؀-ۿ]/.test(raw))return raw;const q=' '+raw.toLowerCase().replace(/[?!.,]/g,' ')+' ';if(chHasSubj(q))return raw;
+  if(/ (pdf|excel|xlsx|sheet|report|history|dashboard|summary) /.test(q)&&!/ (iska|iski|iske|inka|inki|inke|yeh|ye|isi|usi|uska|uski|uske|wohi|wahi) /.test(q))return raw;
+  let sub=chSubj(CH.lastQ);if(!sub)return raw;
+  if(/ (20\d\d|saal|year|sal|\d+ ?(mahine|mahina|months?)|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* /.test(q))sub=sub.split(' ').filter(w=>!/^(20\d\d|saal|year|sal|pichle|pichla|last|is)$/.test(w)).join(' ');
+  return sub?raw+' '+sub:raw}
+function chPer(q){const cm=curMonth(),cy=+cm.slice(0,4);const yy=(q.match(/ (20\d\d) /)||[])[1];const nm=q.match(/ (\d{1,2}) ?(mah[iy]n[ey]?|months?|mhine) /);
+  const pm=y=>{const o=[];for(let m=1;m<=12;m++){const M=y+'-'+String(m).padStart(2,'0');if(M>cm)break;o.push(M)}return o};
+  if(yy)return{ms:pm(+yy),lbl:yy+(+yy===cy?' (ab tak)':'')};if(/ (pichle|pichla|last) (saal|year|sal) /.test(q))return{ms:pm(cy-1),lbl:String(cy-1)};
+  if(/ (saal|year|sal) /.test(q))return{ms:pm(cy),lbl:cy+' (ab tak)'};if(nm){const ms=chMonths(Math.min(36,+nm[1]),true);return{ms,lbl:'pichle '+ms.length+' mahine'}}
+  const f=chFirst();if(!f)return{ms:[],lbl:''};const ms=[];let [y,m]=f.split('-').map(Number);while(true){const M=y+'-'+String(m).padStart(2,'0');ms.push(M);if(M>=cm)break;m++;if(m>12){m=1;y++}}
+  return ms.length>24?{ms:ms.slice(-24),lbl:'pichle 24 mahine'}:{ms,lbl:'shuru se ab tak'}}
+function chTW(q){const T=/ (kamai|kamaai|income|salary|aamdani|amdani) /.test(q)&&!/ (kharch|kharcha|expense)/.test(q)?'income':'expense';const cs=chCats(q,T);return{T,ids:cs.length?new Set(cs.map(c=>c.id)):null,cs,what:cs.length?cs.map(c=>c.name).join(', '):(T==='income'?'Kamai':'Kharcha')}}
+function chMonthwise(q){const {T,ids,what}=chTW(q);const {ms,lbl}=chPer(q);if(!ms.length)return `${lbl||'Is waqt'} ka koi record nahi.`;
+  const vals=ms.map(M=>chSum(monthTx(M),T,ids));const tot=vals.reduce((a,v)=>a+v,0);
+  return{t:`${what}, ${lbl}, mahine wise:\n`+ms.map((M,i)=>`• ${monthLabel(M)}: ${chMoney(vals[i])}`).join('\n')+`\nKul ${chMoney(tot)}, average ${chMoney(tot/ms.length)} har mahine.`,html:chChart(ms.map(M=>MON[+M.slice(5)-1]+(ms.length>12?"'"+M.slice(2,4):'')),[{name:what,vals}])}}
+function chYear(q){const {T,ids,cs,what}=chTW(q);const {ms,lbl}=chPer(q);if(!ms.length)return `${lbl} ka koi record nahi.`;
+  const L=ms.flatMap(M=>monthTx(M)).filter(t=>t.type===T&&(!ids||ids.has(t.cat)));const tot=L.reduce((a,t)=>a+t.amount,0);
+  let out=`${what}, ${lbl}: kul ${chMoney(tot)} (${L.length} entries). Average ${chMoney(tot/ms.length)} har mahine (${ms.length} mahine).`;
+  if(!cs.length&&L.length){const by={};for(const t of L)by[t.cat]=(by[t.cat]||0)+t.amount;out+='\n'+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`• ${(cat(T,k)||{}).name||'Baqi'}: ${chMoney(v)}`).join('\n')}
+  return out+'\n\nMahine wise dekhna ho to likhein "month wise".'}
+/* ---------- Welcome summary after login ---------- */
+let WELC={};
+function netSummary(){const b=bal();const ac=visAcc('money');const cash=ac.reduce((s,a)=>s+(b[a.id]||0),0);const pp=S.accounts.filter(a=>a.kind==='person');
+  const lena=pp.reduce((s,a)=>s+Math.max(0,b[a.id]||0),0),dena=pp.reduce((s,a)=>s+Math.max(0,-(b[a.id]||0)),0);
+  let inv=null;if(INV().trades.length){const c=invCalc();inv={n:c.hold.length,cost:c.holdCost,val:c.priced?c.holdVal:null,unr:c.unr,div:c.divNet}}
+  let gold=null;if(S.gold&&S.gold.items&&S.gold.items.length){const G=GOLD();gold={n:G.items.length,g:G.items.reduce((a,x)=>a+(+x.g||0),0),val:G.items.reduce((a,x)=>a+gVal(x),0)}}
+  const M=curMonth(),tx=monthTx(M);const ex=tx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),inc=tx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const net=cash+lena-dena+(inv?(inv.val!=null?inv.val:inv.cost):0)+(gold?gold.val:0);
+  return{b,ac,cash,lena,dena,inv,gold,M,ex,inc,net,people:pp.filter(a=>Math.abs(b[a.id]||0)>.5)}}
+function welcomeSheet(){return{title:'Khush aamdeed',live:true,html:()=>{const N=netSummary();const nm=(prof().name||'').trim();const h=new Date().getHours();
+  const greet=(h<12?'Subah bakhair':h<17?'Assalam o Alaikum':'Shaam bakhair')+(nm?', '+nm:'')+'!';
+  const row=(k,v,c='')=>`<div class="sl"><span class="grow">${k}</span><b class="num" ${c?`style="color:var(${c})"`:''}>${v}</b></div>`;
+  return `<div class="card" style="margin-top:12px;background:var(--brand);color:#fff"><div class="mont" style="font-size:20px;font-weight:700">${esc(greet)}</div><div style="opacity:.8;font-size:13px;margin-top:2px">Aap ka poora hisaab, ek nazar mein</div>
+    <div style="margin-top:12px;font-size:12px;opacity:.8">Kul maal (net worth)</div><div class="mont num" style="font-size:28px;font-weight:700">${esc(fm(Math.round(N.net)))}</div></div>
+   <div class="card" style="margin-top:10px"><b>${ic('wallet','mut')} Wallets · ${esc(fm(Math.round(N.cash)))}</b>${N.ac.map(a=>row(esc(a.name),esc(fm(Math.round(N.b[a.id]||0))))).join('')}</div>
+   <div class="card" style="margin-top:10px"><b>${ic('cal','mut')} ${esc(monthLabel(N.M))}</b>${row('Kamai',esc(fm(Math.round(N.inc))),'--grn')}${row('Kharcha',esc(fm(Math.round(N.ex))),'--red')}${row('Bachat',esc(fm(Math.round(N.inc-N.ex),true)))}</div>
+   ${N.lena||N.dena?`<div class="card" style="margin-top:10px"><b>${ic('user','mut')} Udhaar</b>${N.lena?row('Aap ko lena he',esc(fm(Math.round(N.lena))),'--grn'):''}${N.dena?row('Aap ne dena he',esc(fm(Math.round(N.dena))),'--red'):''}</div>`:''}
+   ${N.inv?`<div class="card" style="margin-top:10px"><b>${ic('trend','mut')} Shares · ${N.inv.n}</b>${row('Lagat',esc(fm(Math.round(N.inv.cost))))}${N.inv.val!=null?row('Aaj ki value',esc(fm(Math.round(N.inv.val))))+row('Profit/loss',esc(fm(Math.round(N.inv.unr||0),true)),(N.inv.unr||0)>=0?'--grn':'--red'):''}${row('Dividend (tax ke baad)',esc(fm(Math.round(N.inv.div||0))))}</div>`:''}
+   ${N.gold?`<div class="card" style="margin-top:10px"><b>${ic('coins','mut')} Sona</b>${row(N.gold.n+' items, '+f2(N.gold.g)+' g',esc(fm(Math.round(N.gold.val))))}</div>`:''}
+   <div class="btns"><button class="btn" data-act="close">Shuru karein</button></div>`}}}
+function showWelcome(){if(WELC[PID])return;WELC[PID]=1;setTimeout(()=>{if(!LOGGED)return;openSheet(welcomeSheet())},500)}
+/* ---------- Reports: PDF / Excel from chat ---------- */
+let JSP=null;
+function loadJsPDF(){if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable)return Promise.resolve(window.jspdf.jsPDF);if(JSP)return JSP;
+  const add=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+  JSP=add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(()=>add('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')).then(()=>window.jspdf.jsPDF).catch(e=>{JSP=null;throw e});return JSP}
+function repSpec(q){const dash=/ (dashboard|summary|summery|sammary|net worth|sab kuch|poora hisaab|pura hisaab|overview) /.test(q);
+  const fmt=/ (excel|xlsx|xls|sheet|spreadsheet|csv) /.test(q)?'xlsx':'pdf';
+  const T=/ (kamai|kamaai|income|salary|aamdani|amdani) /.test(q)&&!/ (kharch|kharcha|kharche|expense)/.test(q)?'income':/ (kharch|kharcha|kharche|kharchay|expense|expenses) /.test(q)&&!/ (kamai|income)/.test(q)?'expense':'all';
+  const cs=T==='all'?[...chCats(q,'expense'),...chCats(q,'income')]:chCats(q,T);
+  let from='',to='',lbl='';const ds=chDates(q);
+  if(ds.length>=2){[from,to]=[ds[0],ds[1]].sort();lbl=dLabel(from)+' se '+dLabel(to)}
+  else{const mi=chMonIn(q);if(mi.length>=2){const a=[mi[0],mi[1]].sort();from=a[0]+'-01';to=a[1]+'-31';lbl=monthLabel(a[0])+' se '+monthLabel(a[1])}
+    else if(mi.length===1&&!/ (saal|year|sal) /.test(q)){from=mi[0]+'-01';to=mi[0]+'-31';lbl=monthLabel(mi[0])}
+    else if(ds.length===1){from=to=ds[0];lbl=dLabel(ds[0])}
+    else if(/ (is mahine|this month|current month) /.test(q)||(!/ (saal|year|sal|20\d\d|mahine|months?|sab|saara|sara|all|shuru|poor|pur) /.test(q)&&!dash)){const M=chMonth(q);from=M+'-01';to=M+'-31';lbl=monthLabel(M)}
+    else if(/ (sab|saara|sara|all|shuru|poora|pura|poori|puri) /.test(q)&&!/ (saal|year) /.test(q)){lbl='Shuru se ab tak'}
+    else{const P=chPer(q);if(P.ms.length){from=P.ms[0]+'-01';to=P.ms[P.ms.length-1]+'-31';lbl=P.lbl}}}
+  if(dash){from='';to='';lbl='Aaj tak · '+dLabel(today())}
+  return{dash,fmt,T,cats:dash?[]:cs.map(c=>c.id),catN:dash?[]:cs.map(c=>c.name),from,to,lbl:lbl||'Shuru se ab tak'}}
+function repData(sp){const out={title:sp.dash?'Jeb · Poora hisaab (Summary)':'Jeb · '+(sp.catN.length?sp.catN.join(', '):sp.T==='income'?'Kamai':sp.T==='expense'?'Kharcha':'Kamai aur kharcha')+' report',sub:sp.lbl,sections:[],totals:[]};
+  const fmtN=v=>Math.round(v).toLocaleString('en-US');
+  if(sp.dash){const N=netSummary();out.totals=[['Kul maal (net worth)',fmtN(N.net)],['Wallets',fmtN(N.cash)],['Lena (udhaar)',fmtN(N.lena)],['Dena (udhaar)',fmtN(N.dena)]];
+    if(N.inv)out.totals.push(['Shares lagat',fmtN(N.inv.cost)],['Shares value',N.inv.val!=null?fmtN(N.inv.val):'-'],['Dividend (net)',fmtN(N.inv.div||0)]);if(N.gold)out.totals.push(['Sona ('+f2(N.gold.g)+' g)',fmtN(N.gold.val)]);
+    out.sections.push({h:'Wallets',head:['Wallet','Balance'],rows:N.ac.map(a=>[a.name,fmtN(N.b[a.id]||0)])});
+    if(N.people.length)out.sections.push({h:'Udhaar',head:['Banda','Lena (+) / Dena (-)'],rows:N.people.map(a=>[a.name,fmtN(N.b[a.id])])});
+    if(N.inv){const c=invCalc();out.sections.push({h:'Shares',head:['Share','Qty','Avg cost','Rate','Profit/loss'],rows:c.hold.map(x=>[x.sym,String(x.qty),f2(x.avg),x.price!=null?f2(x.price):'-',x.unr!=null?fmtN(x.unr):'-'])})}
+    if(N.gold){const G=GOLD();out.sections.push({h:'Sona',head:['Item','Karat','Gram','Value'],rows:G.items.map(x=>[x.name||'',String(x.k||''),f2(+x.g||0),fmtN(gVal(x))])})}
+    const ms=chMonths(12,true);out.sections.push({h:'Pichle 12 mahine',head:['Mahina','Kamai','Kharcha','Bachat'],rows:ms.map(M=>{const L=monthTx(M);const i=chSum(L,'income',null),e=chSum(L,'expense',null);return[monthLabel(M),fmtN(i),fmtN(e),fmtN(i-e)]})});return out}
+  const ids=sp.cats.length?new Set(sp.cats):null;
+  const L=S.txs.filter(t=>(!sp.from||t.date>=sp.from)&&(!sp.to||t.date<=sp.to)&&(sp.T==='all'?(t.type==='expense'||t.type==='income'||!ids):t.type===sp.T)&&(!ids||ids.has(t.cat))).sort((a,b)=>a.date.localeCompare(b.date));
+  const inc=L.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),ex=L.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  if(sp.T!=='expense')out.totals.push(['Kul kamai',fmtN(inc)]);if(sp.T!=='income')out.totals.push(['Kul kharcha',fmtN(ex)]);if(sp.T==='all')out.totals.push(['Bachat',fmtN(inc-ex)]);out.totals.push(['Entries',String(L.length)]);
+  for(const T of ['expense','income']){if(sp.T!=='all'&&sp.T!==T)continue;const by={};for(const t of L)if(t.type===T)by[t.cat]=(by[t.cat]||0)+t.amount;const tot=Object.values(by).reduce((a,v)=>a+v,0);const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+    if(ks.length)out.sections.push({h:T==='expense'?'Kharcha category wise':'Kamai category wise',head:['Category','Raqam','%'],rows:ks.map(k=>[(cat(T,k)||{}).name||'Baqi',fmtN(by[k]),tot?Math.round(by[k]/tot*100)+'%':''])})}
+  const mo={};for(const t of L){const M=t.date.slice(0,7);mo[M]=mo[M]||[0,0];if(t.type==='income')mo[M][0]+=t.amount;else if(t.type==='expense')mo[M][1]+=t.amount}
+  const mk=Object.keys(mo).sort();if(mk.length>1)out.sections.push({h:'Mahine wise',head:['Mahina','Kamai','Kharcha','Bachat'],rows:mk.map(M=>[monthLabel(M),fmtN(mo[M][0]),fmtN(mo[M][1]),fmtN(mo[M][0]-mo[M][1])])});
+  out.sections.push({h:'Tamam entries',head:['Tareekh','Type','Category / detail','Wallet','Note','Raqam'],rows:L.map(t=>{const i=txInfo(t);return[t.date,t.type==='expense'?'Kharcha':t.type==='income'?'Kamai':t.type==='transfer'?'Transfer':'Udhaar',(t.type==='expense'||t.type==='income')?((cat(t.type,t.cat)||{}).name||''):i.title,accName(t.acc),String(t.desc||'').slice(0,60),fmtN(t.amount)]})});
+  return out}
+const repName=(d,ext)=>('Jeb-'+d.title.replace(/^Jeb · /,'').replace(/[^A-Za-z0-9]+/g,'-')+'-'+String(d.sub).replace(/[^A-Za-z0-9]+/g,'-')).replace(/-+/g,'-').replace(/-$/,'').slice(0,80)+'.'+ext;
+async function repMake(sp){const d=repData(sp);
+  if(sp.fmt==='xlsx'){const X=await loadXLSX();const wb=X.utils.book_new();const s1=[[d.title],[d.sub],[],...d.totals];X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s1),'Summary');
+    for(const s of d.sections){const ws=X.utils.aoa_to_sheet([s.head,...s.rows.map(r=>r.map(v=>/^-?[\d,]+(\.\d+)?$/.test(String(v))?+String(v).replace(/,/g,''):v))]);ws['!cols']=s.head.map((h,i)=>({wch:Math.min(40,Math.max(10,...s.rows.slice(0,200).map(r=>String(r[i]).length),h.length+2))}));X.utils.book_append_sheet(wb,ws,s.h.slice(0,30))}
+    const buf=X.write(wb,{type:'array',bookType:'xlsx'});return giveFile(repName(d,'xlsx'),buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+  const J=await loadJsPDF();const doc=new J({unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth();const clean=v=>String(v??'').replace(/[·–—]/g,'-').replace(/[^\x20-\x7E]/g,'').trim()||(String(v||'').trim()?'(Urdu)':'');
+  doc.setFillColor(44,36,80);doc.rect(0,0,W,70,'F');doc.setTextColor(255,255,255);doc.setFontSize(18);doc.text(clean(d.title),36,34);doc.setFontSize(11);doc.text(clean(d.sub)+'  ·  bana: '+today()+(prof().name?'  ·  '+clean(prof().name):''),36,54);
+  doc.setTextColor(20,20,20);let y=90;
+  doc.autoTable({startY:y,head:[['Khulasa','PKR']],body:d.totals.map(r=>r.map(clean)),theme:'grid',styles:{fontSize:10},headStyles:{fillColor:[44,36,80]},columnStyles:{1:{halign:'right',fontStyle:'bold'}},margin:{left:36,right:36}});
+  for(const s of d.sections){y=doc.lastAutoTable.finalY+22;if(y>760){doc.addPage();y=40}doc.setFontSize(12);doc.text(clean(s.h),36,y);
+    doc.autoTable({startY:y+6,head:[s.head.map(clean)],body:s.rows.map(r=>r.map(clean)),theme:'striped',styles:{fontSize:8.5,cellPadding:3},headStyles:{fillColor:[90,80,160]},columnStyles:{[s.head.length-1]:{halign:'right'}},margin:{left:36,right:36}})}
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text('Jeb · Apna hisaab · page '+i+'/'+pages,36,doc.internal.pageSize.getHeight()-18)}
+  return giveFile(repName(d,'pdf'),doc.output('arraybuffer'),'application/pdf')}
+const CHREP={};let CHREPN=0;
+function chReport(q){if(!/ (pdf|excel|xlsx|xls|spreadsheet|sheet|csv|report|riport) /.test(q))return null;if(!/ (bana|banao|bana do|banado|bnao|bna do|de do|dedo|chahiye|chaiye|export|download|nikal|nikalo|bhej|send|make|create|generate|do) /.test(q)&&!/ (pdf|excel) /.test(q))return null;
+  const sp=repSpec(q);const k='r'+(++CHREPN);CHREP[k]=sp;const d=repData(sp);const n=(d.sections.find(s=>s.h==='Tamam entries')||{rows:[]}).rows.length;
+  return{t:`${d.title} · ${d.sub}${sp.dash?'':` · ${n} entries`}. ${sp.fmt==='xlsx'?'Excel':'PDF'} tayyar karne ke liye button dabayein.`,html:`<div class="row" style="gap:8px;margin-top:10px"><button class="btn s" data-act="chrep" data-k="${k}" data-f="${sp.fmt}" style="flex:1">${ic('down')} ${sp.fmt==='xlsx'?'Excel':'PDF'} download</button><button class="btn o" data-act="chrep" data-k="${k}" data-f="${sp.fmt==='xlsx'?'pdf':'xlsx'}" style="flex:1;min-height:40px">${sp.fmt==='xlsx'?'PDF':'Excel'} bhi</button></div>`}}
+function chHistory(q){if(!/ (history|histry|hisotry|tareekh wise|entries|entry list|list|record|records|transactions) /.test(q))return null;if(/ (pdf|excel|chart|graph|compare|average|delete|hata|badal|change) /.test(q))return null;
+  const f={type:'',m:'',q:'',cat:'',event:'',cats:[],from:'',to:'',rl:''};const parts=[];
+  if(/ (kharch|kharcha|kharche|expense|expenses) /.test(q)){f.type='expense';parts.push('Kharcha')}else if(/ (kamai|income|salary|aamdani) /.test(q)){f.type='income';parts.push('Kamai')}else if(/ (udhar|udhaar|qarz) /.test(q)){f.type='person';parts.push('Udhaar')}else if(/ (transfer|transfers) /.test(q)){f.type='transfer';parts.push('Transfer')}
+  const cs=f.type==='income'?chCats(q,'income'):f.type==='expense'?chCats(q,'expense'):[...chCats(q,'expense'),...chCats(q,'income')];if(cs.length){f.cats=cs.map(c=>c.id);parts.push(cs.map(c=>c.name).join(', '))}
+  const pn=S.accounts.filter(a=>a.kind==='person'&&a.name.length>2&&q.includes(' '+a.name.toLowerCase().split(' ')[0]+' '));if(pn.length&&!cs.length){f.q=pn[0].name;parts.push(pn[0].name)}
+  const t=today(),cm=curMonth();const ds=chDates(q);const mi=chMonIn(q);const nm=q.match(/ (\d{1,2}) ?(mah[iy]n[ey]?|months?|mhine|maheene) /);const nw=q.match(/ (\d{1,2}) ?(hafte|hafton|weeks?) /);const nd=q.match(/ (\d{1,3}) ?(din|days?) /);
+  if(ds.length>=2){[f.from,f.to]=[ds[0],ds[1]].sort();f.rl=dLabel(f.from)+' – '+dLabel(f.to)}
+  else if(nm){const n=Math.min(60,+nm[1]);f.from=shiftMonth(cm,-(n-1))+'-01';f.to=t;f.rl='Pichle '+n+' mahine'}
+  else if(nw||nd){const n=nw?+nw[1]*7:+nd[1];const x=new Date(t+'T12:00:00');x.setDate(x.getDate()-n+1);f.from=x.toISOString().slice(0,10);f.to=t;f.rl='Pichle '+(nw?nw[1]+' hafte':nd[1]+' din')}
+  else if(mi.length>=2){const a=[mi[0],mi[1]].sort();f.from=a[0]+'-01';f.to=a[1]+'-31';f.rl=monthLabel(a[0])+' – '+monthLabel(a[1])}
+  else if(mi.length===1)f.m=mi[0];
+  else if(/ (pichle|pichla|last) (saal|year|sal) /.test(q)){const y=+cm.slice(0,4)-1;f.from=y+'-01-01';f.to=y+'-12-31';f.rl=String(y)}
+  else if(/ (is saal|this year|saal|year) /.test(q)){const y=cm.slice(0,4);f.from=y+'-01-01';f.to=t;f.rl=y+' (ab tak)'}
+  else if(/ (pichle|pichla|last) (mahine|month) /.test(q))f.m=shiftMonth(cm,-1);
+  else if(/ (is mahine|this month) /.test(q))f.m=cm;
+  else if(ds.length===1){f.from=f.to=ds[0];f.rl=dLabel(ds[0])}
+  const L=S.txs.filter(x=>(!f.type||x.type===f.type)&&(!f.m||x.date.startsWith(f.m))&&(!f.cats.length||f.cats.includes(x.cat))&&(!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to)&&(!f.q||[txInfo(x).title,txInfo(x).sub,x.desc].join(' ').toLowerCase().includes(f.q.toLowerCase())));
+  const tot=L.reduce((a,x)=>a+x.amount,0);const per=f.rl||(f.m?monthLabel(f.m):'shuru se ab tak');
+  setTimeout(()=>{closeAll();openSheet(histSheet(f))},700);
+  return `History khol raha hun: ${parts.length?parts.join(' · ')+' · ':''}${per}. ${L.length} entries${(f.type==='expense'||f.type==='income'||f.cats.length)?', kul '+chMoney(tot):''}. Filters khud lag gaye hain, ✕ se hata sakte hain.`}
 function chLocal(raw){const q=' '+raw.toLowerCase().replace(/[?!.,]/g,' ')+' ';if(/[؀-ۿ]/.test(raw))return null;
   const isQ=/kitn|kya |kaisa|kaise|kaun|kis |how|what|show|batao|bata |dikhao|\?/.test(' '+raw.toLowerCase()+' ')||/\?/.test(raw);
   if(!isQ&&/\d/.test(q)&&!chDates(q).length&&!/ (badal|change|convert|move|delete|hata|mita) /.test(q)&&/ (diye|di|dia|diya|liye|liya|li|kharch|kharid|khareed|mile|mila|aaye|aayi|aya|ayi|bheje|bheja|paid|spent|gave|received|bill|udhar|udhaar) /.test(q))return{entry:true};
   if(/ (help|madad|kya kar sakt)/.test(q))return 'Main yeh bata sakta hun: kharcha aur kamai (kisi bhi mahine ki), wallets ka balance, kis pe kitna udhaar, shares ka profit, sona ki value. Entry bhi likhwa sakte hain, jaise "chai 150 cash se".';
-  const SK=chSkills(q,raw);if(SK)return SK;const HW=chHow(q);if(HW)return HW;
+  const RP=chReport(q);if(RP)return RP;const HI=chHistory(q);if(HI)return HI;const SK=chSkills(q,raw);if(SK)return SK;const HW=chHow(q);if(HW)return HW;
   if(/ (khol|kholo|kholdo|open|dikhao|le chalo|jao|chalo) /.test(q)&&!/ (kitn|chart|graph|compare) /.test(q)){const map=[[/ (invest|share|shares|portfolio|psx)/,'invest'],[/ (trade|trades)/,'trades'],[/ (gold rate|sone ka rate|sona rate)/,'gold_rate'],[/ (gold|sona)/,'gold'],[/ (travel|safar|ticket|hotel)/,'travel'],[/ (theme|rang|color|colour)/,'theme'],[/ (drive|backup)/,'drive'],[/ (category|categories)/,'categories'],[/ (setting|settings)/,'settings'],[/ (history|entries)/,'history'],[/ (report|reports)/,'reports'],[/ (wallet|wallets)/,'wallets'],[/ (goal|savings|bachat)/,'savings'],[/ (menu)/,'menu'],[/ (home|jeb)/,'home']];
     const m=map.find(([re])=>re.test(q));if(m){setTimeout(()=>{try{chOpen({screen:m[1]})}catch(e){}},700);return `${CHSCR[m[1]][0]} khol raha hun.`}}
   if(/ (badal|badlo|badla|change|convert|move|shift|edit|delete|hata|hatao|mita|mitao|theek karo|thik karo|sahi karo|kar do|kardo|krdo|set) /.test(q))return null;
   const VIS=chVisual(q);if(VIS)return VIS;
+  if(/ (month ?wise|mahine ?wise|mahina ?wise|mahinay wise|monthwise|har mahine ka|breakdown|detail|details|tafseel|tafsil) /.test(q)&&!/ (average|avg|ausat|aaosat) /.test(q)&&!/ (portfolio|share|shares|udhar|udhaar|gold|sona|balance|wallet|wallets) /.test(q)&&(chHasSubj(q)||CH.lastQ))return chMonthwise(q);
+  if(/ (saal|year|sal|20\d\d) /.test(q)&&/ (kharch|kharcha|kharche|expense|expenses|spend|spent|kamai|income|salary|aamdani|average|avg|ausat|aaosat|kitna|kitne|total|kul) /.test(q)&&(chHasSubj(q))&&!/ (portfolio|share|shares|udhar|udhaar|gold|sona|balance|wallet) /.test(q))return chYear(q);
   let avgM=q.match(/ (\d{1,2}) ?(mah[iy]n[ey]?|months?|mhine) /);if(!avgM&&/ (average|avg|aaosat|ausat) /.test(q)){const f=chFirst();if(f){const cm=curMonth();const n=(+cm.slice(0,4)-+f.slice(0,4))*12+(+cm.slice(5)-+f.slice(5));if(n>0)avgM=[0,String(n)]}}if(avgM&&/ (average|avg|aaosat|ausat|har mah|per month|monthly) /.test(q)){const n=Math.min(240,+avgM[1]);const type=/ (kamai|income|salary|aamdani) /.test(q)?'expense_':'expense';const T=type==='expense_'?'income':'expense';
     const cm=curMonth();const inclCur=/ (is mahine samet|including) /.test(q);const months=[];for(let k=inclCur?0:1;months.length<n;k++){const d=new Date(+cm.slice(0,4),+cm.slice(5,7)-1-k,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
     const KW2={fuel:/ (petrol|diesel|fuel|cng) /,bills:/ (bijli|bill|bills) /,food:/ (khana|chai|food|nashta) /,groceries:/ (sabzi|ration|grocery|groceries) /,mobile:/ (mobile|internet|load) /,rent:/ (kiraya|rent) /,medical:/ (dawai|doctor|medical) /};
@@ -1103,7 +1230,8 @@ function chFind(o){o=o||{};const from=String(o.from||'0000-01-01'),to=String(o.t
   const L=S.txs.filter(t=>t.date>=from&&t.date<=to&&(!ty||t.type===ty)).filter(t=>{const i=txInfo(t);const c=((cat(t.type,t.cat)||{}).name||'').toLowerCase();
     return (!cn||c.includes(cn))&&(!pn||(t.type==='person'&&accName(t.person).toLowerCase().includes(pn)))&&(!txt||(i.title+' '+(t.desc||'')+' '+i.sub).toLowerCase().includes(txt))}).sort(sortTx);
   const tot=L.reduce((a,t)=>a+t.amount,0);return{count:L.length,total:Math.round(tot),entries:L.slice(0,40).map(t=>{const i=txInfo(t);return['id:'+t.id,t.date,i.title,i.sign*t.amount,accName(t.acc),t.desc||''].join(' | ')}),more:Math.max(0,L.length-40)}}
-async function chatAsk(q){if(CH.busy)return;CH.msgs.push({r:'u',t:q});const L=chLocal(q);
+async function chatAsk(q){if(CH.busy)return;CH.msgs.push({r:'u',t:q});const q2=chFollow(q);let L=chLocal(q2);if(q2!==q&&L&&L.entry)L=chLocal(q);
+  if(L&&!L.entry){const qq=' '+q2.toLowerCase().replace(/[?!.,]/g,' ')+' ';if(chHasSubj(qq))CH.lastQ=qq}
   if(L&&L.entry){CH.msgs.push({r:'a',t:'Entry bana raha hun, check kar ke save karein.',src:'local'});refreshSheet();setTimeout(()=>{closeSheet();V={text:q,items:[],busy:false,listening:false};openSheet(voiceSheet());ACT.vparse(null,false)},350);return}
   if(L){CH.msgs.push(typeof L==='object'?{r:'a',t:L.t,html:L.html||'',pk:L.pk,src:'local'}:{r:'a',t:L,src:'local'});refreshSheet();return}
   const MEM=chMemGet(q);if(MEM){CH.msgs.push({r:'a',t:MEM,src:'mem'});refreshSheet();return}
@@ -1969,7 +2097,9 @@ const ACT={
   unhide:b=>{acc(b.dataset.id).hidden=false;save()},
   persontx:b=>{openTx(null,{type:'person',sub:b.dataset.sub,person:b.dataset.id});SH[SH.length-1].isTx=true},
   hist:b=>openSheet(histSheet({type:b.dataset.type||'',m:b.dataset.m||'',event:b.dataset.event||'',cat:b.dataset.cat||''})),
-  hf:b=>{HF[b.dataset.k]=b.dataset.v;refreshSheet()},
+  hf:b=>{HF[b.dataset.k]=b.dataset.v;if(b.dataset.k==='m'){HF.from='';HF.to='';HF.rl=''}refreshSheet()},
+  hfr:()=>{HF.from='';HF.to='';HF.rl='';refreshSheet()},
+  hfc:b=>{HF.cats=HF.cats.filter(x=>x!==b.dataset.v);refreshSheet()},
   catdetails:b=>{const type=b.dataset.type;openSheet({title:(type==='expense'?'Expense':'Income')+' · '+monthLabel(M),html:()=>{const l=monthTx(M).filter(t=>t.type===type);const tot=l.reduce((x,t)=>x+t.amount,0);const g={};for(const t of l)g[t.cat]=(g[t.cat]||0)+t.amount;
     return `<div class="list">${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const c=cat(type,k)||{name:'Other',icon:'other',color:'#999'};return `<button class="li" data-act="hist" data-type="${type}" data-m="${M}" data-cat="${esc(k)}" style="display:block"><div class="row"><span class="av" style="color:${esc(c.color)}">${ic(c.icon)}</span><span class="grow t">${esc(c.name)}</span><b class="num">${fm(v)}</b></div><div class="prog" style="margin-top:10px;height:8px"><i style="width:${v/tot*100}%;background:${esc(c.color)}"></i></div></button>`}).join('')}</div>`}});
 },
@@ -1995,6 +2125,7 @@ const ACT={
   goldadd:()=>openSheet(goldItemSheet()),
   goldedit:b=>{const it=GOLD().items.find(x=>x.id===b.dataset.id);if(it)openSheet(goldItemSheet(it))},
   psxnow:()=>psxRefresh(),
+  chrep:async b=>{const sp=CHREP[b.dataset.k];if(!sp)return toast('Dobara poochein');toast('Bana raha hun…');try{await repMake({...sp,fmt:b.dataset.f||sp.fmt})}catch(e){toast('File nahi bani. Internet check karein.')}},
   drvnow:()=>{if(gNeed(()=>drvSave(true)))return;drvSave(true)},
   glogin:()=>{if(GSTAND&&gReady()&&GEMAIL){dlg({title:'Google account',body:`<p style="margin-top:10px">${esc(GEMAIL)}</p>`,ok:'Logout'}).then(v=>{if(v)gLogout()})}else gLogin()},
   gmsync:async()=>{if(gNeed(()=>ACT.gmsync()))return;const v=await dlg({title:'Gmail se lo',body:`<div class="list" style="box-shadow:none;margin-top:10px"><label class="li"><input type="radio" name="m" value="new" checked><span><b>Sirf naye emails</b><div class="s">Pichli baar ke baad wale</div></span></label><label class="li"><input type="radio" name="m" value="all"><span><b>Saara purana bhi (check)</b><div class="s">Tamam dividend warrants aur Dec 2024 se tamam KTrade trade emails dobara parho, Jeb se milao. Kuch minute lagenge. Save se pehle farq dikhayega.</div></span></label></div><div class="lbl" style="margin-top:12px">KTrade ke ilawa broker? Us ka email address</div><input class="inp" name="br" type="email" autocomplete="off" placeholder="misaal: confirmations@broker.com" value="${esc(((INV().gm||{}).brokers||[]).join(', '))}"><div class="mut sm" style="margin-top:4px">Jis address se broker trade confirmation / contract note bhejta hai. Kai hon to comma laga dein. CDC dividends khud aate hain.</div>`,ok:'Shuru karein'});
