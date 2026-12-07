@@ -213,6 +213,8 @@ main{max-width:560px;margin:-54px auto 0;padding:0 12px 28px}
 .prog{height:12px;border-radius:9px;background:var(--chip);overflow:hidden}
 .prog i{display:block;height:100%;border-radius:9px;background:var(--brand2)}
 .prog i.over{background:var(--red)}
+#view.swl{animation:swl .22s ease-out}#view.swr{animation:swr .22s ease-out}#view.swb{animation:swb .25s}
+@keyframes swl{from{transform:translateX(40px);opacity:.3}}@keyframes swr{from{transform:translateX(-40px);opacity:.3}}@keyframes swb{30%{transform:translateX(10px)}70%{transform:translateX(-6px)}}
 </style>
 <div id="scroller"><div class="zin"><div class="band"></div><main id="view"></main></div></div>
 
@@ -672,6 +674,17 @@ function render(){
   const v=$('#view');const keep=v.querySelector('#accs')?.scrollLeft;
   if(TAB==='invest')TAB='home';v.innerHTML=TAB==='home'?homeV():TAB==='insights'?insightsV():TAB==='savings'?savingsV():moneyV();
   const a=v.querySelector('#accs');if(a&&keep)a.scrollLeft=keep;renderGold();renderPlot()}
+
+/* ---------- swipe left/right on Wallets & Reports = next/previous month ---------- */
+function monthSwipe(dir){if(TAB!=='money'&&TAB!=='insights')return false;
+  const first=S.txs.reduce((m,t)=>t.date<m?t.date:m,today()).slice(0,7);let lo=shiftMonth(curMonth(),-3);if(first<lo)lo=first;const hi=shiftMonth(curMonth(),1);
+  const n=shiftMonth(M,dir);if(n<lo||n>hi){const v=$('#view');v.classList.remove('swl','swr','swb');void v.offsetWidth;v.classList.add('swb');return false}
+  M=n;LIM.money=60;render();const v=$('#view');v.classList.remove('swl','swr','swb');void v.offsetWidth;v.classList.add(dir>0?'swl':'swr');return true}
+(()=>{let x0=0,y0=0,t0=0,on=false;const sc=document.getElementById('scroller');if(!sc)return;
+  sc.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1||SH.length)return;const t=e.touches[0];if(t.clientX<24||t.clientX>innerWidth-24)return;
+    if(e.target.closest('.accs,.mstrip,.chips,.pages,.pick,.lgd,.chx,[style*="overflow-x"],input,select,textarea,svg,canvas'))return;x0=t.clientX;y0=t.clientY;t0=Date.now();on=true},{passive:true});
+  sc.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Date.now()-t0<700&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)monthSwipe(dx<0?1:-1)},{passive:true})})();
 
 /* ---------- sheets & dialogs ---------- */
 const SH=[];
