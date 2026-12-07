@@ -1164,10 +1164,36 @@ function fxContra(changes,oldOf){const d=fxImpact(changes,oldOf);const ks=Object
   for(const L of [pool.filter(t=>t.guess),pool]){const pick=fxSubset([...L].sort((a,b)=>a.date.localeCompare(b.date)),X);if(pick)return{add:pick.map(t=>t.acc===A?{id:t.id,del:true,same:1}:{id:t.id,to:A}),ok:true,A,B,X,n:pick.length}}
   return{add:[],ok:false,d}}
 function fxNew(changes,msg){const k='p'+(++CHPN);CHP[k]={changes,state:'wait',fx:1};CHPEND=k;return{t:msg,html:chPreview(k),pk:k}}
+/* month words → YYYY-MM (is month, last month, Dec26, nov, december 2025) */
+function fxMonths(q){const out=[];const cm=curMonth();const sh=(M,k)=>{const d=new Date(+M.slice(0,4),+M.slice(5,7)-1+k,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};const MW='(?:month|months|mahine|mahina|mahinay|maheene|maheena|mhine|mhina|mahine)';let m;
+  const rel=[[new RegExp(' (?:is|iss|es|this|current) '+MW+'(?= )','g'),0],[new RegExp(' (?:last|pichle|pichla|pichhle|pichhla|pichly|previous|guzre|guzishta|guzashta) '+MW+'(?= )','g'),-1],[new RegExp(' (?:agle|agla|agly|next) '+MW+'(?= )','g'),1]];
+  for(const [re,k] of rel)while((m=re.exec(q)))out.push({m:sh(cm,k),at:m.index+1,end:m.index+m[0].length});
+  const re=/(^|[^a-z0-9])(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? ?'?(20\d\d|\d\d)?(?=$|[^a-z0-9])/g;
+  while((m=re.exec(q))){const at=m.index+m[1].length;if(/\d ?$/.test(q.slice(Math.max(0,at-3),at)))continue;if(m[2]==='may'&&!m[3]&&!/ (me|mein|main|ki|ka|ke) /.test(q.slice(at+3,at+9)))continue;
+    const mo=CHMN.indexOf(m[2].slice(0,3))+1;let y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):+cm.slice(0,4);if(!m[3]&&mo>+cm.slice(5))y--;out.push({m:y+'-'+String(mo).padStart(2,'0'),at,end:at+m[0].length-m[1].length})}
+  return out.sort((a,b)=>a.at-b.at)}
+/* "Dec ki Other Expenses wali entries Nov me daal do" → move dates, same day */
+function fxMonthMove(q){const ms=fxMonths(q);if(ms.length<1)return null;
+  let tg=null;for(const x of ms)if(/^ ?(me|mein|main|mai|men|ma|mei|into|to|ki taraf)(?= )/.test(q.slice(x.end,x.end+10))&&/ (transfer|dal|daal|dalo|daalo|daal do|dal do|move|shift|le jao|lejao|bhej|bhejo|kar|kr|krdo|kardo|karo|kro|kar do|change|badal|badlo|rakh|rakho|dikhao) /.test(q.slice(x.end)))tg=x;
+  if(!tg)return null;const src=ms.find(x=>x.m!==tg.m&&x!==tg);
+  const allC=[...(S.cats.expense||[]).map(c=>({...c,_t:'expense'})),...(S.cats.income||[]).map(c=>({...c,_t:'income'}))];
+  const hint=/ (expanse|expanses|expense|expenses|exp|kharch|kharcha|kharche|kharchay|kharchey) /.test(q)?'expense':/ (income|kamai|aamdani|amdani) /.test(q)?'income':null;
+  let cs=[];for(const c of allC){const hit=fxFind(q,[c],x=>x.name);if(hit.length)cs.push(c)}
+  if(hint){const h=cs.filter(c=>c._t===hint);if(h.length)cs=h}else if(cs.some(c=>c._t==='expense'))cs=cs.filter(c=>c._t==='expense');
+  if(!cs.length&&!/ (sari|saari|sab|sabhi|all|tamam|tmam) /.test(q))return null;
+  if(!src)return{t:tr(`Which month's entries should I move to ${monthLabel(tg.m)}? For example: "Dec ki Other Expenses entries Nov mein daal do".`,`${monthLabel(tg.m)} mein kis mahine ki entries le jaun? Jaise: "Dec ki Other Expenses entries Nov mein daal do".`)};
+  const ids=new Set(cs.map(c=>c._t+':'+c.id));const ty=hint||(cs[0]&&cs[0]._t);
+  const L=S.txs.filter(t=>t.date.startsWith(src.m)&&(cs.length?ids.has(t.type+':'+t.cat):(!ty||t.type===ty)));
+  const what=(cs.length?cs.map(c=>c.name).join(', '):tr('all','sab'))+' · '+monthLabel(src.m);
+  if(!L.length)return{t:tr(`I couldn't find any entries (${what}).`,`Koi entry nahi mili (${what}).`)};
+  const last=new Date(+tg.m.slice(0,4),+tg.m.slice(5,7),0).getDate();
+  const changes=L.map(t=>({id:t.id,date:tg.m+'-'+String(Math.min(+t.date.slice(8,10),last)).padStart(2,'0')}));
+  return fxNew(changes,tr(`Found ${changes.length} entries (${what}). I'll move them to ${monthLabel(tg.m)}, keeping the same day. Check below and tap Haan.`,`${changes.length} entries mili (${what}). Inhe ${monthLabel(tg.m)} mein le ja raha hun, din wahi rahega. Neeche check kar ke Haan dabayein.`))}
 function chFix(raw){if(/[؀-ۿ]/.test(raw))return null;const q=' '+raw.toLowerCase().replace(/[?!;]/g,' ').replace(/\s+/g,' ')+' ';
-  const strong=/ (badal|badlo|badla|badal do|change|kar do|kardo|krdo|kar dein|kar den|kar dena|karo|kro|move|shift|theek|thik|sahi|galat|ghalat|delete|hata|hatao|hata do|mita|mitao|mita do|remove|correct|fix|update|rehne do|rakho|rakhna) /.test(q);
+  const strong=/ (badal|badlo|badla|badal do|change|kar do|kardo|krdo|kr do|dal do|daal do|dal krdo|daal krdo|transfer krdo|transfer kardo|transfer kar do|kar dein|kar den|kar dena|karo|kro|move|shift|theek|thik|sahi|galat|ghalat|delete|hata|hatao|hata do|mita|mitao|mita do|remove|correct|fix|update|rehne do|rakho|rakhna) /.test(q);
   const negFix=/ (nahi|nahin|nhi|nai|not|instead|jagah|bajaye|bajae) /.test(q)&&/ (tha|thi|the|was|were|hona|hone|gaya|gayi|gya|gye|gaye|kiya|kia|hua|hoa|tha,) /.test(q);
   if(!strong&&!negFix)return null;
+  {const MV=fxMonthMove(q);if(MV)return MV}
   const wantContra=/ contra /.test(q)||(/ (balance|balances) /.test(q)&&/ (same|wahi|wohi|barabar|na badl|nahi badl|mat badl|change na|unchanged|keep|rakho|rehne|rahe|rahen) /.test(q));
   const del=/ (delete|hata do|hatao|hata den|hata dein|mita do|mitao|remove|nikal do) /.test(q);
   const accs=fxFind(q,S.accounts,a=>a.name),amts=fxAmts(q),dts=chDates(q);
