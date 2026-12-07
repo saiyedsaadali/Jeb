@@ -1716,13 +1716,12 @@ function invPricesSheet(){return{title:"Today's prices",html:()=>{const c=invCal
     el.querySelector('#pf').addEventListener('submit',e=>{e.preventDefault();const I=INV(),P=I.prices;const prev=I.prev||(I.prev={});const day=P._at!==today();for(const i of e.target.querySelectorAll('input[name]')){const v=calc(i.value);if(v>0){if(LD[i.name]>0)prev[i.name]=LD[i.name];else if(P[i.name]&&P[i.name]!==v&&(day||!prev[i.name]))prev[i.name]=P[i.name];P[i.name]=v}else delete P[i.name]}P._at=today();P._t=Date.now();P._src='hand';closeSheet();save();toast('Prices saved')})}}}
 /* ---------- Jeb Gold ---------- */
 let GOLDOPEN=false;const KARATS=[24,22,21,18];
-function GOLD(){if(!S.gold)S.gold={rate24:397500,tolaG:11.66,at:'2026-12-05',items:[
-  {id:'g1',k:21,name:'Gold Set',g:60.15},{id:'g2',k:21,name:'Gold Set',g:2.05},{id:'g3',k:21,name:'Gold Set',g:6.1},{id:'g4',k:21,name:'Gold Set',g:2.2},{id:'g5',k:21,name:'Gold Set',g:9.5},{id:'g6',k:24,name:'Gold Bar',g:5}]};
+function GOLD(){if(!S.gold)S.gold={rate24:397500,tolaG:11.66,at:'2026-12-05',items:[]};
   const G=S.gold;if(!G.items)G.items=[];if(!(+G.tolaG>0))G.tolaG=11.66;if(!G.rates)G.rates={};return G}
 function gTola(k){const G=GOLD();const o=+G.rates[k];return o>0?o:(+G.rate24||0)*k/24}
 function gGram(k){return gTola(k)/GOLD().tolaG}
 function gVal(it){return (+it.g||0)*gGram(+it.k||24)}
-function openGold(){closePlot();const fresh=!S.gold;GOLD();GOLDOPEN=true;$('#goldapp').hidden=false;setApp('gold');renderGold();if(fresh){save();toast('Aapki 6 gold cheezein add kar di')}}
+function openGold(){closePlot();const fresh=!S.gold;GOLD();GOLDOPEN=true;$('#goldapp').hidden=false;setApp('gold');renderGold();if(fresh)save()}
 function closeGold(){GOLDOPEN=false;const g=$('#goldapp');if(g)g.hidden=true}
 /* ---------- Jeb Travel ---------- */
 let TRVOPEN=false,TRES=null,TBUSY=false;const TQ={from:'',to:'',date:'',nights:2,pax:1};
