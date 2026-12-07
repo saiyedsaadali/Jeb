@@ -1171,17 +1171,35 @@ function chSubj(q){const keep=[];const words=q.trim().split(' ');const cn=[...(S
     if(CHTYPE.test(s)||cn.some(x=>w.startsWith(x))||Object.values(CHKW).some(re=>re.test(s))||Object.values(GRPW).some(re=>re.test(s))||/^(20\d\d|saal|year|sal)$/.test(w))keep.push(w);
     else if(/^(pichle|pichla|last|is)$/.test(w)&&/^(saal|year|sal)$/.test(words[i+1]||''))keep.push(w)}
   return keep.join(' ')}
+const CHPER=/\b((pichle|pichla|pichhle|last|past|guzishta|agle) ?\d{0,2} ?(mah[iy]n[ey]?|months?|mhine|maheene|saal|years?|sal|hafte|hafton|weeks?|din|days?)|\d{1,2} ?(mah[iy]n[ey]?|months?|mhine|maheene|saal|years?|hafte|weeks?|din|days?)|20\d\d|is (mahine|saal|hafte|sal)|this (month|year|week)|(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|aaj|kal|today|yesterday|shuru se|ab tak|all time)\b/g;
+const chPerTok=q=>(q.match(CHPER)||[]).join(' ');
 function chFollow(raw){if(!CH.lastQ||/[؀-ۿ]/.test(raw))return raw;const q=' '+raw.toLowerCase().replace(/[?!.,]/g,' ')+' ';if(chHasSubj(q))return raw;
   if(/ (pdf|excel|xlsx|sheet|report|history|dashboard|summary) /.test(q)&&!/ (iska|iski|iske|inka|inki|inke|yeh|ye|isi|usi|uska|uski|uske|wohi|wahi) /.test(q))return raw;
-  let sub=chSubj(CH.lastQ);if(!sub)return raw;
-  if(/ (20\d\d|saal|year|sal|\d+ ?(mahine|mahina|months?)|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* /.test(q))sub=sub.split(' ').filter(w=>!/^(20\d\d|saal|year|sal|pichle|pichla|last|is)$/.test(w)).join(' ');
-  return sub?raw+' '+sub:raw}
+  let sub=chSubj(CH.lastQ);if(!sub)return raw;const hasP=!!chPerTok(q);
+  if(hasP)sub=sub.split(' ').filter(w=>!/^(20\d\d|saal|year|sal|pichle|pichla|last|is)$/.test(w)).join(' ');
+  const per=hasP?'':chPerTok(CH.lastQ);
+  return [raw,sub,per].filter(Boolean).join(' ')}
 function chPer(q){const cm=curMonth(),cy=+cm.slice(0,4);const yy=(q.match(/ (20\d\d) /)||[])[1];const nm=q.match(/ (\d{1,2}) ?(mah[iy]n[ey]?|months?|mhine) /);
   const pm=y=>{const o=[];for(let m=1;m<=12;m++){const M=y+'-'+String(m).padStart(2,'0');if(M>cm)break;o.push(M)}return o};
-  if(yy)return{ms:pm(+yy),lbl:yy+(+yy===cy?' (ab tak)':'')};if(/ (pichle|pichla|last) (saal|year|sal) /.test(q))return{ms:pm(cy-1),lbl:String(cy-1)};
-  if(/ (saal|year|sal) /.test(q))return{ms:pm(cy),lbl:cy+' (ab tak)'};if(nm){const ms=chMonths(Math.min(36,+nm[1]),true);return{ms,lbl:'pichle '+ms.length+' mahine'}}
+  if(yy)return{ms:pm(+yy),lbl:yy+(+yy===cy?tr(' (so far)',' (ab tak)'):'')};if(/ (pichle|pichla|last) (saal|year|sal) /.test(q))return{ms:pm(cy-1),lbl:String(cy-1)};
+  if(/ (saal|year|sal) /.test(q))return{ms:pm(cy),lbl:cy+tr(' (so far)',' (ab tak)')};if(nm){const inc=!/ (pichle|pichla|pichhle|last|past|guzishta) /.test(q)||/ (is mahine samet|including|is mahine ke saath) /.test(q);const ms=chMonths(Math.min(36,+nm[1]),inc);return{ms,lbl:tr('last '+ms.length+' months','pichle '+ms.length+' mahine')+(inc?'':tr(' (excluding this month)',' (is mahine ke ilawa)'))}}
   const f=chFirst();if(!f)return{ms:[],lbl:''};const ms=[];let [y,m]=f.split('-').map(Number);while(true){const M=y+'-'+String(m).padStart(2,'0');ms.push(M);if(M>=cm)break;m++;if(m>12){m=1;y++}}
-  return ms.length>24?{ms:ms.slice(-24),lbl:'pichle 24 mahine'}:{ms,lbl:'shuru se ab tak'}}
+  return ms.length>24?{ms:ms.slice(-24),lbl:tr('last 24 months','pichle 24 mahine')}:{ms,lbl:tr('since the start','shuru se ab tak')}}
+const CHMW=/ (months? ?wise|mahine ?wise|mahina ?wise|mahinay wise|monthwise|har mahine ka|har mahine|month by month|mahine (aur|or|and)|months? (and|aur|or|&)) /;
+const CHCW=/ (category|categories|catagory|catagories|catogery|categry|cetegory|category ?wise|categorywise|har category|kis category|kaun si category) /;
+/* month × category table for any subject and period */
+function chMonthCat(q){const {T,ids,what}=chTW(q);let ms,lbl;if(chPerTok(q)){({ms,lbl}=chPer(q))}else{ms=[curMonth()];lbl=monthLabel(ms[0])}
+  if(!ms.length)return tr('No records yet.','Abhi koi record nahi.');
+  const L=ms.flatMap(M=>monthTx(M)).filter(t=>t.type===T&&(!ids||ids.has(t.cat)));if(!L.length)return tr(`${what}, ${lbl}: no entries.`,`${what}, ${lbl}: koi entry nahi.`);
+  const MC={},CT={};for(const t of L){const M=t.date.slice(0,7);(MC[t.cat]=MC[t.cat]||{})[M]=(MC[t.cat][M]||0)+t.amount;CT[t.cat]=(CT[t.cat]||0)+t.amount}
+  const keys=Object.keys(CT).sort((a,b)=>CT[b]-CT[a]);const mt=ms.map(M=>L.filter(t=>t.date.startsWith(M)).reduce((a,t)=>a+t.amount,0));const tot=mt.reduce((a,v)=>a+v,0);const n=ms.length;
+  const nm=k=>(cat(T,k)||{}).name||tr('Other','Baqi');const rng=n>1?` (${monthLabel(ms[0])} – ${monthLabel(ms[n-1])})`:'';
+  let t=tr(`${what}, ${lbl}${rng}: total ${chMoney(tot)}`+(n>1?`, average ${chMoney(tot/n)} a month.`:'.'),`${what}, ${lbl}${rng}: kul ${chMoney(tot)}`+(n>1?`, average ${chMoney(tot/n)} har mahine.`:'.'));
+  t+='\n\n'+tr('By category:','Category wise:')+'\n'+keys.map(k=>`• ${nm(k)}: ${chMoney(CT[k])}`+(n>1?` (avg ${chMoney(CT[k]/n)})`:'')).join('\n');
+  if(n>1)t+='\n\n'+tr('By month:','Mahine wise:')+'\n'+ms.map((M,i)=>{const top=keys.filter(k=>(MC[k]||{})[M]).sort((a,b)=>MC[b][M]-MC[a][M]).slice(0,3).map(k=>nm(k)+' '+f0(MC[k][M])).join(', ');return `• ${monthLabel(M)}: ${chMoney(mt[i])}`+(top?' · '+top:'')}).join('\n');
+  const yr=ms[0].slice(0,4)!==ms[n-1].slice(0,4);const sh=M=>MON[+M.slice(5)-1]+(yr?"'"+M.slice(2,4):'');
+  const html=n>1?`<div class="chx" style="overflow-x:auto" data-noi18n><table class="tt" style="font-size:11.5px;white-space:nowrap"><thead><tr><th>${tr('Category','Category')}</th>${ms.map(M=>`<th class="r">${sh(M)}</th>`).join('')}<th class="r">${tr('Total','Kul')}</th></tr></thead><tbody>${keys.map(k=>`<tr><td>${esc(nm(k))}</td>${ms.map(M=>`<td class="r num">${(MC[k]||{})[M]?esc(f0(MC[k][M])):'–'}</td>`).join('')}<td class="r num"><b>${esc(f0(CT[k]))}</b></td></tr>`).join('')}<tr><td><b>${tr('Total','Kul')}</b></td>${mt.map(v=>`<td class="r num"><b>${esc(f0(v))}</b></td>`).join('')}<td class="r num"><b>${esc(f0(tot))}</b></td></tr></tbody></table></div>`:'';
+  return{t,html}}
 function chTW(q){const T=/ (kamai|kamaai|income|salary|aamdani|amdani) /.test(q)&&!/ (kharch|kharcha|expense)/.test(q)?'income':'expense';const cs=chCats(q,T);return{T,ids:cs.length?new Set(cs.map(c=>c.id)):null,cs,what:cs.length?cs.map(c=>c.name).join(', '):(T==='income'?'Kamai':'Kharcha')}}
 function chMonthwise(q){const {T,ids,what}=chTW(q);const {ms,lbl}=chPer(q);if(!ms.length)return `${lbl||'Is waqt'} ka koi record nahi.`;
   const vals=ms.map(M=>chSum(monthTx(M),T,ids));const tot=vals.reduce((a,v)=>a+v,0);
@@ -1189,7 +1207,7 @@ function chMonthwise(q){const {T,ids,what}=chTW(q);const {ms,lbl}=chPer(q);if(!m
 function chYear(q){const {T,ids,cs,what}=chTW(q);const {ms,lbl}=chPer(q);if(!ms.length)return `${lbl} ka koi record nahi.`;
   const L=ms.flatMap(M=>monthTx(M)).filter(t=>t.type===T&&(!ids||ids.has(t.cat)));const tot=L.reduce((a,t)=>a+t.amount,0);
   let out=`${what}, ${lbl}: kul ${chMoney(tot)} (${L.length} entries). Average ${chMoney(tot/ms.length)} har mahine (${ms.length} mahine).`;
-  if(!cs.length&&L.length){const by={};for(const t of L)by[t.cat]=(by[t.cat]||0)+t.amount;out+='\n'+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`• ${(cat(T,k)||{}).name||'Baqi'}: ${chMoney(v)}`).join('\n')}
+  if(cs.length!==1&&L.length){const by={};for(const t of L)by[t.cat]=(by[t.cat]||0)+t.amount;out+='\n'+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,cs.length?12:5).map(([k,v])=>`• ${(cat(T,k)||{}).name||'Baqi'}: ${chMoney(v)}`).join('\n')}
   return out+'\n\nMahine wise dekhna ho to likhein "month wise".'}
 /* ---------- Welcome summary after login ---------- */
 let WELC={};
@@ -1362,15 +1380,17 @@ function chPlots(q){if(!/ (plot|plots|plaat|plat|qist|qiste|qisten|qiston|instal
   return L.map(p=>{const s=plotStat(p);return `• ${p.name}: qeemat ${chMoney(s.total)}, diya ${chMoney(s.paid)}, baqi ${chMoney(s.bal)} (${Math.round(s.pct)}%).`+(s.qN?` Qist ${s.qPaid}/${s.qN}${s.lastQ?', '+monthLabel(s.lastQ.due.slice(0,7))+' tak':''}.`:'')+(s.late>0?` Late: ${chMoney(s.late)}.`:'')+(s.next?` Agli: ${s.next.name} ${chMoney(s.next.amt-s.next.paid)}${s.next.due?' ('+plDate(s.next.due)+')':''}.`:'')}).join('\n')}
 function chLocal(raw){const q=' '+raw.toLowerCase().replace(/[?!.,]/g,' ')+' ';if(/[؀-ۿ]/.test(raw))return null;
   const isQ=/kitn|kya |kaisa|kaise|kaun|kis |how|what|show|batao|bata |dikhao|\?/.test(' '+raw.toLowerCase()+' ')||/\?/.test(raw);
-  if(!isQ&&/\d/.test(q)&&!chDates(q).length&&!/ (badal|change|convert|move|delete|hata|mita) /.test(q)&&/ (diye|di|dia|diya|liye|liya|li|kharch|kharid|khareed|mile|mila|aaye|aayi|aya|ayi|bheje|bheja|paid|spent|gave|received|bill|udhar|udhaar) /.test(q))return{entry:true};
+  if(!isQ&&/\d/.test(q)&&!chDates(q).length&&!/ (wise|average|avg|ausat|category|categories|months|\d+ ?(months?|mahine|mahina|mhine)) /.test(q)&&!/ (badal|change|convert|move|delete|hata|mita) /.test(q)&&/ (diye|di|dia|diya|liye|liya|li|kharch|kharid|khareed|mile|mila|aaye|aayi|aya|ayi|bheje|bheja|paid|spent|gave|received|bill|udhar|udhaar) /.test(q))return{entry:true};
   if(/ (help|madad|kya kar sakt)/.test(q))return 'Main yeh bata sakta hun: kharcha aur kamai (kisi bhi mahine ki), wallets ka balance, kis pe kitna udhaar, shares ka profit, sona ki value. Entry bhi likhwa sakte hain, jaise "chai 150 cash se".';
   const RP=chReport(q);if(RP)return RP;const PL=chPlots(q);if(PL)return PL;const HI=chHistory(q);if(HI)return HI;const SK=chSkills(q,raw);if(SK)return SK;const HW=chHow(q);if(HW)return HW;
   if(/ (khol|kholo|kholdo|open|dikhao|le chalo|jao|chalo) /.test(q)&&!/ (kitn|chart|graph|compare) /.test(q)){const map=[[/ (invest|share|shares|portfolio|psx)/,'invest'],[/ (trade|trades)/,'trades'],[/ (gold rate|sone ka rate|sona rate)/,'gold_rate'],[/ (gold|sona)/,'gold'],[/ (travel|safar|ticket|hotel)/,'travel'],[/ (theme|rang|color|colour)/,'theme'],[/ (drive|backup)/,'drive'],[/ (category|categories)/,'categories'],[/ (setting|settings)/,'settings'],[/ (history|entries)/,'history'],[/ (report|reports)/,'reports'],[/ (wallet|wallets)/,'wallets'],[/ (goal|savings|bachat)/,'savings'],[/ (menu)/,'menu'],[/ (home|jeb)/,'home']];
     const m=map.find(([re])=>re.test(q));if(m){setTimeout(()=>{try{chOpen({screen:m[1]})}catch(e){}},700);return `${CHSCR[m[1]][0]} khol raha hun.`}}
   if(/ (badal|badlo|badla|change|convert|move|shift|edit|delete|hata|hatao|mita|mitao|theek karo|thik karo|sahi karo|kar do|kardo|krdo|set) /.test(q))return null;
   const VIS=chVisual(q);if(VIS)return VIS;
-  if(/ (month ?wise|mahine ?wise|mahina ?wise|mahinay wise|monthwise|har mahine ka|breakdown|detail|details|tafseel|tafsil) /.test(q)&&!/ (average|avg|ausat|aaosat) /.test(q)&&!/ (portfolio|share|shares|udhar|udhaar|gold|sona|balance|wallet|wallets) /.test(q)&&(chHasSubj(q)||CH.lastQ))return chMonthwise(q);
+  if(CHCW.test(q)&&!/ (portfolio|share|shares|udhar|udhaar|gold|sona|balance|wallet|wallets|kholo|khol|open|add|bana|banao|naya|nayi|delete|hata) /.test(q)&&(chHasSubj(q)||CH.lastQ))return chMonthCat(q);
+  if((CHMW.test(q)||/ (breakdown|detail|details|tafseel|tafsil) /.test(q))&&!/ (average|avg|ausat|aaosat) /.test(q)&&!/ (portfolio|share|shares|udhar|udhaar|gold|sona|balance|wallet|wallets) /.test(q)&&(chHasSubj(q)||CH.lastQ))return chMonthwise(q);
   if(/ (saal|year|sal|20\d\d) /.test(q)&&/ (kharch|kharcha|kharche|expense|expenses|spend|spent|kamai|income|salary|aamdani|average|avg|ausat|aaosat|kitna|kitne|total|kul) /.test(q)&&(chHasSubj(q))&&!/ (portfolio|share|shares|udhar|udhaar|gold|sona|balance|wallet) /.test(q))return chYear(q);
+  if(/ \d{1,2} ?(mah[iy]n[ey]?|months?|mhine|maheene) /.test(q)&&!/ (average|avg|aaosat|ausat|har mah|per month|monthly) /.test(q)&&/ (kharch|kharcha|kharche|kharchay|expense|expenses|spend|spent|kamai|income|salary|aamdani|kitna|kitne|total|kul|laga|lage) /.test(q)&&chHasSubj(q)&&!/ (portfolio|share|shares|udhar|udhaar|gold|sona|balance|wallet) /.test(q))return chYear(q);
   let avgM=q.match(/ (\d{1,2}) ?(mah[iy]n[ey]?|months?|mhine) /);if(!avgM&&/ (average|avg|aaosat|ausat) /.test(q)){const f=chFirst();if(f){const cm=curMonth();const n=(+cm.slice(0,4)-+f.slice(0,4))*12+(+cm.slice(5)-+f.slice(5));if(n>0)avgM=[0,String(n)]}}if(avgM&&/ (average|avg|aaosat|ausat|har mah|per month|monthly) /.test(q)){const n=Math.min(240,+avgM[1]);const type=/ (kamai|income|salary|aamdani) /.test(q)?'expense_':'expense';const T=type==='expense_'?'income':'expense';
     const cm=curMonth();const inclCur=/ (is mahine samet|including) /.test(q);const months=[];for(let k=inclCur?0:1;months.length<n;k++){const d=new Date(+cm.slice(0,4),+cm.slice(5,7)-1-k,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
     const cs=catMatch(q,T);const ids=cs.length?new Set(cs.map(c=>c.id)):null;
@@ -1385,7 +1405,7 @@ function chLocal(raw){const q=' '+raw.toLowerCase().replace(/[?!.,]/g,' ')+' ';i
     if(!c.priced)s+='\nAaj ke rate nahi daale, is liye value nahi bata saka.';return s}
   if(/ (udhar|udhaar|qarz|karz|owe|lena|dena|leny|deny) /.test(q)){const b=bal();const pp=S.accounts.filter(a=>a.kind==='person'&&Math.abs(b[a.id]||0)>.5);if(!pp.length)return 'Kisi ke saath koi udhaar baqi nahi. Sab barabar he.';
     const owe=pp.filter(a=>b[a.id]>0),me=pp.filter(a=>b[a.id]<0);let s='';if(owe.length)s+='Aap ko lena he:\n'+owe.map(a=>`• ${a.name}: ${chMoney(b[a.id])}`).join('\n');if(me.length)s+=(s?'\n\n':'')+'Aap ne dena he:\n'+me.map(a=>`• ${a.name}: ${chMoney(-b[a.id])}`).join('\n');return s}
-  const exp=/ (kharch|kharcha|kharche|kharchay|expense|expenses|spend|spent|kharach|lagay|lage) /.test(q),inc=/ (kamai|kamaai|income|salary|aamdani|amdani|earn|earned|earning) /.test(q);
+  const exp=/ (kharch|kharcha|kharche|kharchay|expense|expenses|spend|spent|kharach|lagay|lage|laga|lagi|lagaye|lagaya) /.test(q),inc=/ (kamai|kamaai|income|salary|aamdani|amdani|earn|earned|earning) /.test(q);
   if(exp||inc){const type=exp?'expense':'income';const L=tx.filter(t=>t.type===type);
     const cs=catMatch(q,type);
     if(cs.length){const ids=new Set(cs.map(c=>c.id));const LL=L.filter(t=>ids.has(t.cat));const s=LL.reduce((a,t)=>a+t.amount,0);
