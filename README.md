@@ -1,6 +1,6 @@
 # Jeb - Apna Hisaab
 
-Personal ledger web app for iPhone: money ledger, Jeb Invest (PSX/KTrade), Jeb Gold and Jeb Travel.
+Personal ledger web app for iPhone: money ledger, Jeb Invest (PSX/KTrade), Jeb Gold, Jeb Travel, Jeb Plots, Jeb Committee, Jeb Kiraya, Zakat calculator and receipt scan.
 
 Single file app: `index.html`. Open it in Safari and use "Add to Home Screen".
 
