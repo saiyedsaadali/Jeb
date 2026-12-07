@@ -213,7 +213,7 @@ main{max-width:560px;margin:-54px auto 0;padding:0 12px 28px}
 .prog{height:12px;border-radius:9px;background:var(--chip);overflow:hidden}
 .prog i{display:block;height:100%;border-radius:9px;background:var(--brand2)}
 .prog i.over{background:var(--red)}
-#view.swl{animation:swl .22s ease-out}#view.swr{animation:swr .22s ease-out}#view.swb{animation:swb .25s}
+.swl{animation:swl .22s ease-out}.swr{animation:swr .22s ease-out}.swb{animation:swb .25s}
 @keyframes swl{from{transform:translateX(40px);opacity:.3}}@keyframes swr{from{transform:translateX(-40px);opacity:.3}}@keyframes swb{30%{transform:translateX(10px)}70%{transform:translateX(-6px)}}
 </style>
 <div id="scroller"><div class="zin"><div class="band"></div><main id="view"></main></div></div>
@@ -680,15 +680,35 @@ function monthSwipe(dir){if(TAB!=='money'&&TAB!=='insights')return false;
   const first=S.txs.reduce((m,t)=>t.date<m?t.date:m,today()).slice(0,7);let lo=shiftMonth(curMonth(),-3);if(first<lo)lo=first;const hi=shiftMonth(curMonth(),1);
   const n=shiftMonth(M,dir);if(n<lo||n>hi){const v=$('#view');v.classList.remove('swl','swr','swb');void v.offsetWidth;v.classList.add('swb');return false}
   M=n;LIM.money=60;render();const v=$('#view');v.classList.remove('swl','swr','swb');void v.offsetWidth;v.classList.add(dir>0?'swl':'swr');return true}
-(()=>{let x0=0,y0=0,x1=0,y1=0,t0=0,on=false;const sc=document.getElementById('scroller');if(!sc)return;
+/* one swipe rule for the whole app: a screen with months → next/previous month; a screen with tabs → next/previous tab */
+const SWMON='#mstrip,#istrip,[data-swipe=month]';
+const SWTAB='.tabs2,.tabs4,.seg3:has(> [data-act=isub]),.iseg';
+function swCtx(){if(document.querySelector('.dlgw,.langpick,.lock'))return null;if(SH.length){const sh=SH[SH.length-1];return /^(Menu|Settings)$/.test(sh.title)?null:{el:sh.el,view:sh.el.querySelector('.sbody'),nav:null}}
+  for(const id of ['invapp','goldapp','plotapp','trvapp']){const e=document.getElementById(id);if(e&&!e.hidden)return{el:e,view:e.querySelector('main'),nav:e.querySelector('.nav'),app:id}}
+  return{el:document.getElementById('app'),view:$('#view'),nav:$('#app .nav'),app:'jeb'}}
+const swVis=e=>e&&e.offsetParent!==null&&!e.closest('[hidden]');
+function swBounce(v){if(!v)return;v.classList.remove('swl','swr','swb');void v.offsetWidth;v.classList.add('swb')}
+function swStep(group,dir){if(group.dataset.swipeRev)dir=-dir;const bs=[...group.querySelectorAll(':scope > button[data-act]')].filter(swVis);const i=bs.findIndex(b=>b.classList.contains('on'));if(i<0)return false;const n=bs[i+dir];if(!n)return false;n.click();return true}
+function appSwipe(dir,y){const c=swCtx();if(!c)return false;
+  if(c.app==='jeb'&&(TAB==='money'||TAB==='insights'))return monthSwipe(dir);
+  const groups=sel=>[...c.el.querySelectorAll(sel)].filter(swVis);let done=false,tried=false;
+  const mon=groups(SWMON).find(g=>g.querySelector(':scope > button.on[data-act]'));
+  if(mon){tried=true;done=swStep(mon,dir)}
+  else{const tabs=groups(SWTAB).filter(g=>g.querySelector(':scope > button.on'));
+    if(tabs.length){tried=true;done=swStep(tabs[0],dir)}
+    else if(c.nav){const bs=[...c.nav.querySelectorAll('button[data-t]')];const i=bs.findIndex(b=>b.classList.contains('on'));if(i>=0){tried=true;const n=bs[i+dir];if(n){n.click();done=true}}}}
+  const v=swCtx()?.view||c.view;if(!tried)return false;
+  if(!done){swBounce(v);return false}if(v){v.classList.remove('swl','swr','swb');void v.offsetWidth;v.classList.add(dir>0?'swl':'swr')}return true}
+(()=>{let x0=0,y0=0,x1=0,y1=0,t0=0,on=false,root=null;
   /* only elements that really scroll sideways (wallet cards, month strip, category pages…) keep their own swipe; charts and lists do not */
-  const hScroll=el=>{for(let e=el;e&&e!==sc;e=e.parentElement){if(e.matches&&e.matches('input,select,textarea,[contenteditable]'))return true;if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
-  const end=()=>{if(!on)return;on=false;const dx=x1-x0,dy=y1-y0;if(Date.now()-t0<800&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)monthSwipe(dx<0?1:-1)};
-  sc.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1||SH.length||document.querySelector('.dlgw,.langpick'))return;const t=e.touches[0];if(t.clientX<20||t.clientX>innerWidth-20)return;
-    if(hScroll(e.target))return;x0=x1=t.clientX;y0=y1=t.clientY;t0=Date.now();on=true},{passive:true});
-  sc.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];x1=t.clientX;y1=t.clientY},{passive:true});
-  sc.addEventListener('touchend',e=>{if(!on)return;const t=e.changedTouches[0];if(t){x1=t.clientX;y1=t.clientY}end()},{passive:true});
-  sc.addEventListener('touchcancel',()=>end(),{passive:true})})();
+  const hScroll=(el,stop)=>{for(let e=el;e&&e!==stop&&e!==document.body;e=e.parentElement){if(e.matches&&e.matches('input,select,textarea,[contenteditable],input[type=range]'))return true;if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+  const end=()=>{if(!on)return;on=false;const dx=x1-x0,dy=y1-y0;if(Date.now()-t0<800&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)appSwipe(dx<0?1:-1,y0)};
+  document.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX<20||t.clientX>innerWidth-20)return;
+    const c=swCtx();if(!c||!c.el.contains(e.target))return;if(e.target.closest('header.top,.shead .topbar,.nav'))return;if(hScroll(e.target,c.el))return;
+    x0=x1=t.clientX;y0=y1=t.clientY;t0=Date.now();on=true},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];x1=t.clientX;y1=t.clientY},{passive:true});
+  document.addEventListener('touchend',e=>{if(!on)return;const t=e.changedTouches[0];if(t){x1=t.clientX;y1=t.clientY}end()},{passive:true});
+  document.addEventListener('touchcancel',()=>end(),{passive:true})})();
 
 /* ---------- sheets & dialogs ---------- */
 const SH=[];
@@ -811,7 +831,7 @@ function histSheet(f){HF={type:'',m:'',q:'',cat:'',event:'',cats:[],from:'',to:'
     const tot=list.reduce((x,t)=>x+t.amount*txInfo(t).sign,0);let last='';
     return `<div class="row" style="margin-top:14px;gap:10px"><div style="position:relative;flex:1"><input class="inp" style="padding-left:42px" placeholder="Search name, note, amount" value="${esc(HF.q)}" data-hq="1"><span style="position:absolute;left:12px;top:13px" class="mut">${ic('search')}</span></div></div>
      <div class="chips" style="margin-top:12px">${[['','All'],['expense','Expense'],['income','Income'],['transfer','Transfer'],['person','Person']].map(([v,l])=>`<button data-act="hf" data-k="type" data-v="${v}" class="${HF.type===v?'on':''}">${l}</button>`).join('')}</div>
-     <div class="chips" style="margin-top:8px"><button data-act="hf" data-k="m" data-v="" class="${!HF.m?'on':''}">All time</button>${[0,-1,-2,-3,-4,-5].map(n=>shiftMonth(curMonth(),n)).concat(HF.m&&!([0,-1,-2,-3,-4,-5].map(n=>shiftMonth(curMonth(),n)).includes(HF.m))?[HF.m]:[]).map(x=>`<button data-act="hf" data-k="m" data-v="${x}" class="${HF.m===x?'on':''}">${monthLabel(x)}</button>`).join('')}</div>
+     <div class="chips" data-swipe="month" data-swipe-rev="1" style="margin-top:8px"><button data-act="hf" data-k="m" data-v="" class="${!HF.m?'on':''}">All time</button>${[0,-1,-2,-3,-4,-5].map(n=>shiftMonth(curMonth(),n)).concat(HF.m&&!([0,-1,-2,-3,-4,-5].map(n=>shiftMonth(curMonth(),n)).includes(HF.m))?[HF.m]:[]).map(x=>`<button data-act="hf" data-k="m" data-v="${x}" class="${HF.m===x?'on':''}">${monthLabel(x)}</button>`).join('')}</div>
      ${HF.cat?`<div class="chips" style="margin-top:8px"><button class="on" data-act="hf" data-k="cat" data-v="">${esc((cat('expense',HF.cat)||cat('income',HF.cat))?.name||'')} ✕</button></div>`:''}
      ${HF.cats.length||HF.from||HF.to?`<div class="chips" style="margin-top:8px">${HF.from||HF.to?`<button class="on" data-act="hfr">${esc(HF.rl||((HF.from?dLabel(HF.from):'')+' – '+(HF.to?dLabel(HF.to):'')))} ✕</button>`:''}${HF.cats.map(id=>`<button class="on" data-act="hfc" data-v="${esc(id)}">${esc((cat('expense',id)||cat('income',id))?.name||'')} ✕</button>`).join('')}</div>`:''}
      ${HF.event?`<div class="chips" style="margin-top:8px"><button class="on" data-act="hf" data-k="event" data-v="">${esc((S.events||[]).find(e=>e.id===HF.event)?.name||'Event')} ✕</button></div>`:''}
