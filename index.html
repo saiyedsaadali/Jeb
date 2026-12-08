@@ -3216,6 +3216,156 @@ setInterval(wireDict,1500);
 let SAYQ=null;try{SAYQ=new URLSearchParams(location.search).get('say');if(!SAYQ&&location.hash.startsWith('#say='))SAYQ=decodeURIComponent(location.hash.slice(5).replace(/\+/g,' '))}catch(e){}
 if(SAYQ){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 function runSay(){if(!SAYQ||!LOGGED)return;const q=SAYQ;SAYQ=null;V={text:q,items:[],busy:false,listening:false};openSheet(voiceSheet());ACT.vparse(null,true)}
+/* ---------- Jeb Invest: Stock Analysis + Dividend Prediction ----------
+   History: Google Drive "PSX Rates/history" (hist_<A-Z>.csv.gz, filled by the PC watcher from PSX daily files).
+   Live: Supabase psx_rates (sbRows). Everything is calculated here in the page; no Claude needed.
+   These are mechanical indicator calculations, not advice. */
+const PXH={ids:{},shards:{},idx:null,idxAt:0};
+let SA={sym:'',busy:false,err:'',res:null},DP={sym:'',busy:false,err:'',res:null,all:null,allBusy:false};
+const NOTE=`<p class="mut sm" style="margin:10px 2px 0">⚠️ Yeh sirf purani prices se nikla <b>mashini hisaab</b> hai (moving average, support/resistance, volatility). Yeh pakki prediction ya investment advice nahi; market kisi bhi waqt ulta ja sakta hai. Faisla apni research se karein.</p>`;
+
+function phB64(o,d=0){if(o==null||d>6)return null;if(typeof o==='string'){const t=o.replace(/^data:[^,]*,/,'').trim();return t.length>=8&&/^[A-Za-z0-9+/=_\-\s]+$/.test(t)?t:null}
+  if(Array.isArray(o)){for(const x of o){const r=phB64(x,d+1);if(r)return r}return null}
+  if(typeof o==='object'){for(const k of ['blob','data','base64','content','text','resource','structuredContent','payload']){if(k in o){const r=phB64(o[k],d+1);if(r)return r}}
+    for(const k in o){const r=phB64(o[k],d+1);if(r)return r}}return null}
+async function phId(key,query){if(PXH.ids[key])return PXH.ids[key];
+  const r=await GM.callTool(DRV,'search_files',{query,pageSize:5,excludeContentSnippets:true},{cache:false});const f=drvFiles(r.payload)[0];if(!f)return '';PXH.ids[key]=f.id;return f.id}
+async function phBytes(name){if(!GM)throw{code:'no_gm'};if(GSTAND&&!gReady())throw{code:'g_login'};
+  const root=await phId('root',"title = 'PSX Rates' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");if(!root)throw{code:'no_psx'};
+  const h=await phId('hist',`parentId = '${root}' and title = 'history' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`);if(!h)throw{code:'no_hist'};
+  const id=await phId('f:'+name,`parentId = '${h}' and title = '${name}' and trashed = false`);if(!id)throw{code:'no_file'};
+  const r=await GM.callTool(DRV,'download_file_content',{fileId:id},{cache:false});const b=phB64(r.structuredContent)||phB64(r.payload)||phB64(r.content);if(!b)throw{code:'empty'};return b64bytes(b)}
+async function gunzip(u8){if(u8[0]!==0x1f||u8[1]!==0x8b)return new TextDecoder().decode(u8);
+  return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function phIndex(){if(PXH.idx&&Date.now()-PXH.idxAt<1800000)return PXH.idx;PXH.idx=JSON.parse(new TextDecoder().decode(await phBytes('hist_index.json')));PXH.idxAt=Date.now();return PXH.idx}
+const shardOf=s=>{const c=(s||'').charAt(0).toUpperCase();return c>='A'&&c<='Z'?c:'0'};
+async function phHist(sym){const k=shardOf(sym);let sh=PXH.shards[k];
+  if(!sh||Date.now()-sh.at>1800000){const txt=await gunzip(await phBytes('hist_'+k+'.csv.gz'));const m={};
+    for(const ln of txt.split('\n').slice(1)){const p=ln.split(',');if(p.length<8)continue;(m[p[1]]=m[p[1]]||[]).push({d:p[0],o:+p[2]||0,h:+p[3]||0,l:+p[4]||0,c:+p[5]||0,v:+p[6]||0,ld:+p[7]||0,tg:(p[8]||'').trim()})}
+    sh=PXH.shards[k]={at:Date.now(),m}}
+  return(sh.m[sym]||[]).filter(r=>r.c>0).sort((a,b)=>a.d.localeCompare(b.d))}
+async function phLive(sym,rows){try{const L=await sbRows([sym]);const r=(L||[]).find(x=>String(x.symbol).toUpperCase()===sym);if(!r||!(+r.price>0))return rows;
+    const d=new Date(Date.parse(r.fetched_at)+5*3600000).toISOString().slice(0,10);const p=+r.price,last=rows[rows.length-1];if(last&&Math.abs(p/last.c-1)>0.5)return rows;
+    if(!last||d>last.d)return rows.concat([{d,o:p,h:p,l:p,c:p,v:0,ld:+r.ldcp||(last?last.c:0),live:true}]);if(last&&d===last.d)last.c=p;}catch(e){}return rows}
+function phErr(e){const c=e&&e.code;return c==='g_login'?'Pehle Google se login karein (upar wali patti).':c==='no_gm'?'Google Drive connect nahi. Menu → Google Drive connect karein.':
+  c==='no_psx'||c==='no_hist'||c==='no_file'?'Drive par PSX history abhi nahi mili. PC par "PSX Download" dabayen aur PSX Watcher chalta rakhein.':'History load nahi hui. Thodi der baad dobara try karein.'}
+
+/* ---- maths ---- */
+const sma=(a,n,i=a.length-1)=>i+1<n?null:a.slice(i+1-n,i+1).reduce((x,y)=>x+y,0)/n;
+function rsi(c,n=14){if(c.length<n+1)return null;let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}if(!l)return 100;const rs=(g/n)/(l/n);return 100-100/(1+rs)}
+function atr(R,n=14){if(R.length<2)return null;const tr=[];for(let i=Math.max(1,R.length-n);i<R.length;i++){const r=R[i],pc=R[i-1].c;const h=r.h||r.c,l=r.l||r.c;tr.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)))}return tr.reduce((a,b)=>a+b,0)/tr.length}
+function slope(c,n=30){const a=c.slice(-n).map(Math.log);const k=a.length;if(k<5)return 0;const mx=(k-1)/2,my=a.reduce((x,y)=>x+y,0)/k;let num=0,den=0;a.forEach((y,i)=>{num+=(i-mx)*(y-my);den+=(i-mx)**2});return num/den}
+function sigma(c,n=60){const a=c.slice(-n-1);const r=[];for(let i=1;i<a.length;i++)r.push(Math.log(a[i]/a[i-1]));if(r.length<3)return 0.02;const m=r.reduce((x,y)=>x+y,0)/r.length;return Math.sqrt(r.reduce((x,y)=>x+(y-m)**2,0)/(r.length-1))||0.02}
+function pivots(R,w=3,look=120){const S=R.slice(-look),lo=[],hi=[];for(let i=w;i<S.length-w;i++){const win=S.slice(i-w,i+w+1);const l=S[i].l||S[i].c,h=S[i].h||S[i].c;if(win.every(x=>(x.l||x.c)>=l))lo.push(l);if(win.every(x=>(x.h||x.c)<=h))hi.push(h)}return{lo,hi}}
+function addTD(d,n){const x=new Date(d+'T12:00:00');let k=Math.max(1,Math.round(n));while(k>0){x.setDate(x.getDate()+1);const w=x.getDay();if(w&&w<6)k--}return x.toISOString().slice(0,10)}
+function etaDays(price,target,mu,sg){const dist=Math.abs(Math.log(target/price));if(!dist)return 0;const toward=(target>price)===(mu>0);const t=toward&&Math.abs(mu)>1e-5?Math.min(dist/Math.abs(mu),(dist/sg)**2):(dist/sg)**2;return Math.max(1,Math.min(250,t))}
+const pxY=d=>dLabel(d)+(d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):'');
+const pxW=(d,n)=>n>125?'6+ mahine':'~'+pxY(d);
+const pxF=v=>v==null?'–':(+v).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
+
+function analyse(sym,R){const c=R.map(r=>r.c);const n=c.length,last=R[n-1],price=last.c;
+  const s20=sma(c,20),s50=sma(c,50),s200=sma(c,200),r14=rsi(c),a14=atr(R)||price*0.02,mu=slope(c,Math.min(30,n)),sg=sigma(c);
+  const hi=Math.max(...R.slice(-250).map(r=>r.h||r.c)),lo=Math.min(...R.slice(-250).map(r=>r.l||r.c));
+  const pv=pivots(R);const sup=pv.lo.filter(x=>x<price).sort((a,b)=>b-a)[0]??(lo<price?lo:price-2*a14);const res=pv.hi.filter(x=>x>price).sort((a,b)=>a-b)[0]??(hi>price*1.005?hi:price+2*a14);
+  let trend='Side-ways',tcls='mut';const up=(s20&&price>s20)+(s50&&s20&&s20>s50)+(mu>0.0005),dn=(s20&&price<s20)+(s50&&s20&&s20<s50)+(mu<-0.0005);
+  if(up>=2&&up>dn){trend='Upar (uptrend)';tcls='grn'}else if(dn>=2&&dn>up){trend='Neeche (downtrend)';tcls='red'}
+  const entryLo=Math.max(sup,price-3*a14),entryHi=Math.min(price,entryLo+0.6*a14);const inZone=price<=entryHi+0.15*a14;
+  const target=Math.max(res,entryHi+1.5*a14),stop=entryLo-a14;const rr=(target-entryHi)/Math.max(0.01,entryHi-stop);
+  const dEntry=inZone?0:etaDays(price,(entryLo+entryHi)/2,mu,sg),dTarget=Math.min(250,etaDays(inZone?price:(entryLo+entryHi)/2,target,mu,sg)+dEntry);
+  const mom=r14==null?'–':r14>70?'Bohat chadh chuka (RSI '+r14.toFixed(0)+')':r14<30?'Bohat gir chuka (RSI '+r14.toFixed(0)+')':'Normal (RSI '+r14.toFixed(0)+')';
+  return{sym,R,n,price,last,s20,s50,s200,r14,a14,mu,sg,hi,lo,sup,res,trend,tcls,mom,entryLo,entryHi,inZone,target,stop,rr,
+    dEntry,dTarget,entryDate:inZone?last.d:addTD(last.d,dEntry),exitDate:addTD(last.d,dTarget),stopPct:(stop/price-1)*100,tgtPct:(target/price-1)*100}}
+
+function chartSvg(a){const R=a.R.slice(-120),W=340,H=170,P=6;const c=R.map(r=>r.c);const ys=c.concat([a.target,a.stop,a.entryLo]);const mn=Math.min(...ys),mx=Math.max(...ys),sp=mx-mn||1;
+  const X=i=>P+(W-2*P)*i/Math.max(1,R.length-1),Y=v=>P+(H-2*P)*(1-(v-mn)/sp);const line=(arr,col,w,dash='')=>{const pts=arr.map((v,i)=>v==null?null:X(i).toFixed(1)+','+Y(v).toFixed(1)).filter(Boolean);return pts.length>1?`<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} points="${pts.join(' ')}"/>`:''};
+  const all=a.R.map(r=>r.c),off=a.R.length-R.length;const m20=R.map((_,i)=>sma(all,20,off+i)),m50=R.map((_,i)=>sma(all,50,off+i));
+  const hl=(v,col,t)=>`<line x1="${P}" x2="${W-P}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1"/><text x="${W-P}" y="${(Y(v)-3).toFixed(1)}" text-anchor="end" font-size="9" fill="${col}">${t} ${pxF(v)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:10px" role="img" aria-label="${esc(a.sym)} price chart">
+   <rect x="0" y="${Y(a.entryHi).toFixed(1)}" width="${W}" height="${Math.max(1,Y(a.entryLo)-Y(a.entryHi)).toFixed(1)}" fill="var(--grn)" opacity=".12"/>
+   ${hl(a.target,'var(--grn)','Target')}${hl(a.stop,'var(--red)','Stop')}${line(m50,'var(--mut)',1,'3 3')}${line(m20,'var(--brand2)',1.2)}${line(c,'var(--brand)',2)}</svg>
+   <div class="mut" style="display:flex;gap:12px;font-size:11px;flex-wrap:wrap"><span><b style="color:var(--brand)">━</b> Price</span><span><b style="color:var(--brand2)">━</b> 20-din avg</span><span>┄ 50-din avg</span><span style="color:var(--grn)">▆ Entry zone</span></div>`}
+
+const symList=()=>{const s=new Set(INV().trades.map(t=>t.sym).filter(Boolean));if(PXH.idx)Object.keys(PXH.idx.symbols||{}).forEach(x=>s.add(x));return [...s].sort()};
+const symBox=(id,val,act)=>`<div class="chf"><input class="inp" id="${id}" list="${id}l" value="${esc(val)}" placeholder="Symbol, jaise FFC" autocapitalize="characters"><datalist id="${id}l">${symList().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button class="btn" data-act="${act}">${ic('search')} Dekhein</button></div>`;
+const heldSyms=()=>{try{return invCalc().hold.map(h=>h.sym)}catch(e){return []}};
+
+function saV(){if(!SA.sym){SA.sym=heldSyms()[0]||'';if(SA.sym&&!SA.busy)setTimeout(()=>saRun(),0)}const a=SA.res;
+  let h=`<div class="card" style="margin-top:12px"><b class="mont">Stock Analysis</b><div class="mut sm">Drive ki history + Supabase ka live rate. Sab hisaab yahin hota hai.</div>${symBox('sasym',SA.sym,'sago')}</div>`;
+  if(SA.busy)return h+`<div class="card mut" style="margin-top:12px">${esc(SA.sym)} ki history aa rahi hai…</div>`;
+  if(SA.err)return h+`<div class="card" style="margin-top:12px">${esc(SA.err)}</div>`;
+  if(!a)return h;
+  if(a.n<15)return h+`<div class="card" style="margin-top:12px"><b>${esc(a.sym)}</b>: abhi sirf ${a.n} din ki history hai. Achhe hisaab ke liye kam az kam 30 din (behtar 200) chahiye. PC par <b>PSX Download</b> se purani dates ki files bhi download kar lein.</div>`;
+  const nm=PXH.idx&&PXH.idx.symbols&&PXH.idx.symbols[a.sym]?PXH.idx.symbols[a.sym][0]:'';
+  h+=`<div class="card" style="margin-top:12px"><div class="row"><span class="grow"><b class="mont">${esc(a.sym)}</b> <span class="mut sm">${esc(nm)}</span><div class="mut sm">${a.n} din ki history · aakhri ${dLabel(a.last.d)}${a.last.live?' (live)':''}</div></span><b class="num" style="font:700 20px Sora,sans-serif">${pxF(a.price)}</b></div>${chartSvg(a)}</div>
+  <div class="g2" style="margin-top:12px"><div class="card kp"><span>Trend</span><b class="${a.tcls}" style="font-size:15px">${a.trend}</b><i>20-din avg ${pxF(a.s20)}${a.s50?' · 50-din '+pxF(a.s50):''}</i></div>
+   <div class="card kp"><span>Momentum</span><b style="font-size:15px">${esc(a.mom)}</b><i>Roz ka utaar-charhao ~${(a.sg*100).toFixed(1)}%</i></div>
+   <div class="card kp"><span>Support (neeche sahara)</span><b class="num">${pxF(a.sup)}</b><i>${((a.sup/a.price-1)*100).toFixed(1)}% neeche</i></div>
+   <div class="card kp"><span>Resistance (upar rukawat)</span><b class="num">${pxF(a.res)}</b><i>${((a.res/a.price-1)*100).toFixed(1)}% upar</i></div></div>
+  <div class="card" style="margin-top:12px"><b class="mont">Entry / Exit levels (hisaab se)</b>
+   <div class="sl"><span class="grow">Entry zone</span><b class="num grn">${pxF(a.entryLo)} – ${pxF(a.entryHi)}</b><span class="mut">${a.inZone?'abhi zone mein':pxW(a.entryDate,a.dEntry)}</span></div>
+   <div class="sl"><span class="grow">Exit / target</span><b class="num grn">${pxF(a.target)}</b><span class="mut">+${a.tgtPct.toFixed(1)}% · ${pxW(a.exitDate,a.dTarget)}</span></div>
+   <div class="sl"><span class="grow">Stop-loss (yahan se neeche nikal jayen)</span><b class="num red">${pxF(a.stop)}</b><span class="mut">${a.stopPct.toFixed(1)}%</span></div>
+   <div class="sl"><span class="grow">Reward : Risk</span><b class="num">${a.rr.toFixed(1)} : 1</b><span class="mut">${a.rr>=2?'achha tanasub':a.rr>=1?'theek':'kamzor'}</span></div>
+   <p class="mut sm" style="margin:8px 0 0">Tareekhen andaza hain: pichle ${Math.min(30,a.n)} din ki raftaar (${(a.mu*100).toFixed(2)}%/din) aur utaar-charhao se nikali gayi hain. ${a.trend.startsWith('Neeche')?'Trend neeche hai, is liye entry ka andaza kamzor hai.':''}</p></div>`+NOTE;
+  return h}
+async function saRun(sym){sym=(sym||SA.sym||'').toUpperCase().trim();if(!sym)return toast('Symbol likhein');SA={sym,busy:true,err:'',res:null};renderInv();
+  try{phIndex().catch(()=>{});let R=await phHist(sym);R=await phLive(sym,R);if(!R.length)throw{code:'nosym'};SA.res=R.length?analyse(sym,R):null}
+  catch(e){SA.err=e&&e.code==='nosym'?sym+' ki history Drive par nahi mili. Symbol theek likhein (jaise FFC, OGDC).':phErr(e);if(e&&e.code==='g_login')gLogin(()=>saRun(sym))}
+  SA.busy=false;if(ITAB==='ana'&&ASUB==='stk')renderInv()}
+
+/* ---- dividends ---- */
+function heldQtyAt(sym,date){let q=0;for(const t of [...INV().trades].sort((a,b)=>a.date.localeCompare(b.date))){if(t.date>date)break;
+  if(t.sym===sym){if(t.type==='buy'||t.type==='bonus')q+=+t.qty||0;else if(t.type==='sell')q-=+t.qty||0;else if(t.type==='merge')q-=+t.qty||0}
+  if(t.type==='merge'&&t.sym2===sym)q+=+t.qty2||0}return q}
+function divEvents(sym,R){const ev=[];const hasTags=R.some(r=>r.tg);
+  for(let i=1;i<R.length;i++){const pc=R[i-1].c,ld=R[i].ld,tg=R[i].tg||'',ptg=R[i-1].tg||'';const gap=(Date.parse(R[i].d)-Date.parse(R[i-1].d))/864e5;const drop=pc>0&&ld>0&&gap<=5?(pc-ld)/pc:0;
+    if(tg){if(!ptg&&gap<=5&&/XD/.test(tg))ev.push({d:R[i].d,ps:drop>0.003?pc-ld:null,src:'ex',pct:drop>0.003?drop*100:null,tag:tg});continue}
+    if(!hasTags&&drop>0.003&&drop<0.15)ev.push({d:R[i].d,ps:pc-ld,src:'ex',pct:drop*100,guess:true})}
+  for(const t of INV().trades.filter(t=>t.type==='dividend'&&t.sym===sym&&+t.amount>0)){const q=heldQtyAt(sym,addDays(t.date,-20))||heldQtyAt(sym,t.date);const ps=q>0?(+t.amount)/q:null;
+    const m=ev.find(e=>e.src==='ex'&&!e.paid&&t.date>=e.d&&t.date<=addDays(e.d,75)&&(ps==null||e.ps==null||Math.abs(ps/e.ps-1)<0.25));
+    if(m){m.paid=t.date;m.mine=+t.amount;if(m.ps==null&&ps)m.ps=ps}else if(ps)ev.push({d:t.date,ps,src:'mine',paid:t.date,mine:+t.amount})}
+  return ev.sort((a,b)=>a.d.localeCompare(b.d))}
+function predictDiv(ev,price){if(!ev.length)return null;const now=today();const last=ev[ev.length-1];
+  const yr=ev.filter(e=>e.d>=addDays(now,-365));const ttm=yr.reduce((s,e)=>s+(e.ps||0),0);const known=[...ev].reverse().find(e=>e.ps>0);
+  const cl=[];for(const e of ev){const m=+e.d.slice(5,7);let c=cl.find(c=>Math.min(Math.abs(c.m-m),12-Math.abs(c.m-m))<=1);if(!c)cl.push(c={m,ev:[]});c.ev.push(e)}
+  let best=null;for(const c of cl){const years=new Set(c.ev.map(e=>e.d.slice(0,4))).size;const L=c.ev[c.ev.length-1];let nd=L.d;while(nd<=now)nd=addDays(nd,365);
+    const pe=[...c.ev].reverse().find(e=>e.d.slice(0,4)!==L.d.slice(0,4)&&e.ps>0);const prev=pe?pe.ps:null;const lps=L.ps||(known&&known.ps)||null;const g=prev&&L.ps?Math.min(1.5,Math.max(0.7,L.ps/prev)):1;const cand={date:nd,ps:lps?lps*g:null,conf:years>=3?'Zyada':years===2?'Darmiyana':'Kam',years,basis:years>1?`${years} saal se ${MON[+L.d.slice(5,7)-1]} ke aas paas`:`pichli dafa ${dLabel(L.d)}`};
+    if(!best||cand.date<best.date)best=cand}
+  if(ev.length>=3&&best&&best.conf==='Kam'){const gaps=[];for(let i=1;i<ev.length;i++)gaps.push((Date.parse(ev[i].d)-Date.parse(ev[i-1].d))/864e5);gaps.sort((a,b)=>a-b);const gm=gaps[gaps.length>>1];
+    if(gm>=60){let nd=addDays(last.d,Math.round(gm));while(nd<=now)nd=addDays(nd,Math.round(gm));best={date:nd,ps:last.ps||(known&&known.ps)||null,conf:'Kam',basis:`aam taur par har ~${Math.round(gm/30)} mahine`}}}
+  return{...best,ttm,yld:price?ttm/price*100:null,last}}
+function dpV(){if(!DP.sym){DP.sym=heldSyms()[0]||'';if(DP.sym&&!DP.busy)setTimeout(()=>dpRun(),0)}const r=DP.res;
+  let h=`<div class="card" style="margin-top:12px"><b class="mont">Dividend Prediction</b><div class="mut sm">PSX history mein ex-date ke din price ka adjust hona (LDCP) + aap ke apne mile dividends dekh kar agla dividend ka andaza.</div>${symBox('dpsym',DP.sym,'dpgo')}</div>`;
+  if(DP.busy)h+=`<div class="card mut" style="margin-top:12px">${esc(DP.sym)} ka data aa raha hai…</div>`;else if(DP.err)h+=`<div class="card" style="margin-top:12px">${esc(DP.err)}</div>`;
+  else if(r){const p=r.pred;h+=`<div class="card" style="margin-top:12px"><div class="row"><span class="grow"><b class="mont">${esc(r.sym)}</b><div class="mut sm">${r.n} din ki history · price ${pxF(r.price)}</div></span></div>`;
+    if(!p)h+=`<p class="sm" style="margin:10px 0 0">Abhi koi dividend record nahi mila. History jitni lambi hogi (purani PSX files download karein), utna behtar andaza. Jo dividend aap ko mile, Jeb Invest mein "Dividend" entry bhi daalte rahein.</p>`;
+    else h+=`<div class="g2" style="margin-top:10px"><div class="card kp"><span>Agla dividend (andaza)</span><b>${pxY(p.date)}</b><i>${esc(p.basis)}</i></div><div class="card kp"><span>Fi share (andaza)</span><b class="num grn">${p.ps?'Rs '+pxF(p.ps):'Raqam abhi maloom nahi'}</b><i>Bharosa: ${p.conf}</i></div>
+      <div class="card kp"><span>Pichle 12 mahine</span><b class="num">Rs ${pxF(p.ttm)}</b><i>fi share</i></div><div class="card kp"><span>Dividend yield</span><b class="num">${p.yld!=null?p.yld.toFixed(1)+'%':'–'}</b><i>12 mahine ÷ price</i></div></div>`;
+    if(r.ev.length)h+=`<div class="lbl" style="margin-top:12px">Pichle dividends</div><table class="stbl"><thead><tr><th>Ex-date</th><th>Fi share</th><th>%</th><th>Aap ko mila</th></tr></thead><tbody>${r.ev.slice().reverse().map(e=>`<tr><td>${esc(e.d)}${e.src==='mine'?' <span class="tagx">aap ki entry</span>':e.tag?' <span class="tagx">PSX XD</span>':e.guess?' <span class="tagx">andaza</span>':''}</td><td>${pxF(e.ps)}</td><td>${e.pct?e.pct.toFixed(1)+'%':'–'}</td><td>${e.mine?f0(e.mine):'–'}</td></tr>`).join('')}</tbody></table>
+      <p class="mut sm" style="margin:6px 2px 0">"PSX XD" = PSX ne khud us din ex-dividend likha. "andaza" = sirf price ke farq se andaza (kabhi bonus/right bhi ho sakta hai). Raqam maloom na ho to apni mili hui dividend entry daalein, Jeb khud jor dega.</p>`;
+    h+='</div>'}
+  const H=heldSyms();if(H.length){h+=`<div class="card" style="margin-top:12px"><div class="row"><b class="mont grow">Meri holdings ka dividend calendar</b><button class="btn o" style="width:auto;padding:6px 12px" data-act="dpall" ${DP.allBusy?'disabled':''}>${DP.allBusy?'Ban raha hai…':DP.all?'Taaza karein':'Banayein'}</button></div>`;
+    if(DP.all)h+=`<table class="stbl"><thead><tr><th>Share</th><th>Agla (andaza)</th><th>Fi share</th><th>Aap ko (andaza)</th></tr></thead><tbody>${DP.all.map(x=>`<tr data-act="dpone" data-s="${esc(x.sym)}"><td>${esc(x.sym)}</td><td>${x.p?esc(x.p.date):'–'}</td><td>${x.p&&x.p.ps?pxF(x.p.ps):'–'}</td><td>${x.p&&x.p.ps?f0(x.p.ps*x.q):'–'}</td></tr>`).join('')}</tbody></table><p class="mut sm" style="margin:6px 2px 0">Tax se pehle. Jaldi aane wala upar.</p>`;
+    h+='</div>'}
+  return h+NOTE}
+async function dpRun(sym){sym=(sym||DP.sym||'').toUpperCase().trim();if(!sym)return toast('Symbol likhein');DP={...DP,sym,busy:true,err:'',res:null};renderInv();
+  try{let R=await phHist(sym);R=await phLive(sym,R);const price=R.length?R[R.length-1].c:0;const ev=divEvents(sym,R);DP.res={sym,n:R.length,price,ev,pred:predictDiv(ev,price)}}
+  catch(e){DP.err=phErr(e);if(e&&e.code==='g_login')gLogin(()=>dpRun(sym))}DP.busy=false;if(ITAB==='ana'&&ASUB==='divp')renderInv()}
+async function dpAll(){DP.allBusy=true;renderInv();const out=[];
+  try{for(const h of invCalc().hold){let R=[];try{R=await phHist(h.sym)}catch(e){if(e&&e.code==='g_login'){gLogin(dpAll);throw e}}const price=R.length?R[R.length-1].c:(h.price||0);out.push({sym:h.sym,q:h.qty,p:predictDiv(divEvents(h.sym,R),price)})}
+    out.sort((a,b)=>(a.p?a.p.date:'9999').localeCompare(b.p?b.p.date:'9999'));DP.all=out}catch(e){toast(phErr(e))}DP.allBusy=false;if(ITAB==='ana'&&ASUB==='divp')renderInv()}
+
+/* hook into Analytics tab */
+const _anaV0=anaV;
+anaV=function(){const two=`<div class="seg3" style="margin-top:8px">${[['stk','Stock Analysis'],['divp','Dividend Prediction']].map(([v,l])=>`<button data-act="isub" data-k="a" data-v="${v}" class="${ASUB===v?'on':''}">${l}</button>`).join('')}</div>`;
+  const top=seg('a',[['perf','Performance'],['inc','Income'],['alloc','Allocation']],ASUB);
+  if(ASUB==='stk')return top+two+saV();if(ASUB==='divp')return top+two+dpV();
+  const b=_anaV0();return b.includes(top)?b.replace(top,top+two):two+b};
+Object.assign(ACT,{sago:()=>saRun(($('#sasym')||{}).value),dpgo:()=>dpRun(($('#dpsym')||{}).value),dpall:()=>dpAll(),
+  dpone:b=>{DP.sym=b.dataset.s;dpRun(b.dataset.s);$('#iscroll').scrollTop=0}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target&&e.target.id;if(id==='sasym'){e.preventDefault();saRun(e.target.value)}else if(id==='dpsym'){e.preventDefault();dpRun(e.target.value)}});
+window.__jebPSX={analyse,predictDiv,divEvents,addTD,phHist,get SA(){return SA},get DP(){return DP}};
+
 applyZoom();applyTheme();i18Start();startLogin();connect();
 }
 </script>
