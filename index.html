@@ -2410,11 +2410,12 @@ function bkParse(text,from,ed){const t=String(text||'').replace(/[*|]/g,' ').rep
     const f=t.match(/Fee:\s*(?:Fee:\s*)?Rs\.?\s*([\d,.]+)/i);if(o&&f&&n(f[1])>0)o.fee=n(f[1])}
   if(!o||!(o.amount>0))return null;o.who=o.who.replace(/-?xxx\w*/gi,' ').replace(/\s+/g,' ').trim();return o}
 const BKBANKW=/\b(HABIB|METRO|HABIBMETRO|HMB|MEEZAN|MBL|BANK|LIMITED|LTD|HBL|UBL|MCB|ALLIED|ALFALAH|JAZZ|CASH|EASYPAISA|TELENOR|SADAPAY|NAYAPAY|AC|RAAST|PYMT|KONNECT|CONNECT)\b/g;
-const bkCore=w=>String(w||'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(BKBANKW,' ').replace(/\b(MUHAMMAD|MOHAMMAD|MUHAMMED|MOHAMMED|SYED|MR|MRS|MS|M|S)\b/g,' ').replace(/\s+/g,' ').trim();
+const bkCore=w=>String(w||'').toUpperCase().replace(/\S*\d\S*/g,' ').replace(/[^A-Z ]/g,' ').replace(BKBANKW,' ').replace(/\b(MUHAMMAD|MOHAMMAD|MUHAMMED|MOHAMMED|SYED|MR|MRS|MS|M|S)\b/g,' ').replace(/\s+/g,' ').trim();
+const bkIsMe=core=>{if(!core)return false;const t=core.split(' ');return BK().me.some(m=>{const mt=String(m).split(' ');return t.every(x=>mt.includes(x))})};
 function bkAcc(bank){const b=BK();if(b.map[bank]&&acc(b.map[bank]))return b.map[bank];const re=bank==='hmb'?/habib|hmb|metro/i:/meezan|\bmbl\b/i;const a=visAcc('money').find(a=>re.test(a.name));return a?a.id:''}
 function bkOther(who,not){const w=String(who).toLowerCase();const L=[[/habib|hmb|metro/,/habib|hmb|metro/i],[/meezan|\bmbl\b/,/meezan|\bmbl\b/i],[/jazz/,/jazz/i],[/easypaisa|telenor/,/easy ?paisa/i],[/sadapay/,/sada ?pay/i],[/nayapay/,/naya ?pay/i]];
   for(const[k,re]of L)if(k.test(w)){const a=visAcc('money').find(a=>re.test(a.name)&&a.id!==not);if(a)return a.id}return ''}
-function bkPerson(who){const c=' '+bkCore(who).toLowerCase()+' ';if(c.trim().length<3)return null;const STOP=/^(bhai|invested|investment|gold|solar|notes|savings|cash|bank|baji|uncle|aunty|abbu|ammi)$/;
+function bkPerson(who){if(bkIsMe(bkCore(who)))return null;const c=' '+bkCore(who).toLowerCase()+' ';if(c.trim().length<3)return null;const STOP=/^(bhai|invested|investment|gold|solar|notes|savings|cash|bank|baji|uncle|aunty|abbu|ammi)$/;
   return S.accounts.find(a=>a.kind==='person'&&!a.hidden&&a.name.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>=4&&!STOP.test(x)).some(x=>c.includes(' '+x+' ')))||null}
 const bkCat=(type,res)=>{const l=S.cats[type]||[];for(const re of res){const c=l.find(c=>re.test(c.name)||re.test(c.en||''));if(c)return c.id}return ''};
 const bkOtherCat=type=>type==='expense'?(bkCat('expense',[/^other/i,/other|deegar|mutafarriq/i])||(S.cats.expense[0]||{}).id||''):(bkCat('income',[/other/i,/deegar|mutafarriq/i])||(S.cats.income[0]||{}).id||'');
@@ -2429,21 +2430,27 @@ function bkDefault(r){const b=BK();const core=bkCore(r.who);const rule=core&&b.r
   if(r.kind==='apple')return 'x:'+(bkCat('expense',[/subscri/i,/apple|icloud/i])||'__subs');
   if(r.kind==='bill')return 'x:'+(bkCat('expense',[/bill|utilit/i])||bkOtherCat('expense'));
   if(r.kind==='div')return 'i:'+(bkCat('income',[/dividend/i,/invest/i])||bkOtherCat('income'));
-  if(core&&b.me.includes(core)){const o=bkOther(r.who,r.acc)||visAcc('money').find(a=>a.kind==='bank'&&a.id!==r.acc)?.id;if(o)return 't:'+o}
+  if(bkIsMe(core)){const o=bkOther(r.who,r.acc)||visAcc('money').find(a=>a.kind==='bank'&&a.id!==r.acc)?.id;if(o)return 't:'+o}
   const p=bkPerson(r.who);if(p){const v=bal()[p.id]||0;return 'p:'+(r.dir==='out'?(v<0?'pay':'lend'):(v>0?'receive':'borrow'))+':'+p.id}
   return r.dir==='out'?'x:'+bkOtherCat('expense'):'i:'+bkOtherCat('income')}
 function bkBuild(items){const b=BK();items=items.filter(r=>r.acc).sort((a,c)=>(a.date+a.time).localeCompare(c.date+c.time));
   const ms=r=>+pd(r.date)+(r.time?(+r.time.slice(0,2)*60+ +r.time.slice(3,5))*60000:0);const out=[];
   for(const r of items){const twin=out.find(x=>x.bank===r.bank&&x.dir===r.dir&&Math.abs(x.amount-r.amount)<0.01&&x.date===r.date&&(!x.time||!r.time||Math.abs(ms(x)-ms(r))<=15*60000));if(twin){twin.mids.push(...r.mids);continue}out.push(r)}
   const rows=[];const done=new Set();
+  const pk=x=>!/^(apple|card|bill|div|fee)$/.test(x.kind||'');
   for(const r of out){if(done.has(r))continue;
-    if(r.dir==='out'&&r.kind!=='apple'&&r.kind!=='card'&&r.kind!=='bill'){const p=out.find(x=>!done.has(x)&&x!==r&&x.dir==='in'&&x.acc!==r.acc&&Math.abs(x.amount-r.amount)<0.01&&Math.abs(ms(x)-ms(r))<=36*3600000);
-      if(p){done.add(p);done.add(r);for(const c of[bkCore(r.who),bkCore(p.who)])if(c&&c.split(' ').length>=1&&!b.me.includes(c))b.me.push(c);
-        rows.push({...r,who:bkTitle(r.who),sel:'t:'+p.acc,mids:[...r.mids,...p.mids],pair:true});continue}}
+    if(pk(r)){const p=out.find(x=>!done.has(x)&&x!==r&&pk(x)&&x.dir!==r.dir&&x.acc!==r.acc&&Math.abs(x.amount-r.amount)<0.01&&Math.abs(ms(x)-ms(r))<=36*3600000);
+      if(p){const o=r.dir==='out'?r:p,i=r.dir==='out'?p:r;done.add(p);done.add(r);for(const c of[bkCore(o.who),bkCore(i.who)])if(c&&c.split(' ').length>=2&&!b.me.includes(c))b.me.push(c);
+        rows.push({...o,who:bkTitle(o.who),sel:'t:'+i.acc,mids:[...o.mids,...i.mids],pair:true,fee:o.fee||i.fee||0});continue}}
     done.add(r);rows.push(r)}
   b.me=b.me.slice(-10);
-  const used=new Set();const L=[];
-  for(const r of rows){if(!r.sel)r.sel=bkDefault(r);const d=bkDup(r,used);if(d)used.add(d);r.dup=!!d;r.dupTx=d?d.id:'';L.push(r);
+  const used=new Set();const L=[];const near=(t,r)=>Math.abs(pd(t.date)-pd(r.date))<=2*864e5&&Math.abs((+t.amount||0)-r.amount)<0.01;
+  for(const r of rows){
+    if(!r.pair&&pk(r)){const m=S.txs.find(t=>t.src==='bank-email'&&t.type!=='transfer'&&!used.has(t)&&t.acc!==r.acc&&near(t,r)&&!String(t.gm||'').includes(',')&&bkEff(t,t.acc)*(r.dir==='out'?1:-1)>0);
+      if(m){used.add(m);L.push({...r,merge:m.id,sel:'t:'+m.acc,pair:true,dup:false,who:bkTitle(r.who)});continue}}
+    if(!r.sel)r.sel=bkDefault(r);const d=bkDup(r,used);
+    if(d&&d.src==='bank-email'&&d.type==='transfer'&&r.sel[0]==='t'&&pk(r)){const o=r.sel.slice(2);const one=!String(d.gm||'').includes(',');if((r.dir==='out'&&d.to===o&&(d.acc===r.acc||one))||(r.dir==='in'&&d.to===r.acc&&(d.acc===o||one))){used.add(d);if(r.dir==='out')d.acc=r.acc;d.gm=[...new Set([...String(d.gm||'').split(',').filter(Boolean),...r.mids])].join(',');continue}}
+    if(d)used.add(d);r.dup=!!d;r.dupTx=d?d.id:'';L.push(r);
     if(r.fee>0){const f={bank:r.bank,acc:r.acc,dir:'out',amount:r.fee,date:r.date,time:r.time,who:'',kind:'fee',mids:r.mids.map(x=>x+'#fee'),sel:'x:'+(bkCat('expense',[/bank charge|fee/i,/bill|utilit/i])||bkOtherCat('expense'))};f.dup=r.dup;L.push(f)}}
   return L}
 function bkDesc(r){if(r.kind==='apple')return 'Apple (App Store / iCloud)'+(r.usd?' · $'+r.usd:'')+(r.base&&r.amount>r.base?' · '+tr('incl. bank charges','bank charges samait'):'');
@@ -2464,7 +2471,8 @@ async function bkReview(){const P=BKP;if(!P||!P.rows.length)return;const R=P.row
   if(!v)return;const b=BK();const pick=[];
   for(let i=0;i<R.length;i++){const r=R[i];const s=v['s'+i]||r.sel;if(r.who&&r.kind!=='apple'&&r.kind!=='fee'){const c=bkCore(r.who);if(c)b.rules[r.dir+':'+c]=s}if(v['c'+i])pick.push({...r,sel:s})}
   const n=bkCommit(pick).length;bkSeen(P);BKP=null;$('#bkbar')?.remove();closeAll();save();render();toast(tr(n+' entries saved from bank emails',n+' entries bank emails se save ho gayin'))}
-function bkCommit(L){const ids=[];for(const r of L){const s=r.sel;const[k,x,y]=s.split(':');const t={id:uid(),type:'expense',amount:r.amount,acc:r.acc,date:r.date,time:r.time||nowTime(),tags:[],desc:bkDesc(r),loc:'',event:'',created:Date.now(),gm:r.mids.join(','),src:'bank-email'};
+function bkCommit(L){const ids=[];for(const r of L){const s=r.sel;const[k,x,y]=s.split(':');
+    if(r.merge){const m=S.txs.find(t=>t.id===r.merge);if(m&&k==='t'){delete m.cat;delete m.person;delete m.sub;m.type='transfer';if(r.dir==='out'){m.acc=r.acc;m.to=x}else{m.acc=x;m.to=r.acc}m.gm=[...String(m.gm||'').split(',').filter(Boolean),...r.mids].join(',');m.desc=bkDesc(r);ids.push(m.id);continue}}const t={id:uid(),type:'expense',amount:r.amount,acc:r.acc,date:r.date,time:r.time||nowTime(),tags:[],desc:bkDesc(r),loc:'',event:'',created:Date.now(),gm:r.mids.join(','),src:'bank-email'};
     if(k==='x'){let c=x;if(c==='__subs'){let e=bkCat('expense',[/subscri/i]);if(!e){e='subscriptions';if(!cat('expense',e))S.cats.expense.push({id:e,name:'Subscriptions',en:'Subscriptions',icon:'phone',color:'#6b5bd6',g:'home'})}c=e}t.cat=c}
     else if(k==='i'){t.type='income';t.cat=x}
     else if(k==='t'){t.type='transfer';if(r.dir==='out')t.to=x;else{t.acc=x;t.to=r.acc}}
@@ -2477,7 +2485,12 @@ function bkBar(n,added){let e=$('#bkbar');if(!e){e=document.createElement('div')
   e.querySelector('#bkgo')?.addEventListener('click',()=>{e.remove();bkReview()});e.querySelector('#bkx').onclick=()=>e.remove();
   e.querySelector('#bkun')?.addEventListener('click',()=>{const s=new Set(A);S.txs=S.txs.filter(t=>!s.has(t.id));save();render();refreshSheet();if(n)bkBar(n);else e.remove();toast(tr('Removed','Hata di'))});
   clearTimeout(e._t);if(!n)e._t=setTimeout(()=>e.remove(),20000)}
-async function bkSync(o={}){if(!GM){if(!o.quiet)toast(tr('Gmail is not available here','Gmail yahan available nahi'));return}if(BKBUSY)return;if(GSTAND&&!gReady()){if(!o.quiet)gLogin(()=>bkSync(o));return}
+function bkHeal(){let n=0;const L=S.txs.filter(t=>t.src==='bank-email'&&t.type!=='transfer'&&t.gm&&!String(t.gm).includes(',')&&!/apple|bank fee|card/i.test(t.desc||''));const gone=new Set();
+  for(const a of L){if(gone.has(a))continue;const ea=bkEff(a,a.acc);if(!ea)continue;
+    const b=L.find(b=>b!==a&&!gone.has(b)&&b.acc!==a.acc&&Math.abs((+b.amount||0)-(+a.amount||0))<0.01&&Math.abs(pd(b.date)-pd(a.date))<=864e5&&bkEff(b,b.acc)*ea<0&&(a.type!=='person'||b.type!=='person'||a.person===b.person));
+    if(!b)continue;const o=ea<0?a:b,i=ea<0?b:a;delete o.cat;delete o.person;delete o.sub;o.type='transfer';o.to=i.acc;o.gm=o.gm+','+i.gm;o.desc=tr('Own transfer','Apna transfer')+' (bank emails)';gone.add(i);gone.add(o);S.txs=S.txs.filter(t=>t!==i);n++}
+  return n}
+async function bkSync(o={}){if(S.bk&&bkHeal()){save();render()}if(!GM){if(!o.quiet)toast(tr('Gmail is not available here','Gmail yahan available nahi'));return}if(BKBUSY)return;if(GSTAND&&!gReady()){if(!o.quiet)gLogin(()=>bkSync(o));return}
   BKBUSY=true;const b=BK();let st=null;const say=t=>{if(o.quiet)return;if(!st){st=document.createElement('div');st.className='toast';st.style.whiteSpace='normal';document.body.appendChild(st)}st.textContent=t};
   try{say(tr('Looking in Gmail…','Gmail mein dhoond raha hoon…'));const since=o.days?addDays(today(),-o.days):(b.since||addDays(today(),-30));const seen=o.days?new Set():new Set(b.seen);
     const have=new Set();for(const t of S.txs)if(t.gm)String(t.gm).split(',').forEach(x=>have.add(x.replace(/#fee$/,'')));
