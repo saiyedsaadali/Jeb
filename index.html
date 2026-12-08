@@ -40,7 +40,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Nunito Sans"
 .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}.mgrid button{border-radius:11px;padding:9px 2px;color:#fff;text-align:center}.mgrid span{display:block;font-size:12px;opacity:.9}.mgrid b{font:700 12.5px Sora,sans-serif}.mgrid .up{background:rgba(11,138,85,var(--a))}.mgrid .dn{background:rgba(205,52,52,var(--a))}.mgrid .nil{background:var(--line);color:var(--mut)}
 .bars{display:flex;gap:5px;align-items:flex-end;height:120px;margin-top:12px}.bars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.bars i{display:block;width:100%;background:linear-gradient(180deg,var(--brand2),#c94a33);border-radius:4px 4px 0 0;min-height:2px}.bars span{font-size:10px;color:var(--mut)}
 .tmap{position:relative;height:340px;margin-top:12px;border-radius:14px;overflow:hidden}.tmap button{position:absolute;box-shadow:inset 0 0 0 1.5px var(--bg,#fff);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:2px}.tmap b{font:700 12px Sora,sans-serif}.tmap span{font-size:11px;opacity:.9}
-.wrow{display:flex;gap:10px;align-items:center;width:100%;padding:8px 0;border-bottom:1px solid var(--line);text-align:start}.wrow b{width:70px;font-size:13px}.wbar{flex:1;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}.wrow .num{width:60px;text-align:end;font-size:12.5px}
+.wrow{display:flex;gap:10px;align-items:center;width:100%;padding:8px 0;border-bottom:1px solid var(--line);text-align:start}.wrow b{width:70px;font-size:13px}.wbar{flex:1;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ch1),var(--brand2))}.wrow .num{width:60px;text-align:end;font-size:12.5px}
 .months[hidden]{display:none!important}
 .iseg{display:flex;gap:4px;justify-content:center;margin-bottom:4px}.iseg button{padding:4px 12px;border-radius:99px;color:rgba(255,255,255,.65);font:600 12px 'Nunito Sans',sans-serif}.iseg button.on{background:rgba(255,255,255,.16);color:#fff}
 .hk .hl{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}.hk .hl:last-of-type{border-bottom:0}.hk .hl.tot{border-top:1.5px solid var(--ink,#222);border-bottom:0;font-weight:700;margin-top:2px}.invapp .nav .fab span{background:linear-gradient(140deg,var(--a1),var(--a2))}
@@ -138,6 +138,24 @@ th.gxs[data-dir=asc]::after{content:"\2191";opacity:1;color:var(--brand2)}th.gxs
 .chf .chmic{flex:none;width:48px;padding:0}.chf .chmic.rec{background:#e5484d;color:#fff;border-color:#e5484d;animation:recp 1s infinite}
 @keyframes recp{50%{box-shadow:0 0 0 6px rgba(229,72,77,.25)}}
 .sheet.fromleft{animation:fromleft .26s cubic-bezier(.22,.8,.24,1)}@keyframes fromleft{from{transform:translateX(-100%)}}
+</style>
+
+<style>
+/* p8: outline/danger small buttons keep transparent background (text was invisible: .btn.s filled them) */
+.btn.s.o,.btn.o.s,.btn.s.d,.btn.d.s{background:transparent;box-shadow:none}
+/* chart colours readable in light AND dark */
+:root{--ch1:light-dark(var(--brand),color-mix(in srgb,var(--brand) 22%,#d9ccff));--ch2:var(--brand2);--ch3:light-dark(#8a8195,#b9b0c6)}
+.jchart [data-tip]{cursor:pointer;transition:opacity .15s}.jchart.hashot [data-tip]:not(.hot){opacity:.4}
+.ctip{position:fixed;z-index:9999;pointer-events:none;background:light-dark(#1f1729,#f4effa);color:light-dark(#fff,#1f1729);font:600 12.5px/1.35 "Nunito Sans",system-ui,sans-serif;padding:7px 10px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:240px;white-space:pre-line}
+.ctip b{font-family:Sora,sans-serif}.ctip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px;vertical-align:0}
+.lchart{position:relative;margin-top:10px}.lchart svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+.lgd2{display:grid;gap:6px;margin-top:8px;font-size:12px}.lgd2>div{display:flex;gap:8px;align-items:flex-start}.lgd2 .k{flex:none;width:22px;height:0;margin-top:8px;border-top:3px solid}.lgd2 .k.z{height:10px;border:0;margin-top:3px;border-radius:2px}.lgd2 .k.dash{border-top-style:dashed;border-top-width:2px}.lgd2 b{font-weight:700}.lgd2 span{color:var(--mut)}
+.rng{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}.rng::-webkit-scrollbar{display:none}.rng button{flex:none;padding:5px 11px;border-radius:99px;background:var(--chip);color:var(--ink);font:700 12px "Nunito Sans",sans-serif}.rng button.on{background:var(--brand2);color:#fff}
+.rngd{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}.rngd input{flex:1;min-width:130px}
+.hrow{background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid light-dark(color-mix(in srgb,var(--brand) 4%,transparent),rgba(255,255,255,.04));padding:11px 14px 11px 11px;margin-top:8px}
+.card .hrow,.pcard .hrow{background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-top:0;padding:11px 4px}
+.mgrid .nil{background:var(--chip);color:var(--ink)}
+.pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.pstat>div{background:var(--chip);border-radius:10px;padding:7px 9px}.pstat span{display:block;font-size:11px;color:var(--mut)}.pstat b{font:700 13.5px Sora,sans-serif}
 </style>
 </head>
 <body>
@@ -767,8 +785,8 @@ function moneyV(){
 
 function donut(rows,total){
   const C=2*Math.PI*44;let off=0;
-  const segs=rows.map(r=>{const len=total?r.v/total*C:0;const s=`<circle r="44" cx="60" cy="60" fill="none" stroke="${esc(r.color)}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return s}).join('');
-  return `<svg viewBox="0 0 120 120" style="width:100%;max-width:150px;display:block"><circle r="44" cx="60" cy="60" fill="none" stroke="var(--chip)" stroke-width="16"/>${segs}</svg>`}
+  const segs=rows.map(r=>{const len=total?r.v/total*C:0;const s=`<circle r="44" cx="60" cy="60" fill="none" style="stroke:${jDk(esc(r.color))}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)" data-tip="${esc(jTipRow(r.color,r.name,fm(r.v)+' · '+(total?Math.round(r.v/total*100):0)+'%'))}"/>`;off+=len;return s}).join('');
+  return `<svg class="jchart" viewBox="0 0 120 120" style="width:100%;max-width:150px;display:block"><circle r="44" cx="60" cy="60" fill="none" stroke="var(--chip)" stroke-width="16"/>${segs}</svg>`}
 function catBlock(type,mt,label){
   const list=mt.filter(t=>t.type===type);const tot=list.reduce((x,t)=>x+t.amount,0);
   const g={};for(const t of list)g[t.cat]=(g[t.cat]||0)+t.amount;
@@ -781,8 +799,8 @@ function insightsV(){
   const mx=Math.max(inc,exp,1);const net=inc-exp;
   return `<div class="card"><div class="mut mont" style="font-weight:600">In vs Out</div>
    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:end;margin-top:16px">
-    <div style="display:flex;gap:26px;align-items:flex-end;height:170px;border-bottom:1px solid var(--line);padding:0 10px">${[['INCOME',inc,'var(--brand)'],['EXPENSE',exp,'var(--brand2)']].map(([n,v,c])=>`<div style="flex:1;display:grid;justify-items:center;align-content:end;height:100%"><i style="width:22px;border-radius:4px 4px 0 0;background:${c};height:${Math.max(2,v/mx*150)}px"></i></div>`).join('')}</div>
-    <div><div class="row" style="margin:8px 0"><i style="width:12px;height:12px;border-radius:50%;background:var(--brand);flex:none"></i><span>Income<div class="num mont" style="font-weight:600">${fm(inc)}</div></span></div><div class="row" style="margin:8px 0"><i style="width:12px;height:12px;border-radius:50%;background:var(--brand2);flex:none"></i><span>Expense<div class="num mont" style="font-weight:600">${fm(exp)}</div></span></div><div class="sm ${net<0?'red':'grn'}" style="margin-top:10px">${net<0?'Kamai se zyada kharch':'Saved'} <b class="num">${fm(Math.abs(net))}</b></div></div>
+    <div class="jchart" style="display:flex;gap:26px;align-items:flex-end;height:170px;border-bottom:1px solid var(--line);padding:0 10px">${[[tr('Income','Kamai'),inc,'var(--ch1)'],[tr('Expense','Kharcha'),exp,'var(--brand2)']].map(([n,v,c])=>`<div style="flex:1;display:grid;justify-items:center;align-content:end;height:100%" data-tip="${esc(jTipRow(c,n+' · '+monthLabel(M),fm(v)))}"><i style="width:22px;border-radius:4px 4px 0 0;background:${c};height:${Math.max(2,v/mx*150)}px"></i></div>`).join('')}</div>
+    <div><div class="row" style="margin:8px 0"><i style="width:12px;height:12px;border-radius:50%;background:var(--ch1);flex:none"></i><span>Income<div class="num mont" style="font-weight:600">${fm(inc)}</div></span></div><div class="row" style="margin:8px 0"><i style="width:12px;height:12px;border-radius:50%;background:var(--brand2);flex:none"></i><span>Expense<div class="num mont" style="font-weight:600">${fm(exp)}</div></span></div><div class="sm ${net<0?'red':'grn'}" style="margin-top:10px">${net<0?'Kamai se zyada kharch':'Saved'} <b class="num">${fm(Math.abs(net))}</b></div></div>
    </div><div style="display:flex;gap:26px;padding:6px 10px 0;max-width:50%;font-size:12px" class="mut"><span style="flex:1;text-align:center">INCOME</span><span style="flex:1;text-align:center">EXPENSE</span></div></div>
   ${catBlock('expense',mt,'Spending')}${catBlock('income',mt,'Earnings')}`}
 
@@ -904,7 +922,7 @@ function swPeek(dir){const c=swCtx();const v0=c&&c.view;if(!v0||c.sheet)return n
   document.addEventListener('touchstart',e=>{on=false;EDGE=null;reset();if(RUN){const R=RUN;RUN=null;R();if(!e.target.isConnected)return}if(e.touches.length!==1)return;const t=e.touches[0];
     if(t.clientX<24&&!SH.length&&!document.querySelector('.dlgw,.langpick,.lock,.rmw')){EDGE={x:t.clientX,y:t.clientY,t:Date.now()};return}
     if(t.clientX<20||t.clientX>innerWidth-20)return;
-    const c=swCtx();if(!c||!c.el.contains(e.target))return;if(e.target.closest('header.top,.shead .topbar,.nav'))return;if(hScroll(e.target,c.el))return;
+    const c=swCtx();if(!c||!c.el.contains(e.target))return;if(e.target.closest('header.top,.shead .topbar,.nav,.lchart,.rng'))return;if(hScroll(e.target,c.el))return;
     x0=x1=lx=t.clientX;y0=y1=t.clientY;t0=lt=Date.now();vx=0;on=true},{passive:true});
   document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];if(!t)return;x1=t.clientX;y1=t.clientY;const dx=x1-x0,dy=y1-y0;
     {const n=Date.now(),dt=n-lt;if(dt>0){vx=vx*.4+((x1-lx)/dt)*.6;lx=x1;lt=n}}
@@ -1285,9 +1303,9 @@ const chK=v=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e6?(a/1e6).toFixed(a>
 const CHC=['var(--brand2)','#7c6fd6','#2bb3a3'];
 function chChart(labels,series){const n=labels.length,W=320,H=170,top=16,bot=24,ch=H-top-bot;const max=Math.max(1,...series.flatMap(s=>s.vals.map(v=>Math.abs(+v||0))));
   const gw=W/n,bw=Math.min(28,(gw-8)/series.length);let g='';
-  labels.forEach((l,i)=>{const x0=i*gw+(gw-bw*series.length)/2;series.forEach((s,k)=>{const v=Math.abs(+s.vals[i]||0),bh=v/max*ch,x=x0+k*bw,y=top+ch-bh;g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${Math.max(1,bh).toFixed(1)}" rx="4" style="fill:${CHC[k%3]}"/>`;if(series.length<3&&n<=12)g+=`<text x="${(x+bw/2-1).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle" font-size="${n>8?8:9.5}" style="fill:var(--mut)">${esc(chK(+s.vals[i]||0))}</text>`});
+  labels.forEach((l,i)=>{const x0=i*gw+(gw-bw*series.length)/2;series.forEach((s,k)=>{const v=Math.abs(+s.vals[i]||0),bh=v/max*ch,x=x0+k*bw,y=top+ch-bh;g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${Math.max(1,bh).toFixed(1)}" rx="4" style="fill:${CHC[k%3]}" data-tip="${esc(jTipRow(CHC[k%3],String(l)+(series.length>1?' · '+s.name:''),fm(+s.vals[i]||0)))}"/>`;if(series.length<3&&n<=12)g+=`<text x="${(x+bw/2-1).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle" font-size="${n>8?8:9.5}" style="fill:var(--mut)">${esc(chK(+s.vals[i]||0))}</text>`});
     if(n<=12||i%2===(n-1)%2)g+=`<text x="${(i*gw+gw/2).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="${n>8?8.5:10.5}" style="fill:var(--ink)">${esc(String(l).slice(0,8))}</text>`});
-  return `<div class="chx"><svg viewBox="0 0 ${W} ${H}" role="img"><line x1="0" x2="${W}" y1="${top+ch}" y2="${top+ch}" style="stroke:var(--line)"/>${g}</svg>${series.length>1?`<div class="lg">${series.map((s,k)=>`<span><i style="background:${CHC[k%3]}"></i>${esc(s.name)}</span>`).join('')}</div>`:''}</div>`}
+  return `<div class="chx"><svg class="jchart" viewBox="0 0 ${W} ${H}" role="img"><line x1="0" x2="${W}" y1="${top+ch}" y2="${top+ch}" style="stroke:var(--line)"/>${g}</svg>${series.length>1?`<div class="lg">${series.map((s,k)=>`<span><i style="background:${CHC[k%3]}"></i>${esc(s.name)}</span>`).join('')}</div>`:''}</div>`}
 const chMonths=(n,inclCur)=>{const cm=curMonth(),out=[];for(let k=inclCur?0:1;out.length<n;k++){const d=new Date(+cm.slice(0,4),+cm.slice(5,7)-1-k,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out.reverse()};
 const CHKW={fuel:/ (petrol|diesel|fuel|cng|gari) /,bills:/ (bijli|bill|bills) /,food:/ (khana|khane|chai|food|nashta) /,groceries:/ (sabzi|ration|grocery|groceries|doodh) /,mobile:/ (mobile|internet|load) /,rent:/ (kiraya|kiraye|rent) /,medical:/ (dawai|doctor|medical) /,education:/ (school|fees|tuition) /,transport:/ (careem|uber|rickshaw|transport) /,shopping:/ (shopping|kapre|clothes) /};
 const chCats=(q,T)=>catMatch(q,T);
@@ -2489,7 +2507,7 @@ function gClient(){if(GTC||!(window.google&&google.accounts&&google.accounts.oau
       try{localStorage.setItem('hk_gtok2',JSON.stringify({t:GTOK,e:GTEXP,m:GEMAIL}))}catch(e){}
       DRVMSG='';gBar();render();renderInv();refreshSheet();
       const f=GAFTER;GAFTER=null;if(f)f();else drvLoad()},
-    error_callback:()=>{GAFTER=null;gBar()}})}
+    error_callback:e=>{GAFTER=null;gBar();if(e&&e.type==='popup_closed'&&!gReady())accAsk(true)}})}
 function gLogin(after){if(after)GAFTER=after;if(!GTC){gLib().then(gClient).catch(()=>{});toast('Google load ho raha hai, ek second baad dobara tap karein');return}
   GTC.requestAccessToken(GEMAIL?{prompt:'',login_hint:GEMAIL}:{prompt:'select_account'})}
 function gLogout(){try{GTOK&&google.accounts.oauth2.revoke(GTOK,()=>{})}catch(e){}GTOK=null;GTEXP=0;GEMAIL='';try{localStorage.removeItem('hk_gtok2')}catch(e){}DRVMSG='';gBar();render();refreshSheet();toast('Google se logout ho gaya')}
@@ -2497,8 +2515,8 @@ function gNeed(after){if(!GSTAND||gReady())return false;gLogin(after);return tru
 function gBar(){let b=document.getElementById('gbar');const show=GSTAND&&!gReady()&&!GSKIP;
   if(!show){b&&b.remove();return}
   if(!b){b=document.createElement('div');b.id='gbar';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:90;background:light-dark(#fff,#1d2626);color:light-dark(#16201f,#e6eeee);box-shadow:0 6px 24px rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;width:min(380px,94vw);font-size:14px';document.body.appendChild(b)}
-  b.innerHTML=`<span style="flex:1">${GEMAIL?'Google ('+esc(GEMAIL)+') se dobara connect karein, taake Drive mein save ho':'Google se login karein: data aap ki Google Drive mein save hoga, Gmail se trades aayenge'}</span><button class="btn" id="gbgo" style="padding:8px 14px;width:auto;flex:none;margin:0">${GEMAIL?'Connect':'Login'}</button><button id="gbx" style="background:none;border:0;color:inherit;font-size:20px;padding:4px" aria-label="Close">×</button>`;
-  b.querySelector('#gbgo').onclick=()=>gLogin();b.querySelector('#gbx').onclick=()=>{GSKIP=true;gBar()}}
+  b.innerHTML=`<span style="flex:1">${GEMAIL?'Google ('+esc(GEMAIL)+') se dobara connect karein, taake Drive mein save ho':'Google se login karein: data aap ki Google Drive mein save hoga, Gmail se trades aayenge'}</span><button class="btn" id="gbgo" style="padding:8px 14px;width:auto;flex:none;margin:0">${GEMAIL?'Connect':'Login'}</button><button id="gbreq" style="background:none;border:0;color:inherit;text-decoration:underline;font-size:12px;padding:2px;flex:none">${tr('Blocked?','Blocked?')}</button><button id="gbx" style="background:none;border:0;color:inherit;font-size:20px;padding:4px" aria-label="Close">×</button>`;
+  b.querySelector('#gbgo').onclick=()=>gLogin();b.querySelector('#gbreq').onclick=()=>accAsk(false);b.querySelector('#gbx').onclick=()=>{GSKIP=true;gBar()}}
 function gStart(){if(!gOn())return false;GSTAND=true;GM=GSHIM;gLib().then(gClient).catch(()=>{});gBar();
   setInterval(()=>{if(!gReady()&&!document.getElementById('gbar')&&!GSKIP)gBar()},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){GSKIP=false;gBar();if(gReady())drvLoad()}});return true}
@@ -2766,7 +2784,7 @@ function incomeV(c){const D=INV().trades.filter(t=>t.type==='dividend');const y1
   return `<div class="card" style="margin-top:12px"><span class="mut sm">Dividend income · last 12 months</span><div class="mont num grn" style="font-size:28px;font-weight:700">${f0(l12)}</div>
    <div class="g3 sm" style="margin-top:8px"><div><span class="mut">YTD</span><br><b class="num">${f0(D.filter(t=>t.date.startsWith(today().slice(0,4))).reduce((x,t)=>x+net(t),0))}</b></div><div><span class="mut">All time</span><br><b class="num">${f0(c.divNet)}</b></div><div><span class="mut">Tax kata</span><br><b class="num red">${f0(c.divTax)}</b></div></div></div>
   <div class="g2" style="margin-top:12px"><div class="card kp"><span>Yield on cost</span><b class="num">${c.holdCost?(l12/c.holdCost*100).toFixed(2):'0.00'}%</b><i>12m dividend ÷ total cost</i></div><div class="card kp"><span>Current yield</span><b class="num">${c.priced?(l12/c.holdVal*100).toFixed(2)+'%':'—'}</b><i>12m dividend ÷ market value</i></div></div>
-  <div class="card" style="margin-top:12px"><b class="mont">Dividends by month</b><div class="bars">${ms.map(m=>`<div><i style="height:${(by[m]||0)/mx*100}%"></i><span>${MON[+m.slice(5)-1].slice(0,1)}</span></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:12px"><b class="mont">Dividends by month</b><div class="bars jchart">${ms.map(m=>`<div data-tip="${esc(jTipRow('var(--brand2)',monthLabel(m),f0(by[m]||0)))}"><i style="height:${(by[m]||0)/mx*100}%"></i><span>${MON[+m.slice(5)-1].slice(0,1)}</span></div>`).join('')}</div></div>
   <div class="sec"><h2>Per stock</h2>${Object.values(c.pos).filter(p=>p.div).sort((a,b)=>b.div-a.div).map(p=>`<button class="hrow" data-act="invsym" data-s="${esc(p.sym)}">${symBadge(p.sym)}<span class="grow"><b>${esc(p.sym)}</b><div class="mut sm">${p.qty&&p.cost?'Yield on cost '+(p.div/p.cost*100).toFixed(2)+'%':''}</div></span><b class="num grn">+${f0(p.div)}</b></button>`).join('')||'<div class="card empty">Dividends add karein: Portfolio → Dividends.</div>'}</div>`}
 function treemap(items,W,H){const out=[];const lay=(arr,x,y,w,h)=>{if(!arr.length)return;if(arr.length===1){out.push({...arr[0],x,y,w,h});return}
     const tot=arr.reduce((s,a)=>s+a.v,0);let acc=0,k=0;while(k<arr.length-1&&acc+arr[k].v<=tot/2){acc+=arr[k].v;k++}if(k===0){acc=arr[0].v;k=1}
@@ -2993,6 +3011,142 @@ const CHG={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='BUTTON'&&el.form&&el.type!=='button')return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
 
+/* ---------- Login requests: people Google blocked ("Access blocked / 403 access_denied") ----------
+   Google never sends them back to Jeb, so the person types their Gmail; it is saved in saad's Supabase
+   (edge function jeb-access). Admin sees the list in Menu > Admin with Copy + Google Audience link. */
+const JACC_URL='https://pfpyqqumiecbkdrleeyb.supabase.co/functions/v1/jeb-access';
+const JACC_AUD='https://console.cloud.google.com/auth/audience';
+let JARQ_ASKED=0;
+async function jaccCall(o){const r=await fetch(JACC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),cache:'no-store'});let j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.ok)throw{code:j.error||('http_'+r.status),me:j.me};return j}
+async function jaccSql(q){if(!MCP||!MCP.callTool)throw{code:'no_mcp'};const r=await MCP.callTool('Supabase','execute_sql',{project_id:SB_PID,query:q},{cache:false});let t=r&&r.payload;if(t&&typeof t==='object'&&!Array.isArray(t))t=t.result??t.content?.[0]?.text??JSON.stringify(t);if(Array.isArray(t))return t;
+  t=String(t||'');try{const j=JSON.parse(t);if(j&&j.result)t=String(j.result)}catch(e){}const m=t.match(/\[\s*\{[\s\S]*\}\s*\]/);return m?JSON.parse(m[0]):[]}
+async function accAsk(auto){if($('.dlgw'))return;if(auto){if(Date.now()-JARQ_ASKED<20000)return;JARQ_ASKED=Date.now()}
+  const v=await dlg({title:auto?tr('Login did not finish?','Login mukammal nahi hua?'):tr('Ask for access','Access mangein'),
+    body:`<p class="mut" style="margin:6px 0 0">${tr('If Google showed "Access blocked" or "Error 403: access_denied", the admin has not added your Gmail yet. Send your Gmail here and the admin will add it.','Agar Google ne "Access blocked" ya "Error 403: access_denied" dikhaya, to admin ne abhi aap ki Gmail add nahi ki. Apni Gmail yahan bhejein, admin add kar dega.')}</p>
+    <label class="field" style="margin-top:12px"><span>Gmail</span><input class="inp" name="email" type="email" autocomplete="email" placeholder="name@gmail.com"></label>
+    <label class="field"><span>${tr('Your name (optional)','Aap ka naam (zaroori nahi)')}</span><input class="inp" name="name" maxlength="60"></label>
+    <p class="mut sm" style="margin-top:8px">${tr('After the admin adds you, tap Login again.','Admin ke add karne ke baad dobara Login karein.')}</p>`,
+    ok:tr('Send request','Request bhejein'),cancel:tr('Close','Band karein')});
+  if(!v)return;const em=String(v.email||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)){toast(tr('Enter a valid Gmail','Sahi Gmail likhein'));return accAsk(false)}
+  try{await jaccCall({a:'req',email:em,name:String(v.name||'').trim().slice(0,60),lang:LANG||'en'});toast(tr('Request sent. The admin will add you.','Request chali gayi. Admin aap ko add kar dega.'))}
+  catch(e){toast(tr('Could not send. Check the internet and try again.','Request nahi gayi. Internet check kar ke dobara koshish karein.'))}}
+function jarqHtml(){return `<div class="dh">${tr('Login requests (Access blocked)','Login requests (Access blocked)')}</div>
+  <div class="card" style="margin-top:10px"><p class="mut sm">${tr('People whom Google blocked with "Access blocked / 403 access_denied" and who sent their Gmail. To let someone in: 1) Copy the Gmail, 2) open the Google page, Add users, paste, Save, 3) tap Done here.','Jin logon ko Google ne "Access blocked / 403 access_denied" dikhaya aur unhon ne apni Gmail bheji. Kisi ko andar aane dene ke liye: 1) Gmail Copy karein, 2) Google wala page kholein, Add users, paste, Save, 3) yahan Done dabayein.')}</p>
+   <div class="btns"><a class="btn" id="jaudl" href="${JACC_AUD}" target="_blank" rel="noopener">${tr('Open Google test users page','Google test users page kholein')}</a></div>
+   <p class="mut sm" style="margin-top:8px">${tr('Google does not tell Jeb who was blocked, so only people who sent the request show here.','Google Jeb ko nahi batata ke kis ko roka gaya, is liye sirf woh log yahan aate hain jinhon ne request bheji.')}</p></div>
+  <div id="jarq"><div class="card empty" style="margin-top:10px">${tr('Loading…','Load ho raha he…')}</div></div>`}
+function jarqInit(el){const box=el.querySelector('#jarq');if(!box)return;
+  const inClaude=!!(window.claude&&window.claude.use);
+  const msg=(t,btn)=>{box.innerHTML=`<div class="card empty" style="margin-top:10px">${t}${btn||''}</div>`};
+  const dt=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString(LANG==='ur'?'en-GB':'en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  const api={
+    list:async()=>inClaude?await jaccSql('select id,email,name,tries,last_at,done from public.jeb_access_requests order by done, last_at desc limit 300'):(await jaccCall({a:'list',gt:GTOK})).rows||[],
+    done:async(id,d)=>inClaude?await jaccSql('update public.jeb_access_requests set done='+(d?'true':'false')+', done_at='+(d?'now()':'null')+' where id='+(+id)+' returning id'):await jaccCall({a:'done',id:+id,done:d,gt:GTOK}),
+    del:async id=>inClaude?await jaccSql('delete from public.jeb_access_requests where id='+(+id)+' returning id'):await jaccCall({a:'del',id:+id,gt:GTOK})};
+  const row=x=>`<div class="li" data-jr="${+x.id}"><span class="av">${ic('user')}</span><span class="grow"><div class="t" style="word-break:break-all">${esc(x.email)}</div><div class="s">${x.name?esc(x.name)+' · ':''}${dt(x.last_at)}${+x.tries>1?' · '+(+x.tries)+tr(' tries',' dafa'):''}</div></span>
+    <button class="btn o" style="${BTNS}" data-jcp="${esc(x.email)}">${tr('Copy','Copy')}</button>
+    ${x.done?`<button class="btn o" style="${BTNS}" data-jdn="0">${tr('Undo','Wapas')}</button><button class="icb" data-jdl aria-label="${tr('Remove','Hatayein')}">${ic('trash','red')}</button>`:`<button class="btn" style="${BTNS}" data-jdn="1">${tr('Done','Done')}</button>`}</div>`;
+  const draw=async()=>{
+    if(!inClaude){if(!GSTAND){msg(tr('This list works on the Jeb app link (GitHub) or the Claude link.','Yeh list Jeb app link (GitHub) ya Claude link par chalti he.'));return}
+      if(!gReady()){msg(tr('Login with Google to see the requests.','Requests dekhne ke liye Google se login karein.'),`<div class="btns"><button class="btn" data-jlg>${tr('Login','Login karein')}</button></div>`);box.querySelector('[data-jlg]').onclick=()=>gLogin(()=>refreshSheet());return}}
+    else if(GOWNER===false){msg(tr('Only the owner can see this list.','Yeh list sirf owner dekh sakta he.'));return}
+    let L;try{L=await api.list()}catch(e){
+      if(e&&e.code==='noadmin'){msg(tr('No admin is set for this list yet. Make yourself (','Is list ka abhi koi admin nahi. Khud ko (')+esc(GEMAIL)+tr(') the admin? After this only this Gmail can see the requests.',') admin banayein? Is ke baad sirf yeh Gmail requests dekh sakegi.'),`<div class="btns"><button class="btn" data-jcl>${tr('Make me admin','Mujhe admin banayein')}</button></div>`);
+        box.querySelector('[data-jcl]').onclick=async()=>{try{await jaccCall({a:'claim',gt:GTOK});toast(tr('You are now the admin of this list','Ab aap is list ke admin hain'));draw()}catch(e){toast(tr('Could not do it. Try again.','Nahi hua. Dobara koshish karein.'))}};return}
+      if(e&&e.code==='notadmin'){msg(tr('Only the Jeb owner can see this list. You are logged in as ','Yeh list sirf Jeb ka owner dekh sakta he. Aap is Gmail se login hain: ')+esc(GEMAIL));return}
+      if(e&&e.code==='login'){msg(tr('Google login expired. Login again.','Google login khatam ho gaya. Dobara login karein.'),`<div class="btns"><button class="btn" data-jlg>${tr('Login','Login karein')}</button></div>`);box.querySelector('[data-jlg]').onclick=()=>gLogin(()=>refreshSheet());return}
+      msg(tr('Could not load the list. Check the internet.','List load nahi hui. Internet check karein.'));return}
+    const P=L.filter(x=>!x.done),D=L.filter(x=>x.done);
+    box.innerHTML=(P.length?`<div class="list" style="margin-top:10px">${P.map(row).join('')}</div>`:`<div class="card empty" style="margin-top:10px">${tr('No new requests.','Koi nayi request nahi.')}</div>`)
+      +(D.length?`<details style="margin-top:10px"><summary class="mut sm">${tr('Done','Done')} (${D.length})</summary><div class="list" style="margin-top:8px">${D.map(row).join('')}</div></details>`:'');
+    box.querySelectorAll('[data-jcp]').forEach(b=>b.onclick=()=>{const t=b.dataset.jcp;const ok=()=>{b.textContent=tr('Copied','Copy ho gaya');toast(tr('Copied: ','Copy ho gaya: ')+t)};
+      try{navigator.clipboard.writeText(t).then(ok,()=>toast(tr('Could not copy','Copy nahi hua')))}catch(_){toast(tr('Could not copy','Copy nahi hua'))}});
+    box.querySelectorAll('[data-jdn]').forEach(b=>b.onclick=async()=>{const id=b.closest('[data-jr]').dataset.jr;try{await api.done(id,b.dataset.jdn==='1');draw()}catch(e){toast(tr('Could not save','Save nahi hua'))}});
+    box.querySelectorAll('[data-jdl]').forEach(b=>b.onclick=async()=>{const id=b.closest('[data-jr]').dataset.jr;if(!(await confirmDlg(tr('Remove this request?','Yeh request hatayein?'),'',tr('Remove','Hatayein'))))return;try{await api.del(id);draw()}catch(e){toast(tr('Could not save','Save nahi hua'))}})};
+  draw()}
+window.__jebAcc={ask:a=>accAsk(a),open:()=>openSheet(adminSheet()),client:()=>{GTC=null;gClient()},bar:()=>{GSKIP=false;gBar()},
+  set GSTAND(v){GSTAND=v},set MCP(v){MCP=v},tok:(t,e,m)=>{GTOK=t;GTEXP=e;GEMAIL=m}};
+
+
+/* ===== p8 (saad 2026-12-08): interactive charts everywhere, share Chart with ranges, dark-safe colours ===== */
+const jD=d=>{const x=String(d||'').split('-');return x.length<3?String(d||''):(+x[2])+' '+MON[+x[1]-1].slice(0,3)+' '+x[0]};
+function jDk(c){return `light-dark(${c},color-mix(in srgb,${c} 62%,#fff))`}
+function jTipRow(col,name,val){return '\u0001'+col+'\u0002'+name+'\u0002'+val}
+window.jDk=jDk;window.jTipRow=jTipRow;
+const LCD={};let CTIP=null;
+function ctipHide(){if(CTIP){CTIP.remove();CTIP=null}document.querySelectorAll('.jchart.hashot').forEach(e=>{e.classList.remove('hashot');e.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'))});document.querySelectorAll('.lcx').forEach(g=>g.setAttribute('visibility','hidden'))}
+function ctipShow(x,y,html){if(!CTIP){CTIP=document.createElement('div');CTIP.className='ctip';CTIP.setAttribute('data-noi18n','');document.body.appendChild(CTIP)}CTIP.innerHTML=html;
+  const w=CTIP.offsetWidth,h=CTIP.offsetHeight;let L=Math.min(innerWidth-w-6,Math.max(6,x-w/2)),T=y-h-14;if(T<6)T=y+18;CTIP.style.left=L+'px';CTIP.style.top=T+'px'}
+function ctipHtml(t){if(t.charAt(0)!=='\u0001')return esc(t);const[c,n,v]=t.slice(1).split('\u0002');return `<i style="background:${c}"></i>${esc(n)}<br><b>${esc(v)}</b>`}
+function ctipFor(el,ev){const ch=el.closest('.jchart');ctipHide();if(ch){ch.classList.add('hashot');el.classList.add('hot')}const r=el.getBoundingClientRect();
+  const x=ev&&ev.clientX!=null&&ev.type!=='click'?ev.clientX:r.left+r.width/2,y=ev&&ev.clientY!=null?Math.min(ev.clientY,r.top+Math.min(r.height,40)):r.top;ctipShow(x,y,ctipHtml(el.getAttribute('data-tip')))}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.jchart [data-tip]');if(el){e.stopPropagation();ctipFor(el,e);return}if(!e.target.closest||!e.target.closest('.lchart'))ctipHide()},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest&&e.target.closest('.jchart [data-tip]');if(el)ctipFor(el,e)});
+document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest&&e.target.closest('.jchart [data-tip]');if(el&&!el.contains(e.relatedTarget))ctipHide()});
+document.addEventListener('scroll',()=>ctipHide(),true);
+/* line chart with crosshair */
+function jLine(o){const W=340,H=180,P=6,B=16,n=o.dates.length;LCD[o.id]=o;if(n<2)return `<div class="card mut sm" style="margin-top:10px">${tr('Not enough data for this period.','Is muddat ka data kaafi nahi.')}</div>`;
+  const ys=[];o.series.forEach(s=>s.vals.forEach(v=>v!=null&&ys.push(v)));(o.hl||[]).forEach(h=>h.v!=null&&isFinite(h.v)&&ys.push(h.v));if(o.zone)ys.push(o.zone[0]);
+  const mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;const X=i=>P+(W-2*P)*i/(n-1),Y=v=>P+(H-P-B)*(1-(v-mn)/sp);o.X=X;o.Y=Y;o.W=W;o.H=H;
+  const line=s=>{let d='',pen=false;s.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d?`<path d="${d}" fill="none" style="stroke:${s.col}" stroke-width="${s.w||1.5}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round"/>`:''};
+  const hl=h=>h.v==null||!isFinite(h.v)?'':`<line x1="${P}" x2="${W-P}" y1="${Y(h.v).toFixed(1)}" y2="${Y(h.v).toFixed(1)}" style="stroke:${h.col}" stroke-dasharray="4 3" stroke-width="1"/><text x="${W-P}" y="${(Y(h.v)-3).toFixed(1)}" text-anchor="end" font-size="9" style="fill:${h.col}">${esc(h.t)} ${pxF(h.v)}</text>`;
+  const zone=o.zone?`<rect x="0" y="${Y(o.zone[1]).toFixed(1)}" width="${W}" height="${Math.max(1,Y(o.zone[0])-Y(o.zone[1])).toFixed(1)}" style="fill:var(--grn)" opacity=".14"/>`:'';
+  const lab=[0,Math.floor((n-1)/2),n-1].map((i,k)=>`<text x="${X(i).toFixed(1)}" y="${H-3}" font-size="9" text-anchor="${k===0?'start':k===2?'end':'middle'}" style="fill:var(--mut)">${esc(jD(o.dates[i]))}</text>`).join('');
+  const dots=o.series.map((s,k)=>`<circle class="lcd${k}" r="3.5" style="fill:${s.col};stroke:var(--card)" stroke-width="1.5"/>`).join('');
+  return `<div class="lchart" data-lc="${esc(o.id)}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'')} chart">${zone}${(o.hl||[]).map(hl).join('')}<line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" style="stroke:var(--line)"/>${lab}${o.series.slice().reverse().map(line).join('')}<g class="lcx" visibility="hidden"><line class="lcv" y1="${P}" y2="${H-B}" style="stroke:var(--mut)" stroke-width="1" stroke-dasharray="2 2"/>${dots}</g></svg></div>`}
+function lcAt(box,cx){const o=LCD[box.dataset.lc];if(!o||!o.X)return;const svg=box.querySelector('svg');const r=svg.getBoundingClientRect();const vx=(cx-r.left)/r.width*o.W;const n=o.dates.length;
+  let i=Math.round((vx-6)/(o.W-12)*(n-1));i=Math.max(0,Math.min(n-1,i));const g=svg.querySelector('.lcx');g.setAttribute('visibility','visible');const x=o.X(i);
+  const v=g.querySelector('.lcv');v.setAttribute('x1',x);v.setAttribute('x2',x);
+  o.series.forEach((s,k)=>{const d=g.querySelector('.lcd'+k);const val=s.vals[i];if(val==null){d.setAttribute('visibility','hidden');return}d.setAttribute('visibility','visible');d.setAttribute('cx',x);d.setAttribute('cy',o.Y(val))});
+  const prev=i>0?o.series[0].vals[i-1]:null,cur=o.series[0].vals[i];const ch=prev?(cur/prev-1)*100:null;
+  const html=`<b>${esc(jD(o.dates[i]))}</b>`+o.series.map(s=>s.vals[i]==null?'':`<br><i style="background:${s.col}"></i>${esc(s.name)}: <b>${pxF(s.vals[i])}</b>`).join('')+(ch!=null?`<br>${tr('Day change','Din ka farq')}: <b>${ch>=0?'+':''}${ch.toFixed(2)}%</b>`:'')+(o.extra?o.extra(i):'');
+  ctipShow(r.left+x/o.W*r.width,r.top+8,html);box.dataset.i=i}
+let LCDRAG=null;
+document.addEventListener('pointerdown',e=>{const box=e.target.closest&&e.target.closest('.lchart');if(!box)return;LCDRAG=box;lcAt(box,e.clientX)});
+document.addEventListener('pointermove',e=>{const box=e.target.closest&&e.target.closest('.lchart');if(LCDRAG&&(e.buttons||e.pointerType==='touch'))lcAt(LCDRAG,e.clientX);else if(box&&e.pointerType==='mouse')lcAt(box,e.clientX)});
+document.addEventListener('pointerup',()=>{LCDRAG=null});document.addEventListener('pointercancel',()=>{LCDRAG=null});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&e.target.closest&&e.target.closest('.lchart')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.lchart')))ctipHide()});
+/* ranges: 1D, date, range, 1M, this month, 3M, 6M, YTD, 1Y, 2Y, 3Y, 5Y */
+const RG={rg:'6M',day:'',from:'',to:''};
+const RGL=()=>[['1D','1D'],['DAY',tr('Date','Tareekh')],['RANGE',tr('From–to','Se–tak')],['1M','1M'],['MTD',tr('This month','Is mahine')],['3M','3M'],['6M','6M'],['YTD','YTD'],['1Y','1Y'],['2Y','2Y'],['3Y','3Y'],['5Y','5Y'],['ALL',tr('All','Sab')]];
+function jRange(R){if(!R||!R.length)return R||[];const last=R[R.length-1].d;const back=(m,y)=>{const d=new Date(last+'T12:00:00');if(y)d.setFullYear(d.getFullYear()-y);if(m)d.setMonth(d.getMonth()-m);return d.toISOString().slice(0,10)};
+  let f='';switch(RG.rg){case '1D':return R.slice(-2);case 'DAY':{const d=RG.day||last;const k=R.findIndex(r=>r.d>d);const i=(k<0?R.length:k)-1;return R.slice(Math.max(0,i-10),Math.max(i+11,2))}
+   case 'RANGE':{const a=RG.from||R[0].d,b=RG.to||last;return R.filter(r=>r.d>=a&&r.d<=b)}
+   case '1M':f=back(1);break;case 'MTD':f=last.slice(0,8)+'01';break;case '3M':f=back(3);break;case '6M':f=back(6);break;case 'YTD':f=last.slice(0,5)+'01-01';break;
+   case '1Y':f=back(0,1);break;case '2Y':f=back(0,2);break;case '3Y':f=back(0,3);break;case '5Y':f=back(0,5);break;default:return R}
+  const out=R.filter(r=>r.d>=f);return out.length>=2?out:R.slice(-2)}
+function jRangeBar(){return `<div class="rng" data-noswipe="1">${RGL().map(([k,l])=>`<button class="${RG.rg===k?'on':''}" data-act="pchrg" data-v="${k}">${esc(l)}</button>`).join('')}</div>
+  ${RG.rg==='DAY'?`<div class="rngd"><input class="inp" type="date" id="pchday" value="${esc(RG.day)}" aria-label="${esc(tr('Date','Tareekh'))}"></div>`:''}
+  ${RG.rg==='RANGE'?`<div class="rngd"><input class="inp" type="date" id="pchfrom" value="${esc(RG.from)}" aria-label="${esc(tr('From','Se'))}"><span class="mut">–</span><input class="inp" type="date" id="pchto" value="${esc(RG.to)}" aria-label="${esc(tr('To','Tak'))}"></div>`:''}`}
+function jRangeStats(R){if(!R||R.length<2)return '';const a=R[0],z=R[R.length-1];const ch=z.c-a.c,p=a.c?ch/a.c*100:0;const hi=Math.max(...R.map(r=>r.h||r.c)),lo=Math.min(...R.map(r=>r.l||r.c));
+  let day='';if(RG.rg==='1D'||RG.rg==='DAY'){const d=RG.rg==='DAY'&&RG.day?R.filter(r=>r.d<=RG.day).pop()||z:z;const pv=R[R.indexOf(d)-1];
+    day=`<div class="mut sm" style="margin-top:10px"><b style="color:var(--ink)">${esc(jD(d.d))}</b>${RG.rg==='1D'?' · '+tr('PSX gives one price per day here, so 1D shows the last day’s open, high, low and close.','Yahan PSX ki har din ki ek qeemat hai, is liye 1D mein aakhri din ka open, high, low aur close hai.'):''}</div>
+     <div class="pstat"><div><span>${tr('Open','Open')}</span><b>${pxF(d.o||d.c)}</b></div><div><span>${tr('High','High')}</span><b>${pxF(d.h||d.c)}</b></div><div><span>${tr('Low','Low')}</span><b>${pxF(d.l||d.c)}</b></div><div><span>${tr('Close','Closing')}</span><b>${pxF(d.c)}</b></div><div><span>${tr('Change','Farq')}</span><b class="${pv&&d.c<pv.c?'red':'grn'}">${pv?((d.c-pv.c>=0?'+':'')+pxF(d.c-pv.c)+' ('+((d.c/pv.c-1)*100).toFixed(2)+'%)'):'–'}</b></div><div><span>${tr('Volume','Volume')}</span><b>${d.v?Number(d.v).toLocaleString('en-US'):'–'}</b></div></div>`}
+  return day+`<div class="pstat"><div><span>${esc(jD(a.d))}</span><b>${pxF(a.c)}</b></div><div><span>${esc(jD(z.d))}</span><b>${pxF(z.c)}</b></div><div><span>${tr('Change','Farq')}</span><b class="${ch<0?'red':'grn'}">${ch>=0?'+':''}${p.toFixed(2)}%</b></div><div><span>${tr('Highest','Sab se ooncha')}</span><b>${pxF(hi)}</b></div><div><span>${tr('Lowest','Sab se neecha')}</span><b>${pxF(lo)}</b></div><div><span>${tr('Days','Din')}</span><b>${R.length}</b></div></div>`}
+window.jRange=jRange;window.jRangeBar=jRangeBar;window.jRangeStats=jRangeStats;window.jLine=jLine;
+/* share Chart sheet */
+const PCH={sym:'',R:null,busy:false,err:''};
+function pchSheet(){return{title:tr('Chart','Chart')+' · '+PCH.sym,live:true,html:()=>{if(PCH.busy)return `<div class="card mut" style="margin-top:12px">${tr(`Loading ${esc(PCH.sym)} prices…`,`${esc(PCH.sym)} ki qeematein aa rahi hain…`)}</div>`;
+  if(PCH.err)return `<div class="card" style="margin-top:12px"><b class="mont">${esc(PCH.sym)}</b><div class="mut sm" style="margin-top:4px">${esc(PCH.err)}</div></div>`;
+  const R=jRange(PCH.R);const all=PCH.R.map(r=>r.c),off=PCH.R.indexOf(R[0]);const z=PCH.R[PCH.R.length-1];
+  const nm=PXH&&PXH.idx&&PXH.idx.symbols&&PXH.idx.symbols[PCH.sym]?PXH.idx.symbols[PCH.sym][0]:'';
+  return `<div class="card" style="margin-top:12px"><div class="row">${symBadge(PCH.sym)}<span class="grow"><b class="mont">${esc(PCH.sym)}</b> <span class="mut sm">${esc(nm)}</span><div class="mut sm">${tr('Last','Aakhri')} ${esc(jD(z.d))}${z.live?' (live)':''}</div></span><b class="num" style="font:700 20px Sora,sans-serif">${pxF(z.c)}</b></div>
+   ${jRangeBar()}${jLine({id:'pch_'+PCH.sym,dates:R.map(r=>r.d),label:PCH.sym,series:[{name:tr('Price','Qeemat'),col:'var(--ch1)',w:2,vals:R.map(r=>r.c)},{name:tr('20-day avg','20-din avg'),col:'var(--ch2)',w:1.3,vals:R.map((_,i)=>sma(all,20,off+i))},{name:tr('50-day avg','50-din avg'),col:'var(--ch3)',w:1,dash:'3 3',vals:R.map((_,i)=>sma(all,50,off+i))}]})}
+   ${jRangeStats(R)}
+   <div class="lgd2"><div><i class="k" style="border-color:var(--ch1)"></i><div><b>${tr('Price','Qeemat')}</b> <span>· ${tr('closing price each day','har din ki closing qeemat')}</span></div></div><div><i class="k" style="border-color:var(--ch2)"></i><div><b>${tr('20-day avg','20-din avg')}</b> <span>· ${tr('short-term trend','chhote waqt ka trend')}</span></div></div><div><i class="k dash" style="border-color:var(--ch3)"></i><div><b>${tr('50-day avg','50-din avg')}</b> <span>· ${tr('longer trend','lamba trend')}</span></div></div>
+   <div class="mut" style="font-size:11px">${tr('Tap or drag on the chart to see the date and values.','Chart par tap karein ya ungli chalayen, tareekh aur qeemat nazar aayegi.')}</div></div></div>
+   <div class="row" style="gap:8px;margin-top:12px"><button class="btn o s" style="width:auto" data-act="syman" data-v="stk" data-s="${esc(PCH.sym)}">${tr('Stock analysis','Share ka analysis')}</button><button class="btn o s" style="width:auto" data-act="invsym" data-s="${esc(PCH.sym)}">${tr('Open stock ledger','Share ka ledger kholein')}</button></div>`}}}
+async function pchOpen(sym){sym=String(sym||'').toUpperCase();if(!sym)return;Object.assign(PCH,{sym,R:null,busy:true,err:''});openSheet(pchSheet());
+  try{const o=typeof SYMI!=='undefined'&&SYMI[sym];let R=o&&o.a&&o.a.R;if(!R){try{phIndex().catch(()=>{})}catch(_){}R=await phHist(sym);R=await phLive(sym,R)}if(!R||!R.length)throw{code:'nosym'};PCH.R=R}
+  catch(e){PCH.err=e&&e.code==='nosym'?tr(`No price history for ${sym}.`,`${sym} ki qeemat ki history nahi mili.`):phErr(e)}
+  PCH.busy=false;if(SH.length&&SH[SH.length-1].title.indexOf(sym)>=0)refreshSheet()}
+function pchRedraw(){ctipHide();if(SH.length)refreshSheet();try{const ia=document.getElementById('invapp');if(ia&&!ia.hidden)renderInv()}catch(e){}rngCenter()}
+function rngCenter(){document.querySelectorAll('.rng').forEach(r=>{const b=r.querySelector('button.on');if(b)r.scrollLeft=Math.max(0,b.offsetLeft-r.clientWidth/2+b.offsetWidth/2)})}
+Object.assign(ACT,{pchart:b=>pchOpen(b.dataset.s),pchrg:b=>{RG.rg=b.dataset.v;const today_=today();if(RG.rg==='DAY'&&!RG.day)RG.day=today_;if(RG.rg==='RANGE'&&!RG.from){RG.from=addDays(today_,-90);RG.to=today_}pchRedraw()}});
+document.addEventListener('change',e=>{const id=e.target&&e.target.id;if(id==='pchday'){RG.day=e.target.value;pchRedraw()}else if(id==='pchfrom'){RG.from=e.target.value;pchRedraw()}else if(id==='pchto'){RG.to=e.target.value;pchRedraw()}});
+window.__jebChart={open:pchOpen,RG,jRange,LCD,get PCH(){return PCH}};
+
+
 /* web / news / today's-rate questions skip the local answers and go to the AI (saad 2026-12-08) */
 function chWebQ(q){const s=' '+String(q).toLowerCase()+' ';return /(net se|internet|online|search|google|\bweb\b|news|khabar|khabrein|khabren|headline|aaj k[aei]? .*(rate|rates|bhao|bhaao|qeemat|price)|aj k[aei]? .*(rate|rates|bhao|qeemat|price)|today'?s? .*(rate|price)|market rate|dollar rate|open market|interbank|weather|mausam|latest|taza tareen|abhi ka rate|kitne ka chal raha)/.test(s)}
 /* chat memory survives closing the app (last 30 messages, this phone) */
@@ -3168,10 +3322,12 @@ const ROWM={
     ['hist',T('All entries of this category','Is category ki saari entries'),()=>openSheet(histSheet({type:el.dataset.type,m:'',cat:c.id}))]]}},
   invsym:el=>{const s=el.dataset.s;return{title:s,items:[
     ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym(el)],
+    ['chart',T('Chart','Chart'),()=>ACT.pchart({dataset:{s}})],
     ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
     ['coins',T('Dividend prediction','Dividend ka andaza'),()=>syman(s,'divp')]]}},
   dpone:el=>{const s=el.dataset.s;return{title:s,items:[
     ['coins',T('Dividend details','Dividend ki tafseel'),()=>ACT.dpone(el)],
+    ['chart',T('Chart','Chart'),()=>ACT.pchart({dataset:{s}})],
     ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
     ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym({dataset:{s}})]]}},
   invedit:el=>{const t=INV().trades.find(x=>x.id===el.dataset.id);if(!t)return null;return{title:(t.sym||'')+' · '+(t.date||''),items:[
@@ -3303,6 +3459,7 @@ function adminSheet(){return{title:'Admin',live:true,html:()=>{if(!canAdmin())re
   <div class="dh">${tr('Users on this phone','Is phone ke users')}</div>
   ${PROFS.map(p=>`<div class="card" style="margin-top:10px"><div class="row"><span class="av">${esc((p.name||'Me')[0].toUpperCase())}</span><b class="grow">${esc(p.name||'Me')}</b>${adm===p.id?'<span class="pst ok">Admin</span>':`<button class="btn o" style="${BTNS}" data-act="admmake" data-id="${esc(p.id)}">${tr('Make admin','Admin banayein')}</button>`}</div>
     ${adm===p.id?`<div class="mut sm" style="margin-top:6px">${tr('The admin can always see everything.','Admin ke paas sab kuch khula rehta he.')}</div>`:`<form data-prf="${esc(p.id)}">${rg('r_',p.rights)}<div class="btns"><button class="btn">Save</button></div></form>`}</div>`).join('')}
+  ${jarqHtml()}
   <div class="dh">${tr('Access by Gmail (Claude link)','Gmail se access (Claude link)')}</div>
   ${GOWNER===null?`<div class="card empty">${tr('Gmail access only works on the Claude link of Jeb. Jeb is not open there right now.','Gmail access sirf Claude wale Jeb link par chalta he. Yeh link abhi wahan nahi khula.')}</div>`:`
   <div class="card" style="margin-top:10px"><p class="mut sm">${tr('Add a Gmail ID and choose its rights. Jeb stays closed for any ID that is not on this list. Only you (admin) can change the list.','Gmail ID add karein aur us ke rights chunein. Jo ID is list mein nahi, us ke liye Jeb band rahega. List sirf aap (admin) badal sakte hain.')}</p>
@@ -3313,6 +3470,7 @@ function adminSheet(){return{title:'Admin',live:true,html:()=>{if(!canAdmin())re
   <div id="galist"><div class="card empty" style="margin-top:10px">${tr('Loading…','Load ho raha he…')}</div></div>`}`},
   after:el=>{
     el.querySelectorAll('form[data-prf]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const p=PROFS.find(x=>x.id===f.dataset.prf);if(!p)return;p.rights={};for(const[k]of FEATS)p.rights[k]=!!f['r_'+k].checked;saveProfs();toast(tr('Rights saved','Rights save ho gaye'))}));
+    jarqInit(el);
     const box=el.querySelector('#galist');if(!box)return;
     const draw=async()=>{const A=await accLoad();if(!A){box.innerHTML=`<div class="card empty" style="margin-top:10px">${tr('Could not load the list. Check the internet.','List load nahi hui. Internet check karein.')}</div>`;return}
       box.innerHTML=(A.list||[]).length?`<div class="list" style="margin-top:10px">${A.list.map((x,i)=>`<div class="li"><span class="av">${ic('user')}</span><span class="grow"><div class="t">${esc(x.name||x.email)}</div><div class="s">${esc(x.email)} · ${FEATS.filter(([k])=>!x.rights||x.rights[k]!==false).length}/${FEATS.length} rights</div></span><button class="icb" data-gax="${i}" aria-label="${tr('Remove','Hatayein')}">${ic('trash','red')}</button></div>`).join('')}</div>`:`<div class="card empty" style="margin-top:10px">${tr('No Gmail added yet.','Abhi koi Gmail add nahi.')}</div>`;
@@ -3734,14 +3892,18 @@ function analyse(sym,R){const c=R.map(r=>r.c);const n=c.length,last=R[n-1],price
   return{sym,R,n,price,last,s20,s50,s200,r14,a14,mu,sg,hi,lo,sup,res,trend,tcls,mom,entryLo,entryHi,inZone,target,stop,rr,
     dEntry,dTarget,entryDate:inZone?last.d:addTD(last.d,dEntry),exitDate:addTD(last.d,dTarget),stopPct:(stop/price-1)*100,tgtPct:(target/price-1)*100}}
 
-function chartSvg(a){const R=a.R.slice(-120),W=340,H=170,P=6;const c=R.map(r=>r.c);const ys=c.concat([a.target,a.stop,a.entryLo]);const mn=Math.min(...ys),mx=Math.max(...ys),sp=mx-mn||1;
-  const X=i=>P+(W-2*P)*i/Math.max(1,R.length-1),Y=v=>P+(H-2*P)*(1-(v-mn)/sp);const line=(arr,col,w,dash='')=>{const pts=arr.map((v,i)=>v==null?null:X(i).toFixed(1)+','+Y(v).toFixed(1)).filter(Boolean);return pts.length>1?`<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} points="${pts.join(' ')}"/>`:''};
-  const all=a.R.map(r=>r.c),off=a.R.length-R.length;const m20=R.map((_,i)=>sma(all,20,off+i)),m50=R.map((_,i)=>sma(all,50,off+i));
-  const hl=(v,col,t)=>`<line x1="${P}" x2="${W-P}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1"/><text x="${W-P}" y="${(Y(v)-3).toFixed(1)}" text-anchor="end" font-size="9" fill="${col}">${t} ${pxF(v)}</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:10px" role="img" aria-label="${esc(a.sym)} price chart">
-   <rect x="0" y="${Y(a.entryHi).toFixed(1)}" width="${W}" height="${Math.max(1,Y(a.entryLo)-Y(a.entryHi)).toFixed(1)}" fill="var(--grn)" opacity=".12"/>
-   ${hl(a.target,'var(--grn)','Target')}${hl(a.stop,'var(--red)','Stop')}${line(m50,'var(--mut)',1,'3 3')}${line(m20,'var(--brand2)',1.2)}${line(c,'var(--brand)',2)}</svg>
-   <div class="mut" style="display:flex;gap:12px;font-size:11px;flex-wrap:wrap"><span><b style="color:var(--brand)">━</b> ${tr('Price','Qeemat')}</span><span><b style="color:var(--brand2)">━</b> ${tr('20-day avg','20-din avg')}</span><span>┄ ${tr('50-day avg','50-din avg')}</span><span style="color:var(--grn)">▆ ${tr('Entry zone','Entry zone (khareed ki jagah)')}</span></div>`}
+function chartSvg(a){const R=jRange(a.R);const c=R.map(r=>r.c);const all=a.R.map(r=>r.c),off=a.R.indexOf(R[0]);
+  const m20=R.map((_,i)=>sma(all,20,off+i)),m50=R.map((_,i)=>sma(all,50,off+i));
+  return jRangeBar()+jLine({id:'sa_'+a.sym,dates:R.map(r=>r.d),label:a.sym,
+    series:[{name:tr('Price','Qeemat'),col:'var(--ch1)',w:2,vals:c},{name:tr('20-day avg','20-din avg'),col:'var(--ch2)',w:1.3,vals:m20},{name:tr('50-day avg','50-din avg'),col:'var(--ch3)',w:1,dash:'3 3',vals:m50}],
+    hl:[{v:a.target,col:'var(--grn)',t:tr('Target','Target')},{v:a.stop,col:'var(--red)',t:tr('Stop','Stop')}],zone:[a.entryLo,a.entryHi]})+jRangeStats(R)+
+   `<div class="lgd2">${[['var(--ch1)','',tr('Price','Qeemat'),tr('closing price of the share each day','har din share ki closing qeemat')],
+     ['var(--ch2)','',tr('20-day avg','20-din avg'),tr('average of the last 20 days. Price above it = short-term strength, below it = weakness','pichle 20 din ki average. Qeemat is se upar = chhote waqt ki taqat, neeche = kamzori')],
+     ['var(--ch3)','dash',tr('50-day avg','50-din avg'),tr('average of the last 50 days, shows the longer trend','pichle 50 din ki average, lamba trend dikhati hai')],
+     ['var(--grn)','z',tr('Entry zone','Entry zone'),tr('green band: suggested price area to buy','hara hissa: khareedne ke liye munasib qeemat')],
+     ['var(--grn)','dash',tr('Target','Target'),tr('price where you may take profit','jahan profit le sakte hain')],
+     ['var(--red)','dash',tr('Stop','Stop'),tr('if price falls below this, exit to limit the loss','agar qeemat is se neeche jaye to nuqsan rokne ke liye nikal jayen')]].map(([c,k,n,d])=>`<div><i class="k ${k}" style="${k==='z'?'background:color-mix(in srgb,'+c+' 30%,transparent)':'border-color:'+c}"></i><div><b>${n}</b> <span>· ${d}</span></div></div>`).join('')}
+    <div class="mut" style="font-size:11px">${tr('Tap or drag on the chart to see the date and values.','Chart par tap karein ya ungli chalayen, tareekh aur qeemat nazar aayegi.')}</div></div>`}
 
 const symList=()=>{const s=new Set(INV().trades.map(t=>t.sym).filter(Boolean));if(PXH.idx)Object.keys(PXH.idx.symbols||{}).forEach(x=>s.add(x));return [...s].sort()};
 const symBox=(id,val,act)=>`<div class="chf"><input class="inp" id="${id}" list="${id}l" value="${esc(val)}" placeholder="${tr('Symbol, e.g. FFC','Symbol, jaise FFC')}" autocapitalize="characters"><datalist id="${id}l">${symList().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button class="btn" data-act="${act}">${ic('search')} ${tr('Show','Dekhein')}</button></div>`;
@@ -3847,7 +4009,7 @@ function symInfoHtml(sym){const o=SYMI[sym];if(!o||o.busy){symInfoLoad(sym);retu
   if(o.err)return `<div class="card syminfo" style="margin-top:12px"><b class="mont">${tr('Analysis & dividend','Jaiza aur dividend')}</b><div class="mut sm" style="margin-top:4px">${esc(o.err)}</div></div>`;
   return `<div class="syminfo"><div class="sec" style="margin-top:14px"><h2>${tr('Analysis','Jaiza')}</h2></div>${saBody(o.a,true)}
    <div class="sec" style="margin-top:14px"><h2>${tr('Dividend','Dividend')}</h2></div><div class="card" style="margin-top:8px">${o.p?dpPredCards(o.p):`<div class="mut sm">${tr('No dividend record found yet.','Abhi koi dividend record nahi mila.')}</div>`}
-   <div class="row" style="gap:8px;margin-top:10px"><button class="btn o s" style="width:auto" data-act="syman" data-v="stk" data-s="${esc(sym)}">${tr('Full analysis','Poora jaiza')}</button><button class="btn o s" style="width:auto" data-act="syman" data-v="divp" data-s="${esc(sym)}">${tr('Dividend details','Dividend ki tafseel')}</button></div></div>${NOTE()}</div>`}
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn o s" style="width:auto" data-act="pchart" data-s="${esc(sym)}">${ic('chart')} ${tr('Chart','Chart')}</button><button class="btn o s" style="width:auto" data-act="syman" data-v="stk" data-s="${esc(sym)}">${tr('Full analysis','Poora jaiza')}</button><button class="btn o s" style="width:auto" data-act="syman" data-v="divp" data-s="${esc(sym)}">${tr('Dividend details','Dividend ki tafseel')}</button></div></div>${NOTE()}</div>`}
 window.__jebPSX={analyse,symInfoHtml,SYMI,predictDiv,divEvents,addTD,phHist,get SA(){return SA},get DP(){return DP}};
 
 /* ---------- Delete account (saad 2026-12-08): user deletes their account and every link of it ends:
