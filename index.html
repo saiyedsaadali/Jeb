@@ -88,6 +88,32 @@ input,select,textarea,.inp{font-size:max(16px,calc(16px / var(--z,1)))!important
 .chs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.chs button{flex:none;padding:8px 12px;border-radius:99px;background:var(--chip);font-size:13px;color:var(--ink)}.chf{display:flex;gap:8px;margin-top:12px;align-items:center}.chf .inp{flex:1}.chf .btn{width:auto;padding:0 16px}
 .toast{border-radius:16px!important;backdrop-filter:blur(8px)}
 </style>
+
+<style>
+/* rows: tap selects the whole row (no text selection) + options menu; tables/lists get filter + sort (saad 2026-12-08) */
+.tx,.li,.list,.stbl tbody tr,.tt tbody tr,.gt tbody tr,.psch tbody tr,.card.row,.hrow,.wrow,.drow,.zrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tx.rowsel,.li.rowsel,tr.rowsel>td,.card.rowsel{background:color-mix(in srgb,var(--brand2) 16%,var(--card))!important;transition:background .15s}
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tw>table{min-width:100%}
+.dpt td{white-space:nowrap}.dpt td:first-child{white-space:normal}.dpt td small{color:var(--mut);font-size:11px;margin-left:3px}
+th.gxs{cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none}
+th.gxs::after{content:"\2195";opacity:.35;margin-inline-start:4px;font-size:.85em}
+th.gxs[data-dir=asc]::after{content:"\2191";opacity:1;color:var(--brand2)}th.gxs[data-dir=desc]::after{content:"\2193";opacity:1;color:var(--brand2)}
+.gxbar{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
+.gxbar input,.gxbar select{min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:14px}
+.gxbar input{flex:1;min-width:0}.gxbar select{flex:none;max-width:52%}
+.gxbar .gxn{flex:none;font-size:12px;color:var(--mut)}
+.gxhide{display:none!important}
+.rmw{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.28);animation:rmf .15s ease-out}
+.rm{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:6px;animation:rmu .22s cubic-bezier(.22,.8,.24,1)}
+.rm .rmh{padding:10px 12px 9px;font-weight:700;font-size:14px;color:var(--mut);border-bottom:1px solid var(--rowline);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm button{display:flex;gap:12px;align-items:center;width:100%;min-height:50px;padding:0 12px;font-size:16px;border-radius:12px;text-align:start;background:none;color:inherit}
+.rm button:hover,.rm button:focus-visible{background:var(--chip)}
+.rm button.d{color:#e5484d}.rm button .ic{flex:none;opacity:.8}
+.rm .rmc{justify-content:center;font-weight:700;margin-top:6px;background:var(--chip)}
+@keyframes rmf{from{opacity:0}}@keyframes rmu{from{transform:translateY(30px);opacity:.3}}
+@media(min-width:1000px){.rmw{background:rgba(0,0,0,.08)}.rm{left:auto;right:auto;bottom:auto;width:280px;margin:0;animation:rmf .12s}.rm button{min-height:42px;font-size:15px}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -765,7 +791,7 @@ function monthSwipe(dir){if(TAB!=='money'&&TAB!=='insights')return false;
 /* one swipe rule for the whole app: a screen with months → next/previous month; a screen with tabs → next/previous tab */
 const SWMON='#mstrip,#istrip,[data-swipe=month]';
 const SWTAB='.tabs2,.tabs4,.seg3:has(> [data-act=isub]),.iseg';
-function swCtx(){if(document.querySelector('.dlgw,.langpick,.lock'))return null;if(SH.length){const sh=SH[SH.length-1];return{el:sh.el,view:sh.el.querySelector('.sbody'),nav:null,sheet:true}}
+function swCtx(){if(document.querySelector('.dlgw,.langpick,.lock,.rmw'))return null;if(SH.length){const sh=SH[SH.length-1];return{el:sh.el,view:sh.el.querySelector('.sbody'),nav:null,sheet:true}}
   for(const id of ['invapp','goldapp','plotapp','trvapp','cmtapp','rentapp']){const e=document.getElementById(id);if(e&&!e.hidden)return{el:e,view:e.querySelector('main'),nav:e.querySelector('.nav'),app:id}}
   return{el:document.getElementById('app'),view:$('#view'),nav:$('#app .nav'),app:'jeb'}}
 const swVis=e=>e&&e.offsetParent!==null&&!e.closest('[hidden]');
@@ -800,7 +826,7 @@ const swReduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').m
 function swClear(el){if(!el)return;el.style.transition='';el.style.transform='';el.style.willChange=''}
 function swSpring(el){if(!el)return;if(swReduced()){swClear(el);return}el.style.transition='transform .28s '+SWEASE;el.style.transform='translateX(0)';setTimeout(()=>{if(el.style.transform==='translateX(0px)'||el.style.transform==='translateX(0)')swClear(el)},300)}
 /* run the swipe action, then slide the old screen out and the new one in from the side */
-function swGo(dir,off){const before=swCtx();const v0=before&&before.view;let ghost=null,geo=null;
+function swGo(dir,off,vel){const before=swCtx();const v0=before&&before.view;let ghost=null,geo=null;
   if(v0&&!swReduced()){geo={l:v0.offsetLeft,t:v0.offsetTop,w:v0.offsetWidth};ghost=v0.cloneNode(true);ghost.classList.add('swghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
     for(const e of [ghost,...ghost.querySelectorAll('[id],[data-act],[data-swipe],[data-t],[name]')]){e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-swipe');e.removeAttribute('data-t');e.removeAttribute('name')}
     ghost.classList.remove('swl','swr','swb');ghost.style.transform=''}
@@ -808,27 +834,28 @@ function swGo(dir,off){const before=swCtx();const v0=before&&before.view;let gho
   if(!ok||!ghost||!v){if(v)v.classList.remove('swl','swr');if(!ok&&off&&v0)swSpring(v0);return ok}
   v.classList.remove('swl','swr','swb');const par=v.parentNode;if(!par)return ok;if(getComputedStyle(par).position==='static')par.style.position='relative';
   ghost.style.cssText+=`;position:absolute;left:${geo.l}px;top:${geo.t}px;width:${geo.w}px;margin:0;pointer-events:none;z-index:1;background:var(--bg)`;par.appendChild(ghost);
-  const W=geo.w+24,d=dir>0?1:-1,o=off||0;
-  const a1=ghost.animate([{transform:`translateX(${o}px)`},{transform:`translateX(${-d*W}px)`}],{duration:300,easing:SWEASE,fill:'forwards'});a1.onfinish=a1.oncancel=()=>ghost.remove();setTimeout(()=>ghost.remove(),600);
-  v.animate([{transform:`translateX(${o+d*W}px)`},{transform:'translateX(0)'}],{duration:300,easing:SWEASE});return ok}
-(()=>{let x0=0,y0=0,x1=0,y1=0,t0=0,on=false,lock=null,plan=null,pdir=0,drag=null,off=0;
+  const W=geo.w+24,d=dir>0?1:-1,o=off||0;const DUR=Math.round(Math.max(170,Math.min(320,(W-Math.abs(o))/Math.max(.9,Math.abs(vel||0)))));
+  const a1=ghost.animate([{transform:`translateX(${o}px)`},{transform:`translateX(${-d*W}px)`}],{duration:DUR,easing:SWEASE,fill:'forwards'});a1.onfinish=a1.oncancel=()=>ghost.remove();setTimeout(()=>ghost.remove(),600);
+  v.animate([{transform:`translateX(${o+d*W}px)`,boxShadow:'0 0 24px rgba(0,0,0,.18)'},{transform:'translateX(0)',boxShadow:'0 0 0 rgba(0,0,0,0)'}],{duration:DUR,easing:SWEASE});return ok}
+(()=>{let x0=0,y0=0,x1=0,y1=0,t0=0,on=false,lock=null,plan=null,pdir=0,drag=null,off=0,vx=0,lx=0,lt=0;
   /* only elements that really scroll sideways (wallet cards, month strip, category pages…) keep their own swipe; charts and lists do not */
   const hScroll=(el,stop)=>{for(let e=el;e&&e!==stop&&e!==document.body;e=e.parentElement){if(e.matches&&e.matches('input,select,textarea,[contenteditable],input[type=range]'))return true;if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
   const reset=()=>{lock=null;plan=null;pdir=0;drag=null;off=0};
   const end=()=>{if(!on)return;on=false;const dx=x1-x0,dy=y1-y0,dir=dx<0?1:-1,el=drag,wasH=lock==='h',p=plan&&pdir===dir?plan:null;const o=off;reset();
-    const flick=Date.now()-t0<800&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4;
+    const v=vx;const flick=(Date.now()-t0<800&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)||(wasH&&Math.abs(dx)>30&&Math.abs(v)>.45&&(v<0?1:-1)===dir);
     const far=wasH&&Math.abs(dx)>Math.min(innerWidth*.33,180)&&Math.abs(dx)>Math.abs(dy);
     if(!(flick||far)){if(el)swSpring(el);return}
     if(p&&p.kind==='back'&&p.can&&el===p.c.el){/* finish dragging the sheet away, then go back */
       const x=p.c.el.querySelector('.shead [data-act=close]');if(swReduced()){swClear(el);x&&x.click();return}
-      el.style.transition='transform .22s '+SWEASE;el.style.transform='translateX(100%)';setTimeout(()=>{if(el.isConnected){swClear(el);x&&x.isConnected&&x.click()}},200);return}
+      const ms=Math.round(Math.max(140,Math.min(260,(innerWidth-Math.abs(dx))/Math.max(.9,Math.abs(v)))));el.style.transition='transform '+ms+'ms '+SWEASE;el.style.transform='translateX(100%)';setTimeout(()=>{if(el.isConnected){swClear(el);x&&x.isConnected&&x.click()}},ms-20);return}
     if(el&&p&&!p.can){swSpring(el);if(p.kind==='back'||p.kind==='none')return}
-    swGo(dir,el&&p&&p.can?o:0)};
+    swGo(dir,el&&p&&p.can?o:0,v)};
   document.addEventListener('touchstart',e=>{on=false;reset();if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX<20||t.clientX>innerWidth-20)return;
     const c=swCtx();if(!c||!c.el.contains(e.target))return;if(e.target.closest('header.top,.shead .topbar,.nav'))return;if(hScroll(e.target,c.el))return;
-    x0=x1=t.clientX;y0=y1=t.clientY;t0=Date.now();on=true},{passive:true});
+    x0=x1=lx=t.clientX;y0=y1=t.clientY;t0=lt=Date.now();vx=0;on=true},{passive:true});
   document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];if(!t)return;x1=t.clientX;y1=t.clientY;const dx=x1-x0,dy=y1-y0;
-    if(lock===null){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2)lock='h';else if(Math.abs(dy)>10)lock='v'}
+    {const n=Date.now(),dt=n-lt;if(dt>0){vx=vx*.4+((x1-lx)/dt)*.6;lx=x1;lt=n}}
+    if(lock===null){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.1)lock='h';else if(Math.abs(dy)>10)lock='v'}
     if(lock!=='h')return;if(e.cancelable)e.preventDefault();
     const dir=dx<0?1:-1;if(!plan||pdir!==dir){plan=swPlan(dir);pdir=dir}if(!plan)return;
     const sheetBack=plan.kind==='back'&&plan.can;const el=sheetBack?plan.c.el:plan.c.view;if(!el)return;
@@ -2908,6 +2935,108 @@ const CHG={
     const rc=o.receipts||{};delete o.receipts;S={...fresh(),...o};for(const k in rc)saveReceipt(k,rc[k]);closeAll();save();toast('Restored')}catch(e){toast('Yeh backup file sahi nahi')}}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='BUTTON'&&el.form&&el.type!=='button')return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
+
+/* ===== row options menu + table/list filter & sort (saad 2026-12-08) ===== */
+(()=>{
+const T=(e,u)=>tr(e,u);
+const syman=(s,v)=>ACT.syman&&ACT.syman({dataset:{s,v}});
+const ROWM={
+  edittx:el=>{const t=S.txs.find(x=>x.id===el.dataset.id);if(!t)return null;const i=txInfo(t);return{title:i.title+' · '+S.settings.cur+' '+fmn(t.amount),items:[
+    ['edit',T('Open / edit','Kholein / badlein'),()=>ACT.edittx(el)],
+    ['repeat',T('Copy as new entry','Isi jaisi nayi entry'),()=>{const d=txToD(t);delete d.id;d.date=today();openTx(null,d);SH[SH.length-1].isTx=true}],
+    t.cat?['hist',T('All entries of this category','Is category ki saari entries'),()=>openSheet(histSheet({type:t.type,m:'',cat:t.cat}))]:null,
+    ['trash',T('Delete','Delete karein'),async()=>{if(!(await confirmDlg(T('Delete transaction?','Entry delete karein?'),T('This cannot be undone.','Yeh wapas nahi hogi.'),T('Delete','Delete karein'))))return;S.txs=S.txs.filter(x=>x.id!==t.id);if(t.receipt)dropReceipt(t.id);save();toast(T('Deleted','Delete ho gayi'))},'d']]}},
+  account:el=>{const a=acc(el.dataset.id);if(!a)return null;return{title:a.name,items:[
+    ['wallet',T('Open ledger','Ledger kholein'),()=>ACT.account(el)],
+    ['edit',T('Edit','Badlein'),()=>ACT.editacc(el)],
+    a.kind!=='person'?['plus',T('New entry from this account','Is account se nayi entry'),()=>{openTx(null,{acc:a.id});SH[SH.length-1].isTx=true}]:null]}},
+  editcat:el=>{const c=cat(el.dataset.type,el.dataset.id);if(!c)return null;return{title:c.name,items:[
+    ['edit',T('Edit','Badlein'),()=>ACT.editcat(el)],
+    ['hist',T('All entries of this category','Is category ki saari entries'),()=>openSheet(histSheet({type:el.dataset.type,m:'',cat:c.id}))]]}},
+  invsym:el=>{const s=el.dataset.s;return{title:s,items:[
+    ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym(el)],
+    ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
+    ['coins',T('Dividend prediction','Dividend ka andaza'),()=>syman(s,'divp')]]}},
+  dpone:el=>{const s=el.dataset.s;return{title:s,items:[
+    ['coins',T('Dividend details','Dividend ki tafseel'),()=>ACT.dpone(el)],
+    ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
+    ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym({dataset:{s}})]]}},
+  invedit:el=>{const t=INV().trades.find(x=>x.id===el.dataset.id);if(!t)return null;return{title:(t.sym||'')+' · '+(t.date||''),items:[
+    ['edit',T('Open / edit','Kholein / badlein'),()=>ACT.invedit(el)],
+    ['trash',T('Delete','Delete karein'),async()=>{if(!(await confirmDlg(T('Delete this trade?','Yeh trade delete karein?'),'',T('Delete','Delete karein'))))return;const I=INV();I.trades=I.trades.filter(x=>x.id!==t.id);save();toast(T('Deleted','Delete ho gayi'))},'d']]}},
+  plotopen:el=>({items:[['home',T('Open','Kholein'),()=>ACT.plotopen(el)],['edit',T('Edit','Badlein'),()=>ACT.plotedit(el)],['plus',T('Add payment','Payment daalein'),()=>ACT.plotpay(el)]]}),
+  rentopen:el=>({items:[['house',T('Open','Kholein'),()=>ACT.rentopen(el)],['edit',T('Edit','Badlein'),()=>ACT.rentedit(el)],['plus',T('Add payment','Payment daalein'),()=>ACT.rentpay(el)]]}),
+  cmtopen:el=>({items:[['user',T('Open','Kholein'),()=>ACT.cmtopen(el)],['edit',T('Edit','Badlein'),()=>ACT.cmtedit(el)]]}),
+  goldedit:el=>({items:[['edit',T('Open / edit','Kholein / badlein'),()=>ACT.goldedit(el)]]})
+};
+let RMW=null;
+const rowTitle=el=>{const t=el.querySelector('.t')||el.querySelector('td');return t?t.textContent.trim():''};
+function close(){if(!RMW)return;const {w,el}=RMW;RMW=null;w.remove();setTimeout(()=>el.classList.remove('rowsel'),200)}
+function open(el,ev){close();const m=ROWM[el.dataset.act](el);if(!m){ACT[el.dataset.act]?.(el);return}
+  const items=m.items.filter(Boolean);
+  items.push(['text',T('Copy text','Text copy karein'),()=>{const t=el.innerText.replace(/\s*\n\s*/g,' · ').trim();try{navigator.clipboard.writeText(t).then(()=>toast(T('Copied','Copy ho gaya')),()=>toast(T('Could not copy','Copy nahi hua')))}catch(_){toast(T('Could not copy','Copy nahi hua'))}}]);
+  document.querySelectorAll('.rowsel').forEach(x=>x.classList.remove('rowsel'));el.classList.add('rowsel');
+  const w=document.createElement('div');w.className='rmw';
+  w.innerHTML=`<div class="rm" role="menu"><div class="rmh">${esc(m.title||rowTitle(el))}</div>${items.map((x,i)=>`<button type="button" role="menuitem" data-i="${i}" class="${x[3]||''}">${ic(x[0])}<span>${esc(x[1])}</span></button>`).join('')}<button type="button" class="rmc" data-i="-1">${T('Cancel','Wapas')}</button></div>`;
+  document.body.appendChild(w);RMW={w,el,items};
+  if(innerWidth>=1000&&ev&&ev.clientX){const r=w.firstElementChild,b=r.getBoundingClientRect();r.style.left=Math.max(8,Math.min(innerWidth-b.width-8,ev.clientX))+'px';r.style.top=Math.max(8,Math.min(innerHeight-b.height-8,ev.clientY))+'px'}
+  w.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b&&e.target!==w)return;const i=b?+b.dataset.i:-1;close();if(i>=0)items[i][2]()});
+  const f=w.querySelector('button[data-i="0"]');try{f&&f.focus({preventScroll:true})}catch(_){}}
+const rowOf=t=>{const el=t&&t.closest&&t.closest('[data-act]');return el&&ROWM[el.dataset.act]&&!el.closest('.swghost,.rmw')?el:null};
+/* real taps/clicks only: code that calls el.click() (tests, swipe, Jeb AI) still opens directly */
+document.addEventListener('click',e=>{if(!e.isTrusted||e.button)return;if(e.target.closest('.rmw'))return;const el=rowOf(e.target);if(!el)return;e.preventDefault();e.stopImmediatePropagation();open(el,e)},true);
+document.addEventListener('contextmenu',e=>{const el=rowOf(e.target);if(!el)return;e.preventDefault();open(el,e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RMW){e.stopImmediatePropagation();close()}},true);
+window.__jebRowMenu={open:(el)=>open(el),close,items:()=>RMW?RMW.items.map(x=>x[1]):null,txIds:()=>S.txs.map(t=>t.id),hist:()=>openSheet(histSheet({type:'',m:''}))};
+
+/* ---- tables: tap a header to sort (↑ ↓ off), filter box above long tables; lists of entries: filter + sort ---- */
+const GXS={};
+const keyOf=(el,k)=>{const h=el.closest('[id]');const sh=el.closest('.sheet');return (sh?'sheet:'+(sh.querySelector('.shead h2,.shead h1')?.textContent||''):'')+'|'+(h?h.id:'')+'|'+k};
+const num=s=>{const m=String(s).replace(/[,\s]/g,'').replace(/^(PKR|Rs\.?|Rs)/i,'').replace(/[−–]/g,'-').match(/^-?(PKR|Rs\.?)?-?\d+(\.\d+)?%?$/i);return m?parseFloat(String(s).replace(/[^\d.\-−–]/g,'').replace(/[−–]/g,'-')):null};
+const cellV=td=>{if(!td)return '';if(td.dataset.v!=null)return td.dataset.v;const t=td.textContent.trim();const n=num(t);return n==null?t.toLowerCase():n};
+const cmp=(a,b)=>typeof a==='number'&&typeof b==='number'?a-b:typeof a==='number'?-1:typeof b==='number'?1:String(a).localeCompare(String(b));
+function tblApply(t){const st=GXS[t.dataset.gxk]||{};const tb=t.tBodies[0];if(!tb)return;const rows=[...tb.rows];
+  const ths=[...t.tHead.rows[0].cells];ths.forEach((th,i)=>{if(st.i===i&&st.dir)th.dataset.dir=st.dir;else delete th.dataset.dir});
+  let order=rows.slice().sort((a,b)=>a.dataset.gxo-b.dataset.gxo);
+  if(st.dir&&st.i!=null){order.sort((a,b)=>{const r=cmp(cellV(a.cells[st.i]),cellV(b.cells[st.i]));return st.dir==='asc'?r:-r})}
+  order.forEach(r=>tb.appendChild(r));
+  const q=(st.q||'').toLowerCase();let n=0;rows.forEach(r=>{const hit=!q||r.textContent.toLowerCase().includes(q);r.classList.toggle('gxhide',!hit);if(hit)n++});
+  const bar=t.closest('.tw')?.previousElementSibling;if(bar&&bar.classList.contains('gxbar')){const c=bar.querySelector('.gxn');if(c)c.textContent=q?n+' / '+rows.length:String(rows.length)}}
+function tblInit(t){if(t.classList.contains('gxdone')||t.closest('.swghost'))return;const tb=t.tBodies[0];if(!t.tHead||!tb||!t.tHead.rows[0])return;t.classList.add('gxdone');
+  [...tb.rows].forEach((r,i)=>r.dataset.gxo=i);
+  t.dataset.gxk=keyOf(t,'t:'+t.className.replace(/\s*gxdone/,'')+':'+[...t.tHead.rows[0].cells].map(c=>c.textContent).join('/'));
+  if(!t.parentElement.classList.contains('tw')){const w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t)}
+  if(tb.rows.length>=3)[...t.tHead.rows[0].cells].forEach((th,i)=>{if(th.textContent.trim()){th.classList.add('gxs');th.dataset.gxi=i;th.title=T('Tap to sort','Tarteeb ke liye tap karein')}});
+  if(tb.rows.length>=6){const b=document.createElement('div');b.className='gxbar';b.innerHTML=`<input type="search" data-gxq placeholder="${esc(T('Filter rows…','Rows filter karein…'))}" aria-label="${esc(T('Filter rows','Rows filter karein'))}"><span class="gxn"></span>`;
+    const w=t.parentElement;w.parentNode.insertBefore(b,w);b.querySelector('input').value=(GXS[t.dataset.gxk]||{}).q||''}
+  tblApply(t)}
+/* entry lists (.tx rows): sort + filter */
+const SORTS=[['new',()=>T('Newest first','Naye pehle')],['old',()=>T('Oldest first','Purane pehle')],['hi',()=>T('Amount: high to low','Raqam: zyada se kam')],['lo',()=>T('Amount: low to high','Raqam: kam se zyada')],['az',()=>T('Name A–Z','Naam A–Z')]];
+const txAmt=b=>{const a=b.querySelector('.a');return a?Math.abs(parseFloat(a.textContent.replace(/[^\d.]/g,''))||0):0};
+function listApply(c){const st=GXS[c.dataset.gxk]||{};const kids=[...c.children].filter(e=>e.dataset.gxo!=null);const txs=kids.filter(e=>e.classList.contains('tx'));const mark=c.querySelector(':scope > .gxbar');if(!mark)return;
+  let order=kids.slice().sort((a,b)=>a.dataset.gxo-b.dataset.gxo);const s=st.s||'new';
+  if(s!=='new'){let L=txs.slice().sort((a,b)=>a.dataset.gxo-b.dataset.gxo);if(s==='old')L.reverse();else if(s==='hi')L.sort((a,b)=>txAmt(b)-txAmt(a));else if(s==='lo')L.sort((a,b)=>txAmt(a)-txAmt(b));else if(s==='az')L.sort((a,b)=>(a.querySelector('.t')?.textContent||'').localeCompare(b.querySelector('.t')?.textContent||''));
+    order=L.concat(kids.filter(e=>!e.classList.contains('tx')))}
+  let after=mark;order.forEach(e=>{after.after(e);after=e});
+  const q=(st.q||'').toLowerCase();txs.forEach(b=>b.classList.toggle('gxhide',!!q&&!b.textContent.toLowerCase().includes(q)));
+  kids.filter(e=>!e.classList.contains('tx')).forEach(h=>{if(s!=='new'){h.classList.add('gxhide');return}let n=h.nextElementSibling,any=false;while(n&&!n.classList.contains('dh')&&n.dataset.gxo!=null){if(n.classList.contains('tx')&&!n.classList.contains('gxhide')){any=true;break}n=n.nextElementSibling}h.classList.toggle('gxhide',!any)})}
+function listInit(c){if(c.classList.contains('gxl')||c.closest('.swghost,#chm,.rmw')||c.closest('#view[data-tab="home"]'))return;const txs=[...c.children].filter(e=>e.classList.contains('tx'));if(txs.length<6)return;c.classList.add('gxl');
+  const first=[...c.children].find(e=>e.classList.contains('tx')||e.classList.contains('dh'));let i=0;for(let e=first;e;e=e.nextElementSibling){if(e.classList.contains('tx')||e.classList.contains('dh'))e.dataset.gxo=i++;else break}
+  c.dataset.gxk=keyOf(c,'l');const st=GXS[c.dataset.gxk]||{};const hasQ=!!c.querySelector('[data-hq]');
+  const b=document.createElement('div');b.className='gxbar';b.innerHTML=(hasQ?'':`<input type="search" data-gxlq placeholder="${esc(T('Filter entries…','Entries filter karein…'))}" aria-label="${esc(T('Filter entries','Entries filter karein'))}">`)+`<select data-gxls aria-label="${esc(T('Sort','Tarteeb'))}" ${hasQ?'style="max-width:none;flex:1"':''}>${SORTS.map(([v,l])=>`<option value="${v}" ${(st.s||'new')===v?'selected':''}>${esc(l())}</option>`).join('')}</select>`;
+  c.insertBefore(b,first);const inp=b.querySelector('input');if(inp)inp.value=st.q||'';listApply(c)}
+function scan(){document.querySelectorAll('table.stbl:not(.gxdone),table.tt:not(.gxdone),table.gt:not(.gxdone),table.psch:not(.gxdone)').forEach(t=>{try{tblInit(t)}catch(e){}});
+  const seen=new Set();document.querySelectorAll('.tx').forEach(b=>{const c=b.parentElement;if(c&&!seen.has(c)){seen.add(c);try{listInit(c)}catch(e){}}})}
+let raf=0;new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const th=e.target.closest&&e.target.closest('th.gxs');if(!th)return;const t=th.closest('table');const k=t.dataset.gxk;const st=GXS[k]=GXS[k]||{};const i=+th.dataset.gxi;
+  if(st.i!==i){st.i=i;st.dir='asc'}else st.dir=st.dir==='asc'?'desc':st.dir==='desc'?'':'asc';tblApply(t)});
+document.addEventListener('input',e=>{const el=e.target;if(el.matches&&el.matches('[data-gxq]')){const t=el.parentElement.nextElementSibling?.querySelector('table');if(!t)return;(GXS[t.dataset.gxk]=GXS[t.dataset.gxk]||{}).q=el.value;tblApply(t)}
+  else if(el.matches&&el.matches('[data-gxlq]')){const c=el.closest('.gxl');(GXS[c.dataset.gxk]=GXS[c.dataset.gxk]||{}).q=el.value;listApply(c)}});
+document.addEventListener('change',e=>{const el=e.target;if(el.matches&&el.matches('[data-gxls]')){const c=el.closest('.gxl');(GXS[c.dataset.gxk]=GXS[c.dataset.gxk]||{}).s=el.value;listApply(c)}});
+scan();window.__jebGX={scan,state:GXS};
+})();
+
+
 document.addEventListener('change',e=>{const el=e.target.closest('[data-chg]');if(el&&CHG[el.dataset.chg])CHG[el.dataset.chg](el,e)});
 document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.in&&D){D[el.dataset.in]=el.value}
@@ -3470,7 +3599,7 @@ function dpV(){if(!DP.sym){DP.sym=heldSyms()[0]||'';if(DP.sym&&!DP.busy)setTimeo
    <div class="chips" style="margin-top:10px" data-swipe-no>${[['all',tr('All','Sab')],['held',tr('Mine','Mere paas')],['not',tr('Not mine','Mere paas nahi')]].map(([v,l])=>`<button data-act="dpf" data-v="${v}" class="${F===v?'on':''}">${l}</button>`).join('')}</div>`;
   if(DP.allBusy&&DP.prog)h+=`<div class="mut sm" style="margin-top:8px">${tr(`Checking ${DP.prog[0]} of ${DP.prog[1]} stocks…`,`${DP.prog[1]} mein se ${DP.prog[0]} stocks dekh liye…`)}</div>`;
   if(DP.all){const now=today();const L=DP.all.filter(x=>x.p&&x.p.date>=now&&(F==='all'||(F==='held')===held.has(x.sym))).sort((a,b)=>a.p.date.localeCompare(b.p.date)||a.sym.localeCompare(b.sym));
-    h+=L.length?`<table class="stbl dpt"><thead><tr><th>Share</th><th>${tr('Next (estimate)','Agla (andaza)')}</th><th>${tr('Per share','Fi share')}</th><th>${tr('You (estimate)','Aap ko (andaza)')}</th></tr></thead><tbody>${L.map(x=>{const q=held.has(x.sym)?x.q:0;return `<tr data-act="dpone" data-s="${esc(x.sym)}" data-d="${esc(x.p.date)}"><td><span class="row" style="gap:8px">${symBadge(x.sym)}<span>${esc(x.sym)}${q?` <span class="tagx">${tr('mine','mere')}</span>`:''}</span></span></td><td>${esc(pxY(x.p.date))}</td><td>${x.p.ps?pxF(x.p.ps):'–'}</td><td>${q&&x.p.ps?f0(x.p.ps*q):'–'}</td></tr>`}).join('')}</tbody></table><p class="mut sm" style="margin:6px 2px 0">${tr(`${L.length} stocks · before tax · nearest date on top. Tap a row for details.`,`${L.length} stocks · tax se pehle · jo date qareeb he woh upar. Tafseel ke liye row par tap karein.`)}</p>`
+    h+=L.length?`<table class="stbl dpt"><thead><tr><th>Share</th><th>${tr('Next (estimate)','Agla (andaza)')}</th><th>${tr('Per share','Fi share')}</th><th>${tr('You (estimate)','Aap ko (andaza)')}</th></tr></thead><tbody>${L.map(x=>{const q=held.has(x.sym)?x.q:0;return `<tr data-act="dpone" data-s="${esc(x.sym)}" data-d="${esc(x.p.date)}"><td><span class="row" style="gap:8px">${symBadge(x.sym)}<span>${esc(x.sym)}${q?` <span class="tagx">${tr('mine','mere')}</span>`:''}</span></span></td><td data-v="${esc(x.p.date)}">${esc(dLabel(x.p.date).replace(/,.*$/,''))}${x.p.date.slice(0,4)!==today().slice(0,4)?`<small>${x.p.date.slice(0,4)}</small>`:''}</td><td>${x.p.ps?pxF(x.p.ps):'–'}</td><td>${q&&x.p.ps?f0(x.p.ps*q):'–'}</td></tr>`}).join('')}</tbody></table><p class="mut sm" style="margin:6px 2px 0">${tr(`${L.length} stocks · before tax · nearest date on top. Tap a row for details.`,`${L.length} stocks · tax se pehle · jo date qareeb he woh upar. Tafseel ke liye row par tap karein.`)}</p>`
       :`<div class="mut" style="margin-top:10px">${tr('No upcoming dividend found for this filter.','Is filter mein koi aane wala dividend nahi mila.')}</div>`}
   else if(!DP.allBusy)h+=`<p class="mut sm" style="margin:8px 0 0">${tr('Press "Make" to check every PSX stock (it reads the history from Drive, so it can take a minute).','"Banayein" dabayein, Jeb har PSX stock dekhega (Drive se history parhta he, is liye ek minute lag sakta he).')}</p>`;
   h+='</div>';
