@@ -856,8 +856,8 @@ function appSwipe(dir,y){const c=swCtx();if(!c)return false;
   const groups=sel=>[...c.el.querySelectorAll(sel)].filter(swVis);let done=false,tried=false;
   const mon=groups(SWMON).find(g=>g.querySelector(':scope > button.on[data-act]'));
   if(mon){tried=true;done=swStep(mon,dir)}
-  else{const tabs=groups(SWTAB).filter(g=>g.querySelector(':scope > button.on'));
-    if(tabs.length){tried=true;done=swStep(tabs[0],dir)}
+  else{const L=swSeqs(c);
+    if(L.length){tried=true;const q=SWKEY?L.find(x=>x.key===SWKEY):L.find(x=>swSeqCan(x,dir));done=!!q&&swSeqStep(q,dir)}
     else if(c.nav){const bs=[...c.nav.querySelectorAll('button[data-t]')];const i=bs.findIndex(b=>b.classList.contains('on'));if(i>=0){tried=true;const n=bs[i+dir];if(n){n.click();done=true}}}}
   /* a sheet (Menu, Settings, lists, forms…) with no months or tabs: right swipe = its back / X button */
   if(!tried&&c.sheet){if(dir<0){const x=c.el.querySelector('.shead [data-act=close]');if(x){x.click();return true}}swBounce(c.view);return false}
@@ -866,12 +866,19 @@ function appSwipe(dir,y){const c=swCtx();if(!c)return false;
 /* swipe follows the finger (iOS-like, 2026-12-08): the screen slides with the finger; on release the next month/tab slides in,
    or the content springs back. On a sheet with no months/tabs a right swipe drags the whole sheet away (back). */
 function swMonRange(){const first=S.txs.reduce((m,t)=>t.date<m?t.date:m,today()).slice(0,7);let lo=shiftMonth(curMonth(),-3);if(first<lo)lo=first;return[lo,shiftMonth(curMonth(),1)]}
+function swSeqs(c){const gs=[...c.el.querySelectorAll(SWTAB)].filter(g=>swVis(g)&&!g.closest('.swst'));const m=new Map();
+  for(const g of gs){const b=g.querySelector(':scope > button[data-act]');if(!b)continue;const k=b.dataset.act+'|'+(b.dataset.k||'')+'|'+(g.closest('.swghost')?'g':'v');let q=m.get(k);if(!q){q={key:b.dataset.act+'|'+(b.dataset.k||''),els:[],rev:!!g.dataset.swipeRev};m.set(k,q)}q.els.push(g)}
+  const out=[...m.values()].map(q=>{q.btns=q.els.flatMap(g=>[...g.querySelectorAll(':scope > button[data-act]')].filter(swVis));q.bottom=Math.max(...q.els.map(g=>g.getBoundingClientRect().bottom));return q}).filter(q=>q.btns.some(b=>b.classList.contains('on')));
+  const live=out.filter(q=>!q.els[0].closest('.swghost'));const res=live.length?live:out;res.sort((a,b)=>b.bottom-a.bottom);return res}
+function swSeqCan(q,dir){if(q.rev)dir=-dir;const i=q.btns.findIndex(b=>b.classList.contains('on'));return i>=0&&!!q.btns[i+dir]}
+function swSeqStep(q,dir){if(q.rev)dir=-dir;const i=q.btns.findIndex(b=>b.classList.contains('on'));const n=i>=0&&q.btns[i+dir];if(!n)return false;n.click();return true}
+function swSeqPick(c,dir,key){const L=swSeqs(c);if(key)return L.find(q=>q.key===key)||null;return L.find(q=>swSeqCan(q,dir))||null}
 function swCan(group,dir){if(group.dataset.swipeRev)dir=-dir;const bs=[...group.querySelectorAll(':scope > button[data-act]')].filter(swVis);const i=bs.findIndex(b=>b.classList.contains('on'));return i>=0&&!!bs[i+dir]}
 function swPlan(dir){const c=swCtx();if(!c)return null;
   if(c.app==='jeb'&&(TAB==='money'||TAB==='insights')){const [lo,hi]=swMonRange();const n=shiftMonth(M,dir);return{c,kind:'month',can:!(n<lo||n>hi)}}
   const groups=sel=>[...c.el.querySelectorAll(sel)].filter(swVis);
   const mon=groups(SWMON).find(g=>g.querySelector(':scope > button.on[data-act]'));if(mon)return{c,kind:'month',can:swCan(mon,dir)};
-  const tabs=groups(SWTAB).filter(g=>g.querySelector(':scope > button.on'));if(tabs.length)return{c,kind:'tab',can:swCan(tabs[0],dir)};
+  const L=swSeqs(c);if(L.length){const q=L.find(x=>swSeqCan(x,dir));return{c,kind:'tab',can:!!q,seq:q||null,key:q?q.key:null}}
   if(c.nav){const bs=[...c.nav.querySelectorAll('button[data-t]')];const i=bs.findIndex(b=>b.classList.contains('on'));if(i>=0)return{c,kind:'nav',can:!!bs[i+dir]}}
   if(c.sheet)return{c,kind:'back',can:dir<0&&!!c.el.querySelector('.shead [data-act=close]')};
   return{c,kind:'none',can:false}}
@@ -880,34 +887,40 @@ const swReduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').m
 function swClear(el){if(!el)return;el.style.transition='';el.style.transform='';el.style.willChange=''}
 function swSpring(el){if(!el)return;if(swReduced()){swClear(el);return}el.style.transition='transform .28s '+SWEASE;el.style.transform='translateX(0)';setTimeout(()=>{if(el.style.transform==='translateX(0px)'||el.style.transform==='translateX(0)')swClear(el)},300)}
 /* run the swipe action, then slide the old screen out and the new one in from the side */
-function swGo(dir,off,vel){const before=swCtx();const v0=before&&before.view;let ghost=null,geo=null;
+function swGo(dir,off,vel){const before=swCtx();const v0=before&&before.view;let ghost=null,geo=null;const plan0=before&&!before.sheet?swPlan(dir):null;const pinY=swPinY(v0,plan0);
   if(v0&&!swReduced()){geo={l:v0.offsetLeft,t:v0.offsetTop,w:v0.offsetWidth};ghost=v0.cloneNode(true);ghost.classList.add('swghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
     for(const e of [ghost,...ghost.querySelectorAll('[id],[data-act],[data-swipe],[data-t],[name]')]){e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-swipe');e.removeAttribute('data-t');e.removeAttribute('name')}
     ghost.classList.remove('swl','swr','swb');ghost.style.transform=''}
-  swClear(v0);const ok=appSwipe(dir);const v=swCtx()?.view;
+  swClear(v0);const ok=swQuiet(dir,plan0&&plan0.key);const v=swCtx()?.view;
   if(!ok||!ghost||!v){if(v)v.classList.remove('swl','swr');if(!ok&&off&&v0)swSpring(v0);return ok}
   v.classList.remove('swl','swr','swb');const par=v.parentNode;if(!par)return ok;if(getComputedStyle(par).position==='static')par.style.position='relative';
-  ghost.style.cssText+=`;position:absolute;left:${geo.l}px;top:${geo.t}px;width:${geo.w}px;margin:0;pointer-events:none;z-index:1;background:var(--bg)`;par.appendChild(ghost);
+  ghost.style.cssText+=`;position:absolute;left:${geo.l}px;top:${geo.t}px;width:${geo.w}px;margin:0;pointer-events:none;z-index:1;background:transparent`;par.appendChild(ghost);const pst=swPinSet(ghost,v,pinY);
   const W=geo.w+24,d=dir>0?1:-1,o=off||0;const DUR=Math.round(Math.max(240,Math.min(340,(W-Math.abs(o))/Math.max(.9,Math.abs(vel||0)))));
-  const a1=ghost.animate([{transform:`translateX(${o}px)`},{transform:`translateX(${-d*W}px)`}],{duration:DUR,easing:SWEASE,fill:'forwards'});a1.onfinish=a1.oncancel=()=>ghost.remove();setTimeout(()=>ghost.remove(),600);
-  v.animate([{transform:`translateX(${o+d*W}px)`,boxShadow:'0 0 24px rgba(0,0,0,.18)'},{transform:'translateX(0)',boxShadow:'0 0 0 rgba(0,0,0,0)'}],{duration:DUR,easing:SWEASE});return ok}
+  const a1=ghost.animate([{transform:`translateX(${o}px)`},{transform:`translateX(${-d*W}px)`}],{duration:DUR,easing:SWEASE,fill:'forwards'});const gone=()=>{ghost.remove();swPinClear(pst,v)};a1.onfinish=a1.oncancel=gone;setTimeout(gone,600);
+  v.animate([{transform:`translateX(${o+d*W}px)`},{transform:'translateX(0)'}],{duration:DUR,easing:SWEASE});return ok}
 /* live pager (saad 2026-12-08): while the finger drags, the next month/tab is already beside the old one, both move together to the edge */
 function swGhostOf(v0){const g=v0.cloneNode(true);g.classList.add('swghost');g.setAttribute('aria-hidden','true');g.inert=true;
   for(const e of [g,...g.querySelectorAll('[id],[data-act],[data-swipe],[data-t],[name]')]){e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-swipe');e.removeAttribute('data-t');e.removeAttribute('name')}
   g.classList.remove('swl','swr','swb');g.style.transform='';return g}
-function swQuiet(dir){const ok=appSwipe(dir);const v=swCtx()?.view;if(v)v.classList.remove('swl','swr','swb');return ok}
+let SWKEY=null;
+function swQuiet(dir,key){SWKEY=key||null;let ok;try{ok=appSwipe(dir)}finally{SWKEY=null}const v=swCtx()?.view;if(v)v.classList.remove('swl','swr','swb');return ok}
 /* left-edge swipe opens the Menu like most apps (saad 2026-12-08) */
 function swMenu(){const app=[...document.querySelectorAll('.invapp')].find(e=>!e.hidden)||document.getElementById('app');const b=app&&app.querySelector('header [data-act=settings]')||document.querySelector('#app [data-act=settings]');if(!b)return false;b.click();const sh=document.querySelector('.sheet:last-child');if(sh&&!swReduced())sh.classList.add('fromleft');return true}
-window.__jebEdgeMenu=swMenu;
-function swPeek(dir){const c=swCtx();const v0=c&&c.view;if(!v0||c.sheet)return null;const par=v0.parentNode;if(!par)return null;
+window.__jebEdgeMenu=swMenu;window.__jebSwSeqs=()=>{const c=swCtx();return c?swSeqs(c).map(q=>({key:q.key,on:(q.btns.find(b=>b.classList.contains('on'))||{}).textContent,n:q.btns.length})):[]};
+function swPinY(v0,plan){const q=plan&&plan.seq;if(!q||!v0)return 0;const els=q.els.filter(e=>v0.contains(e));if(!els.length)return 0;const z=v0.closest('.zin')?(ZOOM||1):1;
+  const y=(Math.max(...els.map(e=>e.getBoundingClientRect().bottom))-v0.getBoundingClientRect().top)/z;return y>0?Math.round(y+4):0}
+function swPinSet(g,v,y){if(!y)return null;const st=g.cloneNode(true);st.classList.add('swst');st.inert=true;for(const e of [st,...st.querySelectorAll('[id],[data-act],[data-swipe],[data-t],[name]')]){e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-swipe');e.removeAttribute('data-t');e.removeAttribute('name')}
+  st.style.transform='';st.style.clipPath=`inset(0 0 calc(100% - ${y}px) 0)`;st.style.zIndex='2';g.parentNode.appendChild(st);g.style.clipPath=`inset(${y}px -40px 0 -40px)`;v.style.clipPath=`inset(${y}px -40px 0 -40px)`;return st}
+function swPinClear(st,v){if(st)st.remove();if(v)v.style.clipPath=''}
+function swPeek(dir){const c=swCtx();const v0=c&&c.view;if(!v0||c.sheet)return null;const par=v0.parentNode;if(!par)return null;const plan=swPlan(dir);const pinY=swPinY(v0,plan);
   /* the ORIGINAL nodes move into the ghost so the finger's touch target stays in the page (iPhone stops sending touch events to removed nodes) */
   const geo={l:v0.offsetLeft,t:v0.offsetTop,w:v0.offsetWidth};const cs=getComputedStyle(v0);const g=document.createElement(v0.tagName);
   for(const a of [...v0.attributes])if(a.name!=='id'&&a.name!=='style')g.setAttribute(a.name,a.value);g.classList.add('swghost');g.classList.remove('swl','swr','swb');g.setAttribute('aria-hidden','true');
-  swClear(v0);g.style.cssText=`position:absolute;left:${geo.l}px;top:${geo.t}px;width:${geo.w}px;margin:0;pointer-events:none;z-index:1;background:var(--bg);box-sizing:border-box;padding:${cs.padding}`;
+  swClear(v0);g.style.cssText=`position:absolute;left:${geo.l}px;top:${geo.t}px;width:${geo.w}px;margin:0;pointer-events:none;z-index:1;background:transparent;box-sizing:border-box;padding:${cs.padding}`;
   while(v0.firstChild)g.appendChild(v0.firstChild);if(getComputedStyle(par).position==='static')par.style.position='relative';par.appendChild(g);
-  if(!swQuiet(dir)){while(g.firstChild)v0.appendChild(g.firstChild);g.remove();return null}
-  const v=swCtx()?.view;if(!v||!v.isConnected){g.remove();return null}
-  v.style.transition='none';v.style.willChange='transform';g.style.willChange='transform';return{g,v,dir,d:dir>0?1:-1,W:geo.w+24,o:0}}
+  if(!swQuiet(dir,plan&&plan.key)){while(g.firstChild)v0.appendChild(g.firstChild);g.remove();return null}
+  const v=swCtx()?.view;if(!v||!v.isConnected){g.remove();return null}const st=swPinSet(g,v,pinY);
+  v.style.transition='none';v.style.willChange='transform';g.style.willChange='transform';return{g,v,st,key:plan&&plan.key,dir,d:dir>0?1:-1,W:geo.w+24,o:0}}
 (()=>{let x0=0,y0=0,x1=0,y1=0,t0=0,on=false,lock=null,plan=null,pdir=0,drag=null,off=0,vx=0,lx=0,lt=0,PK=null,RUN=null,EDGE=null;
   const edgeEnd=t=>{const E=EDGE;EDGE=null;if(!E||!t)return;const dx=t.clientX-E.x,dy=t.clientY-E.y;if(dx>50&&Math.abs(dx)>Math.abs(dy)*1.3&&Date.now()-E.t<1200)swMenu()};
   document.addEventListener('touchmove',e=>{if(EDGE&&e.touches[0]&&e.touches[0].clientX-EDGE.x>8&&e.cancelable)e.preventDefault()},{passive:false});
@@ -922,8 +935,8 @@ function swPeek(dir){const c=swCtx();const v0=c&&c.view;if(!v0||c.sheet)return n
       const dur=Math.round(commit?Math.max(280,Math.min(380,(W-Math.abs(from))/Math.max(.9,Math.abs(v)))):280);
       P.g.style.transform='';P.v.style.transform='';
       const ga=P.g.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${commit?-d*W:0}px)`}],{duration:dur,easing:SWEASE,fill:'forwards'});
-      const va=P.v.animate([{transform:`translateX(${from+d*W}px)`,boxShadow:'0 0 24px rgba(0,0,0,.18)'},{transform:`translateX(${commit?0:d*W}px)`,boxShadow:'0 0 0 rgba(0,0,0,0)'}],{duration:dur,easing:SWEASE,fill:'forwards'});
-      let done=false;const fin=()=>{if(done)return;done=true;if(RUN===fin)RUN=null;if(!commit)swQuiet(-P.dir);try{va.cancel();ga.cancel()}catch(e){}swClear(P.v);P.g.remove()};RUN=fin;ga.onfinish=fin;setTimeout(fin,dur+250);return}
+      const va=P.v.animate([{transform:`translateX(${from+d*W}px)`},{transform:`translateX(${commit?0:d*W}px)`}],{duration:dur,easing:SWEASE,fill:'forwards'});
+      let done=false;const fin=()=>{if(done)return;done=true;if(RUN===fin)RUN=null;swPinClear(P.st,P.v);try{va.cancel();ga.cancel()}catch(e){}P.g.remove();if(!commit)swQuiet(-P.dir,P.key);swClear(P.v)};RUN=fin;ga.onfinish=fin;setTimeout(fin,dur+250);return}
     if(!(flick||far)){if(el)swSpring(el);return}
     if(p&&p.kind==='back'&&p.can&&el===p.c.el){/* finish dragging the sheet away, then go back */
       const x=p.c.el.querySelector('.shead [data-act=close]');if(swReduced()){swClear(el);x&&x.click();return}
