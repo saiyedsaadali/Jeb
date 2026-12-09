@@ -156,6 +156,12 @@ th.gxs[data-dir=asc]::after{content:"\2191";opacity:1;color:var(--brand2)}th.gxs
 .card .hrow,.pcard .hrow{background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-top:0;padding:11px 4px}
 .mgrid .nil{background:var(--chip);color:var(--ink)}
 .pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.pstat>div{background:var(--chip);border-radius:10px;padding:7px 9px}.pstat span{display:block;font-size:11px;color:var(--mut)}.pstat b{font:700 13.5px Sora,sans-serif}
+.rgb{margin-top:12px}.rgl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}.rgl b{color:var(--ink);font:700 12.5px Sora,sans-serif;white-space:nowrap}.rgt{position:relative;height:8px;border-radius:99px;margin-top:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--red) 38%,transparent),color-mix(in srgb,var(--grn) 38%,transparent))}.rgt i{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}.rgs{font-size:11px;color:var(--mut);margin-top:4px}
+.tgs{display:grid;gap:8px;margin-top:10px}.tgs>div{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--mut)}.tg{flex:none;font:700 11.5px 'Nunito Sans',sans-serif;border-radius:99px;padding:3px 10px;background:var(--chip);color:var(--ink);white-space:nowrap}.tg.g{background:color-mix(in srgb,var(--grn) 22%,transparent)}.tg.r{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.vlist{margin:8px 0 0;padding:0;list-style:none;font-size:12px;color:var(--mut)}.vlist li{margin-top:5px;padding-left:14px;position:relative}.vlist li:before{content:'';position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--brand)}
+.cvd{font:700 16px Sora,sans-serif;margin-top:8px}.cvd.g{color:var(--grn)}.cvd.r{color:var(--red)}
+.advc{border-left:4px solid var(--brand)}
+#verbar{position:fixed;left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:9997;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--brand);color:#fff;font:700 13px 'Nunito Sans',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28)}#verbar button{flex:none;padding:7px 12px;border-radius:99px;background:#fff;color:var(--brand);font:800 12.5px 'Nunito Sans',sans-serif}
 </style>
 
 <style>
@@ -1876,7 +1882,7 @@ const zoomCtl=()=>`<div class="card" style="margin-top:14px"><div class="row"><s
 
 /* ---------- menu, accounts, balance matching ---------- */
 const mrow=(act,icon,t,s,extra='')=>`<button class="li" data-act="${act}" ${extra}>${ic(icon,'mut')}<span class="grow"><div class="t">${t}</div><div class="s">${s}</div></span>${ic('next','mut')}</button>`;
-function menuSheet(){return{title:'Menu',live:true,html:()=>`<div class="appsw" role="group" aria-label="Choose app"><button data-act="appmode" data-v="jeb" class="${INVOPEN||GOLDOPEN||TRVOPEN||PLOTOPEN?'':'on'}">${ic('wallet')}<span><b>Jeb</b><i>Paisa, wallets</i></span></button><button data-act="appmode" data-v="inv" class="${INVOPEN&&!GOLDOPEN&&!TRVOPEN?'on':''}">${ic('trend')}<span><b>Jeb Invest</b><i>Shares, PSX</i></span></button><button data-act="appmode" data-v="gold" class="${GOLDOPEN&&!TRVOPEN?'on':''}">${ic('coins')}<span><b>Jeb Gold</b><i>Sona, rate</i></span></button><button data-act="appmode" data-v="trv" class="${TRVOPEN?'on':''}">${ic('plane')}<span><b>Jeb Travel</b><i>Kiraya, hotels</i></span></button><button data-act="appmode" data-v="plot" class="${PLOTOPEN?'on':''}">${ic('house')}<span><b>Jeb Plots</b><i>Plots, qistein</i></span></button></div><p class="mut sm" style="margin:6px 4px 0">Jo chunein, app agli baar wahi khulegi.</p><div class="list" style="margin-top:12px">${mrow('users','user',esc(prof().name||'Me'),'Users, login aur PIN')}${mrow('accounts','wallet','Wallets','Wallets aur log kholein, badlein ya chhupayein')}${mrow('cats','tag','Categories','Add karein, naam badlein ya hatayein')}${mrow('match','check','Match balances','Har account ka asal balance set karein')}${mrow('chat','chat','Jeb AI','Apne hisaab ke baare mein poochein')}${mrow('hist','hist','History','Saari entries','data-m=""')}${mrow('help','book',tr('Help','Madad'),tr('How every feature works, with pictures','Har feature kaise chalta hai, tasveeron ke saath'))}</div>
+function menuSheet(){return{title:'Menu',live:true,html:()=>`<div class="appsw" role="group" aria-label="Choose app"><button data-act="appmode" data-v="jeb" class="${INVOPEN||GOLDOPEN||TRVOPEN||PLOTOPEN?'':'on'}">${ic('wallet')}<span><b>Jeb</b><i>Paisa, wallets</i></span></button><button data-act="appmode" data-v="inv" class="${INVOPEN&&!GOLDOPEN&&!TRVOPEN?'on':''}">${ic('trend')}<span><b>Jeb Invest</b><i>Shares, PSX</i></span></button><button data-act="appmode" data-v="gold" class="${GOLDOPEN&&!TRVOPEN?'on':''}">${ic('coins')}<span><b>Jeb Gold</b><i>Sona, rate</i></span></button><button data-act="appmode" data-v="trv" class="${TRVOPEN?'on':''}">${ic('plane')}<span><b>Jeb Travel</b><i>Kiraya, hotels</i></span></button><button data-act="appmode" data-v="plot" class="${PLOTOPEN?'on':''}">${ic('house')}<span><b>Jeb Plots</b><i>Plots, qistein</i></span></button></div><p class="mut sm" style="margin:6px 4px 0">Jo chunein, app agli baar wahi khulegi.</p><div class="list" style="margin-top:12px">${mrow('users','user',esc(prof().name||'Me'),'Users, login aur PIN')}${mrow('accounts','wallet','Wallets','Wallets aur log kholein, badlein ya chhupayein')}${mrow('cats','tag','Categories','Add karein, naam badlein ya hatayein')}${mrow('match','check','Match balances','Har account ka asal balance set karein')}${mrow('chat','chat','Jeb AI','Apne hisaab ke baare mein poochein')}${mrow('hist','hist','History','Saari entries','data-m=""')}${mrow('help','book',tr('Help','Madad'),tr('How every feature works, with pictures','Har feature kaise chalta hai, tasveeron ke saath'))}${mrow('whatsnew','tag',tr("What's new",'Naya kya hai'),tr('Version '+APPV.v+' · build '+APPV.build+(VERNEW?' · update ready':''),'Version '+APPV.v+' · build '+APPV.build+(VERNEW?' · nayi update tayyar':'')))}</div>
   <div class="list"><label class="li" style="cursor:pointer">${ic('up','mut')}<span class="grow"><div class="t">Upload file</div><div class="s">HysabKytab Excel / CSV file</div></span><input type="file" accept=".csv,.xlsx,.xls,text/csv" data-chg="import" style="position:absolute;opacity:0;width:1px;height:1px"></label>
   <button class="li" data-act="export">${ic('down','mut')}<span class="grow"><div class="t">Download file</div><div class="s">HysabKytab jaisi file, Excel mein khulti he</div></span></button></div>
   ${langCtl()}${gemCtl()}${themeCtl()}${zoomCtl()}<div class="list">${GSTAND?mrow('glogin','user',GEMAIL&&gReady()?'Google: '+esc(GEMAIL):'Google se login','Data aap ki Google Drive mein, trades Gmail se'):''}${GM?mrow('drvnow','cloud','Google Drive',esc(drvStatus()))+mrow('bksync','bank',tr('Bank emails → entries','Bank emails se entries'),esc(S.bk&&S.bk.since?(S.bk.auto===false?tr('HabibMetro, Meezan, Apple · tap to check','HabibMetro, Meezan, Apple · check karne ko tap karein'):tr('Auto on: checks when Jeb opens','Auto on: Jeb khulne par check hota he')):tr('HabibMetro, Meezan and Apple payments from Gmail','HabibMetro, Meezan aur Apple payments Gmail se'))):''}${mrow('settings2','gear','Settings','Passcode, currency, backup, wipe data')}</div>`}}
@@ -2628,11 +2634,11 @@ const SB_URL='https://pfpyqqumiecbkdrleeyb.supabase.co',SB_KEY='sb_publishable_d
 function sbDoc(rows,syms){const want=new Set(syms);const p={};let at='';for(const r of rows||[]){const s=String(r.symbol||'').toUpperCase();if(!want.has(s)||p[s])continue;const v=+r.price;if(!(v>0))continue;p[s]=[v,+r.ldcp>0?+r.ldcp:0];const t=String(r.fetched_at||'');if(Date.parse(t)>Date.parse(at||0))at=t}
   if(!at)return null;const d=new Date(Date.parse(at)+5*3600000);return{at:new Date(Date.parse(at)).toISOString(),date:d.toISOString().slice(0,10),p,src:'supabase'}}
 async function sbRows(syms){const ok=syms.filter(s=>/^[A-Z0-9.\-]{1,15}$/.test(s));if(!ok.length)return[];
-  if(window.claude&&window.claude.use){if(!MCP||!MCP.callTool)throw{code:'no_mcp'};const q="select distinct on (symbol) symbol, price, ldcp, fetched_at from psx_rates where symbol in ("+ok.map(s=>"'"+s+"'").join(',')+") order by symbol, fetched_at desc";
+  if(window.claude&&window.claude.use){if(!MCP||!MCP.callTool)throw{code:'no_mcp'};const q="select distinct on (symbol) symbol, price, ldcp, volume, fetched_at from psx_rates where symbol in ("+ok.map(s=>"'"+s+"'").join(',')+") order by symbol, fetched_at desc";
     const r=await MCP.callTool('Supabase','execute_sql',{project_id:SB_PID,query:q},{cache:false});let t=r&&r.payload;if(t&&typeof t==='object'&&!Array.isArray(t))t=t.result??t.content?.[0]?.text??JSON.stringify(t);if(Array.isArray(t))return t;
     t=String(t||'');try{const j=JSON.parse(t);if(j&&j.result)t=String(j.result)}catch(e){}const m=t.match(/\[\s*\{[\s\S]*\}\s*\]/);return m?JSON.parse(m[0]):[]}
   const since=new Date(Date.now()-10*86400000).toISOString();const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
-  const u=n=>SB_URL+'/rest/v1/psx_rates?select=symbol,price,ldcp,fetched_at&fetched_at=gte.'+encodeURIComponent(since)+'&order=fetched_at.desc&limit='+n+'&symbol=in.('+n2.join(',')+')';let n2=ok;
+  const u=n=>SB_URL+'/rest/v1/psx_rates?select=symbol,price,ldcp,volume,fetched_at&fetched_at=gte.'+encodeURIComponent(since)+'&order=fetched_at.desc&limit='+n+'&symbol=in.('+n2.join(',')+')';let n2=ok;
   const get=async url=>{const r=await fetch(url,{headers:H,cache:'no-store'});if(!r.ok)throw{code:'http_'+r.status};return r.json()};
   let rows=await get(u(ok.length*4));const have=new Set(rows.map(r=>String(r.symbol).toUpperCase()));const miss=ok.filter(s=>!have.has(s));
   for(const s of miss.slice(0,40)){n2=[s];rows=rows.concat(await get(u(1)).catch(()=>[]))}return rows}
@@ -2641,7 +2647,7 @@ async function sbPull(force){if(SBBUSY)return false;if(!force&&Date.now()-SBLAST
   try{const d=sbDoc(await sbRows(syms),syms);SBERR='';if(d){SBAT=Date.parse(d.at);PSXDOC=d;if(psxApply(d)){got=true;persist();render();renderInv();refreshSheet()}else refreshSheet()}}
   catch(e){SBERR=(e&&e.code)||'err'}finally{SBBUSY=false}if(force&&!got)toast(SBERR?'Supabase se rates nahi aaye':'Rates pehle se taaza hain');return got}
 setInterval(()=>sbPull(false),60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sbPull(false)});setTimeout(()=>sbPull(false),2500);
-window.__jebSB={get S(){return S},set MCP(v){MCP=v},pull:async f=>{for(let i=0;i<60&&SBBUSY;i++)await new Promise(r=>setTimeout(r,50));SBLAST=0;return sbPull(f)},doc:sbDoc,get err(){return SBERR},get at(){return SBAT}};
+window.__jebSB={get S(){return S},set MCP(v){MCP=v},pull:async f=>{for(let i=0;i<60&&SBBUSY;i++)await new Promise(r=>setTimeout(r,50));SBLAST=0;return sbPull(f)},doc:sbDoc,detail:sbDetail,get err(){return SBERR},get at(){return SBAT}};
 function psxCard(){const d=PSXDOC;const P=INV().prices;const when=d&&d.at?new Date(d.at):null;
   const wl=when?dLabel(d.date||today())+', '+when.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
   return `<div class="card" style="margin-top:12px"><div class="row" style="gap:10px"><span class="av" style="background:var(--brand2);color:#fff">${ic('trend')}</span><span class="grow"><b class="mont">PSX se rates</b><div class="mut sm">${when?'Live rates (har minute): '+esc(wl)+(P._src==='psx'?' · lag gaye':''):SBERR?tr('Live rates not received yet · enter them below yourself','Live rates abhi nahi mile · neeche se khud daalein'):tr('Live rates coming…','Live rates aa rahe hain…')}</div></span></div>
@@ -3202,21 +3208,27 @@ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;co
 document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest&&e.target.closest('.jchart [data-tip]');if(el&&!el.contains(e.relatedTarget))ctipHide()});
 document.addEventListener('scroll',()=>ctipHide(),true);
 /* line chart with crosshair */
-function jLine(o){const W=340,H=180,P=6,B=16,n=o.dates.length;LCD[o.id]=o;if(n<2)return `<div class="card mut sm" style="margin-top:10px">${tr('Not enough data for this period.','Is muddat ka data kaafi nahi.')}</div>`;
-  const ys=[];o.series.forEach(s=>s.vals.forEach(v=>v!=null&&ys.push(v)));(o.hl||[]).forEach(h=>h.v!=null&&isFinite(h.v)&&ys.push(h.v));if(o.zone)ys.push(o.zone[0]);
-  const mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;const X=i=>P+(W-2*P)*i/(n-1),Y=v=>P+(H-P-B)*(1-(v-mn)/sp);o.X=X;o.Y=Y;o.W=W;o.H=H;
+function jNice(mn,mx,k){const sp=(mx-mn)||1,raw=sp/k,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p,t=[];for(let v=Math.ceil(mn/st)*st;v<=mx+st*1e-6;v+=st)t.push(+v.toFixed(6));return t}
+const jAx=v=>Math.abs(v)>=1000?Math.round(v).toLocaleString('en-US'):Math.abs(v)>=100?v.toFixed(1):v.toFixed(2);
+const jVol=v=>{v=+v||0;return v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v))};
+function jLine(o){const W=340,vh=o.vol?38:0,H=(o.vol?232:190),T=14,B=16,RR=46,L=4,n=o.dates.length;LCD[o.id]=o;if(n<2)return `<div class="card mut sm" style="margin-top:10px">${tr('Not enough data for this period.','Is muddat ka data kaafi nahi.')}</div>`;
+  const ys=[];o.series.forEach(s=>s.vals.forEach(v=>v!=null&&ys.push(v)));(o.hl||[]).forEach(h=>h.v!=null&&isFinite(h.v)&&ys.push(h.v));if(o.zone)ys.push(o.zone[0],o.zone[1]);
+  let mn=Math.min(...ys),mx=Math.max(...ys);const pd_=((mx-mn)||mx*0.02||1)*0.04;mn-=pd_;mx+=pd_;const sp=(mx-mn)||1;const pb=H-B-vh-(o.vol?8:0);const x0=L,x1=W-RR;
+  const X=i=>x0+(x1-x0)*i/(n-1),Y=v=>T+(pb-T)*(1-(v-mn)/sp);o.X=X;o.Y=Y;o.W=W;o.H=H;o.x0=x0;o.x1=x1;
   const line=s=>{let d='',pen=false;s.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d?`<path d="${d}" fill="none" style="stroke:${s.col}" stroke-width="${s.w||1.5}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round"/>`:''};
-  const hl=h=>h.v==null||!isFinite(h.v)?'':`<line x1="${P}" x2="${W-P}" y1="${Y(h.v).toFixed(1)}" y2="${Y(h.v).toFixed(1)}" style="stroke:${h.col}" stroke-dasharray="4 3" stroke-width="1"/><text x="${W-P}" y="${(Y(h.v)-3).toFixed(1)}" text-anchor="end" font-size="9" style="fill:${h.col}">${esc(h.t)} ${pxF(h.v)}</text>`;
-  const zone=o.zone?`<rect x="0" y="${Y(o.zone[1]).toFixed(1)}" width="${W}" height="${Math.max(1,Y(o.zone[0])-Y(o.zone[1])).toFixed(1)}" style="fill:var(--grn)" opacity=".14"/>`:'';
+  const grid=jNice(mn,mx,6).filter(v=>!(o.hl||[]).some(h=>h.v!=null&&isFinite(h.v)&&Math.abs(Y(h.v)-Y(v))<9)).map(v=>`<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" opacity=".7"/><text x="${x1+4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" style="fill:var(--mut)">${jAx(v)}</text>`).join('');
+  const hl=h=>{if(h.v==null||!isFinite(h.v))return '';const y=Y(h.v);const ty=y-3<T-2?y+10:y-3;return `<line x1="${x0}" x2="${x1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:${h.col}" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${x0+2}" y="${ty.toFixed(1)}" font-size="9" font-weight="700" style="fill:${h.col}">${esc(h.t)} ${pxF(h.v)}</text><text x="${x1+4}" y="${(y+3).toFixed(1)}" font-size="9" font-weight="700" style="fill:${h.col}">${jAx(h.v)}</text>`};
+  const zone=o.zone?`<rect x="${x0}" y="${Y(o.zone[1]).toFixed(1)}" width="${x1-x0}" height="${Math.max(1.5,Y(o.zone[0])-Y(o.zone[1])).toFixed(1)}" style="fill:var(--grn)" opacity=".16"/>`:'';
+  let vb='';if(o.vol){const mv=Math.max(...o.vol,1),bw=Math.max(1,(x1-x0)/n*0.7),base=H-B,pv=o.series[0].vals;vb=o.vol.map((v,i)=>{if(!(v>0))return '';const h=Math.max(1,v/mv*vh);const up=i===0||pv[i]==null||pv[i-1]==null||pv[i]>=pv[i-1];return `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(base-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" style="fill:${up?'var(--grn)':'var(--red)'}" opacity=".5"/>`}).join('')+`<text x="${x1+4}" y="${base-vh+8}" font-size="8.5" style="fill:var(--mut)">${jVol(mv)}</text><text x="${x0+2}" y="${base-vh+8}" font-size="8.5" style="fill:var(--mut)">${tr('Volume','Volume')}</text>`}
   const lab=[0,Math.floor((n-1)/2),n-1].map((i,k)=>`<text x="${X(i).toFixed(1)}" y="${H-3}" font-size="9" text-anchor="${k===0?'start':k===2?'end':'middle'}" style="fill:var(--mut)">${esc(jD(o.dates[i]))}</text>`).join('');
   const dots=o.series.map((s,k)=>`<circle class="lcd${k}" r="3.5" style="fill:${s.col};stroke:var(--card)" stroke-width="1.5"/>`).join('');
-  return `<div class="lchart" data-lc="${esc(o.id)}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'')} chart">${zone}${(o.hl||[]).map(hl).join('')}<line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" style="stroke:var(--line)"/>${lab}${o.series.slice().reverse().map(line).join('')}<g class="lcx" visibility="hidden"><line class="lcv" y1="${P}" y2="${H-B}" style="stroke:var(--mut)" stroke-width="1" stroke-dasharray="2 2"/>${dots}</g></svg></div>`}
+  return `<div class="lchart" data-lc="${esc(o.id)}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'')} chart">${zone}${grid}${vb}<line x1="${x0}" x2="${x1}" y1="${H-B}" y2="${H-B}" style="stroke:var(--line)"/>${lab}${o.series.slice().reverse().map(line).join('')}${(o.hl||[]).map(hl).join('')}<g class="lcx" visibility="hidden"><line class="lcv" y1="${T}" y2="${H-B}" style="stroke:var(--mut)" stroke-width="1" stroke-dasharray="2 2"/>${dots}</g></svg></div>`}
 function lcAt(box,cx){const o=LCD[box.dataset.lc];if(!o||!o.X)return;const svg=box.querySelector('svg');const r=svg.getBoundingClientRect();const vx=(cx-r.left)/r.width*o.W;const n=o.dates.length;
-  let i=Math.round((vx-6)/(o.W-12)*(n-1));i=Math.max(0,Math.min(n-1,i));const g=svg.querySelector('.lcx');g.setAttribute('visibility','visible');const x=o.X(i);
+  let i=Math.round((vx-(o.x0||6))/((o.x1||o.W-6)-(o.x0||6))*(n-1));i=Math.max(0,Math.min(n-1,i));const g=svg.querySelector('.lcx');g.setAttribute('visibility','visible');const x=o.X(i);
   const v=g.querySelector('.lcv');v.setAttribute('x1',x);v.setAttribute('x2',x);
   o.series.forEach((s,k)=>{const d=g.querySelector('.lcd'+k);const val=s.vals[i];if(val==null){d.setAttribute('visibility','hidden');return}d.setAttribute('visibility','visible');d.setAttribute('cx',x);d.setAttribute('cy',o.Y(val))});
   const prev=i>0?o.series[0].vals[i-1]:null,cur=o.series[0].vals[i];const ch=prev?(cur/prev-1)*100:null;
-  const html=`<b>${esc(jD(o.dates[i]))}</b>`+o.series.map(s=>s.vals[i]==null?'':`<br><i style="background:${s.col}"></i>${esc(s.name)}: <b>${pxF(s.vals[i])}</b>`).join('')+(ch!=null?`<br>${tr('Day change','Din ka farq')}: <b>${ch>=0?'+':''}${ch.toFixed(2)}%</b>`:'')+(o.extra?o.extra(i):'');
+  const html=`<b>${esc(jD(o.dates[i]))}</b>`+o.series.map(s=>s.vals[i]==null?'':`<br><i style="background:${s.col}"></i>${esc(s.name)}: <b>${pxF(s.vals[i])}</b>`).join('')+(ch!=null?`<br>${tr('Day change','Din ka farq')}: <b>${ch>=0?'+':''}${ch.toFixed(2)}%</b>`:'')+(o.vol&&o.vol[i]>0?`<br>${tr('Volume','Volume')}: <b>${Math.round(o.vol[i]).toLocaleString('en-US')}</b>`:'')+(o.extra?o.extra(i):'');
   ctipShow(r.left+x/o.W*r.width,r.top+8,html);box.dataset.i=i}
 let LCDRAG=null;
 document.addEventListener('pointerdown',e=>{const box=e.target.closest&&e.target.closest('.lchart');if(!box)return;LCDRAG=box;lcAt(box,e.clientX)});
@@ -3248,7 +3260,7 @@ function pchSheet(){return{title:tr('Chart','Chart')+' · '+PCH.sym,live:true,ht
   const R=jRange(PCH.R);const all=PCH.R.map(r=>r.c),off=PCH.R.indexOf(R[0]);const z=PCH.R[PCH.R.length-1];
   const nm=PXH&&PXH.idx&&PXH.idx.symbols&&PXH.idx.symbols[PCH.sym]?PXH.idx.symbols[PCH.sym][0]:'';
   return `<div class="card" style="margin-top:12px"><div class="row">${symBadge(PCH.sym)}<span class="grow"><b class="mont">${esc(PCH.sym)}</b> <span class="mut sm">${esc(nm)}</span><div class="mut sm">${tr('Last','Aakhri')} ${esc(jD(z.d))}${z.live?' (live)':''}</div></span><b class="num" style="font:700 20px Sora,sans-serif">${pxF(z.c)}</b></div>
-   ${jRangeBar()}${jLine({id:'pch_'+PCH.sym,dates:R.map(r=>r.d),label:PCH.sym,series:[{name:tr('Price','Qeemat'),col:'var(--ch1)',w:2,vals:R.map(r=>r.c)},{name:tr('20-day avg','20-din avg'),col:'var(--ch2)',w:1.3,vals:R.map((_,i)=>sma(all,20,off+i))},{name:tr('50-day avg','50-din avg'),col:'var(--ch3)',w:1,dash:'3 3',vals:R.map((_,i)=>sma(all,50,off+i))}]})}
+   ${jRangeBar()}${jLine({id:'pch_'+PCH.sym,dates:R.map(r=>r.d),label:PCH.sym,vol:R.some(r=>r.v>0)?R.map(r=>r.v||0):null,series:[{name:tr('Price','Qeemat'),col:'var(--ch1)',w:2,vals:R.map(r=>r.c)},{name:tr('20-day avg','20-din avg'),col:'var(--ch2)',w:1.3,vals:R.map((_,i)=>sma(all,20,off+i))},{name:tr('50-day avg','50-din avg'),col:'var(--ch3)',w:1,dash:'3 3',vals:R.map((_,i)=>sma(all,50,off+i))}]})}
    ${jRangeStats(R)}
    <div class="lgd2"><div><i class="k" style="border-color:var(--ch1)"></i><div><b>${tr('Price','Qeemat')}</b> <span>· ${tr('closing price each day','har din ki closing qeemat')}</span></div></div><div><i class="k" style="border-color:var(--ch2)"></i><div><b>${tr('20-day avg','20-din avg')}</b> <span>· ${tr('short-term trend','chhote waqt ka trend')}</span></div></div><div><i class="k dash" style="border-color:var(--ch3)"></i><div><b>${tr('50-day avg','50-din avg')}</b> <span>· ${tr('longer trend','lamba trend')}</span></div></div>
    <div class="mut" style="font-size:11px">${tr('Tap or drag on the chart to see the date and values.','Chart par tap karein ya ungli chalayen, tareekh aur qeemat nazar aayegi.')}</div></div></div>
@@ -3347,6 +3359,46 @@ function helpGo(id){const fake=d=>({dataset:d||{}});closeAll();
 Object.assign(ACT,{help:()=>{HQ='';openSheet(helpSheet())},helpopen:b=>{const t=helpTopic(b.dataset.id);if(t)openSheet(t)},helpgo:b=>{try{helpGo(b.dataset.id)}catch(e){toast(String(e.message||e))}}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='helpq'){HQ=e.target.value;const p=e.target.selectionStart;refreshSheet();const n=document.getElementById('helpq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}}});
 window.__jebHelp={go:helpGo,ids:()=>HELP.map(h=>h.id)};
+/* ---------- Version, "What's new", update alert (saad 2026-12-09) ----------
+   Bump APPV (+ WHATS, + version.json in the GitHub repo) on EVERY publish. The GitHub app reads version.json and shows a bar when the build there is newer. */
+const APPV={v:'2026-12-09',build:1};
+const WHATS=[
+ {b:1,d:'2026-12-09',t:[
+  ['Stock charts now have a price axis on the right and volume bars at the bottom.','Stock charts mein ab right par qeemat ka axis aur neeche volume ke bars hain.'],
+  ['The Target and Stop lines are visible again (they were cut off at the top of the chart).','Target aur Stop ki lines ab nazar aati hain (pehle chart ke upar se kat jati thin).'],
+  ['Entry / exit levels now use trading volume and come in 3 time frames: short, medium and long term.','Entry / exit levels ab volume dekh kar bante hain aur 3 muddaton mein hain: short, medium aur long term.'],
+  ['Circuit watch: today\'s upper and lower circuit, and an estimate of which one may hit.','Circuit ka andaza: aaj ka upper aur lower circuit, aur kaun sa lag sakta he.'],
+  ['Price ranges: day range, 52-week range and circuit range.','Qeemat ki ranges: aaj ki, 52 hafte ki aur circuit range.'],
+  ['Stock type tags: penny stock, blue chip, value, growth, dividend and more.','Stock ki qisam: penny stock, blue chip, value, growth, dividend wagera.'],
+  ['If you hold the share: a hold / add / trim / exit suggestion.','Agar share aap ke paas he: rakhein / aur khareedein / thora bechein / nikal jayein ka mashwara.'],
+  ['Version number, this What\'s new list, and an update alert on the GitHub app.','Version number, yeh "Naya kya hai" list, aur GitHub app mein nayi update ka alert.']]},
+ {b:0,d:'2026-12-08',t:[
+  ['Tap a row for an options menu; sort and filter on lists and tables.','Row par tap karein to options menu; lists aur tables mein sort aur filter.'],
+  ['Swipe between months and tabs like turning a page.','Months aur tabs ke beech swipe, jese page palatna.'],
+  ['Help section with pictures, in English and Roman Urdu.','Help section tasveeron ke saath, English aur Roman Urdu mein.'],
+  ['More languages, Country setting and your own free Gemini key for Jeb AI.','Mazeed zabanein, Country setting aur Jeb AI ke liye apni free Gemini key.'],
+  ['Charts with date ranges; live PSX prices every minute; Delete account.','Date ranges wale charts; har minute live PSX prices; Delete account.']]}];
+let VERNEW=null,VERLAST=0;
+const verGH=()=>!(window.claude&&window.claude.use)&&/^https?:/.test(location.protocol);
+function verBar(){let b=document.getElementById('verbar');if(!VERNEW){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='verbar';document.body.appendChild(b)}
+  b.innerHTML=`<span>${tr('A new update is ready (build '+VERNEW.build+').','Nayi update aa gayi (build '+VERNEW.build+').')}</span><button data-act="vreload">${tr('Refresh','Refresh karein')}</button>`}
+function verApply(j,force){if(j&&+j.build>APPV.build){VERNEW=j;verBar()}else{VERNEW=null;verBar();if(force)toast(tr('You have the latest version.','Aap ke paas sab se nayi version he.'))}if(SH.length&&SH[SH.length-1].wn)refreshSheet()}
+async function verCheck(force){if(!verGH()){if(force)toast(tr('Update check works in the GitHub app.','Update check GitHub app mein chalta he.'));return}
+  if(!force&&Date.now()-VERLAST<1800000)return;VERLAST=Date.now();
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;verApply(await r.json(),force)}catch(e){if(force)toast(tr('Could not check. Try again later.','Check nahi ho saka. Baad mein dobara try karein.'))}}
+function wnSheet(){return{title:tr("What's new",'Naya kya hai'),wn:true,live:true,html:()=>{
+  let h=`<div class="card" style="margin-top:12px"><b class="mont">Version ${APPV.v}</b><div class="mut sm">Build ${APPV.build}</div>${VERNEW?`<p class="sm" style="margin:8px 0 0">${tr('A newer version (build '+VERNEW.build+') is ready.','Nayi version (build '+VERNEW.build+') tayyar he.')}</p><div class="btns"><button class="btn" data-act="vreload">${tr('Refresh now','Abhi refresh karein')}</button></div>`:verGH()?`<div class="btns"><button class="btn o s" data-act="vchk">${tr('Check for update','Update check karein')}</button></div>`:''}</div>`;
+  for(const w of WHATS)h+=`<div class="sec" style="margin-top:14px"><h2>${esc(dLabel(w.d))} ${w.d.slice(0,4)} · build ${w.b}</h2></div><div class="card" style="margin-top:8px"><ul class="vlist" style="margin-top:0">${w.t.map(x=>`<li>${esc(tr(x[0],x[1]))}</li>`).join('')}</ul></div>`;
+  return h}}}
+function verAuto(force){let seen=0,has=false;try{seen=+localStorage.getItem('hk_seenbuild')||0;has=!!localStorage.getItem('hk_state')}catch(e){}
+  if(seen>=APPV.build&&!force)return false;try{localStorage.setItem('hk_seenbuild',String(APPV.build))}catch(e){}
+  if(!force&&!(verGH()&&has&&!document.querySelector('.sheet')&&!document.querySelector('.langpick')))return false;openSheet(wnSheet());return true}
+Object.assign(ACT,{whatsnew:()=>{try{localStorage.setItem('hk_seenbuild',String(APPV.build))}catch(e){}openSheet(wnSheet());verCheck()},vchk:()=>verCheck(true),vreload:()=>{location.replace(location.pathname+'?u='+Date.now())}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
+setTimeout(()=>{verCheck();verAuto(false)},3500);
+window.__jebVer={APPV,WHATS,apply:verApply,auto:verAuto,get new(){return VERNEW}};
+
 
 
 /* ===== Jeb AI with the user's own free Gemini key (saad 2026-12-08) + settings by chat ===== */
@@ -3979,7 +4031,7 @@ async function phHist(sym){if(window.__jebPSXMock){const M=window.__jebPSXMock;i
   return(sh.m[sym]||[]).filter(r=>r.c>0).sort((a,b)=>a.d.localeCompare(b.d))}
 async function phLive(sym,rows){if(window.__jebPSXMock)return rows;try{const L=await sbRows([sym]);const r=(L||[]).find(x=>String(x.symbol).toUpperCase()===sym);if(!r||!(+r.price>0))return rows;
     const d=new Date(Date.parse(r.fetched_at)+5*3600000).toISOString().slice(0,10);const p=+r.price,last=rows[rows.length-1];if(last&&Math.abs(p/last.c-1)>0.5)return rows;
-    if(!last||d>last.d)return rows.concat([{d,o:p,h:p,l:p,c:p,v:0,ld:+r.ldcp||(last?last.c:0),live:true}]);if(last&&d===last.d)last.c=p;}catch(e){}return rows}
+    if(!last||d>last.d)return rows.concat([{d,o:p,h:p,l:p,c:p,v:+r.volume||0,ld:+r.ldcp||(last?last.c:0),live:true}]);if(last&&d===last.d){last.c=p;if(+r.volume>0)last.v=+r.volume}}catch(e){}return rows}
 function phErr(e){const c=e&&e.code;return c==='g_login'?tr('First log in with Google (the bar at the top).','Pehle Google se login karein (upar wali patti).'):c==='no_gm'?tr('Google Drive is not connected. Connect it from Menu → Google Drive.','Google Drive connect nahi. Menu → Google Drive connect karein.'):
   c==='no_psx'||c==='no_hist'||c==='no_file'?tr('PSX history is not on Drive yet. On the PC press "PSX Download" and keep PSX Watcher running.','Drive par PSX history abhi nahi mili. PC par "PSX Download" dabayen aur PSX Watcher chalta rakhein.'):tr('History did not load. Try again in a little while.','History load nahi hui. Thodi der baad dobara try karein.')}
 
@@ -4009,17 +4061,128 @@ function analyse(sym,R){const c=R.map(r=>r.c);const n=c.length,last=R[n-1],price
   return{sym,R,n,price,last,s20,s50,s200,r14,a14,mu,sg,hi,lo,sup,res,trend,tcls,mom,entryLo,entryHi,inZone,target,stop,rr,
     dEntry,dTarget,entryDate:inZone?last.d:addTD(last.d,dEntry),exitDate:addTD(last.d,dTarget),stopPct:(stop/price-1)*100,tgtPct:(target/price-1)*100}}
 
+/* ---- saad 2026-12-09: volume, 3 time frames, circuit watch, ranges, stock type, what to do with shares you hold ---- */
+const SBD={};
+async function sbDetail(sym){sym=String(sym||'').toUpperCase();if(window.__jebPSXMock){const M=window.__jebPSXMock;return (M.detail&&M.detail[sym])||null}
+  if(!/^[A-Z0-9.\-]{1,15}$/.test(sym))return null;const c=SBD[sym];if(c&&Date.now()-c.at<60000)return c.d;let rows=[];
+  if(window.claude&&window.claude.use){if(!MCP||!MCP.callTool)return null;const q="select * from psx_rates where symbol='"+sym+"' and fetched_at > now() - interval '4 days' order by fetched_at desc limit 40";
+    const r=await MCP.callTool('Supabase','execute_sql',{project_id:SB_PID,query:q},{cache:false});let t=r&&r.payload;if(t&&typeof t==='object'&&!Array.isArray(t))t=t.result??t.content?.[0]?.text??JSON.stringify(t);
+    if(Array.isArray(t))rows=t;else{t=String(t||'');try{const j=JSON.parse(t);if(j&&j.result)t=String(j.result)}catch(e){}const m=t.match(/\[\s*\{[\s\S]*\}\s*\]/);rows=m?JSON.parse(m[0]):[]}}
+  else{const since=new Date(Date.now()-4*86400000).toISOString();const r=await fetch(SB_URL+'/rest/v1/psx_rates?select=*&symbol=eq.'+encodeURIComponent(sym)+'&fetched_at=gte.'+encodeURIComponent(since)+'&order=fetched_at.desc&limit=40',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'});if(!r.ok)return null;rows=await r.json()}
+  let d=null;if(rows&&rows.length){d={at:rows[0].fetched_at};for(const k of ['price','ldcp','open','high','low','volume','bid','ask','bid_volume','ask_volume','circuit_low','circuit_high','week52_low','week52_high','pe_ratio','shares','market_cap']){const r=rows.find(x=>x[k]!=null&&x[k]!=='');d[k]=r?+r[k]:null}const sr=rows.find(x=>x.sector);d.sector=sr?sr.sector:'';const nr=rows.find(x=>x.name);d.name=nr?nr.name:''}
+  SBD[sym]={at:Date.now(),d};return d}
+const fmV=v=>Math.round(+v||0).toLocaleString('en-US');
+const fmRs=v=>{v=+v||0;return v>=1e12?(v/1e12).toFixed(2)+tr(' T',' kharab'):v>=1e9?(v/1e9).toFixed(1)+tr(' B',' arab'):v>=1e6?(v/1e6).toFixed(1)+tr(' M',' million'):Math.round(v).toLocaleString('en-US')};
+function volStats(a){const Rv=a.R.filter(r=>!r.live),vs=Rv.map(r=>r.v||0);const av=k=>{const x=vs.slice(-k).filter(q=>q>0);return x.length?x.reduce((p,q)=>p+q,0)/x.length:0};
+  const v5=av(5),v30=av(30),D=a.D,today=D&&D.volume>0?D.volume:(a.last.live&&a.last.v>0?a.last.v:0);
+  return{has:vs.some(q=>q>0),v5,v30,vr:v30?v5/v30:null,today,tr_:v30&&today?today/v30:null,turn:v30*a.price}}
+function volNodes(R,days,price){const S=R.slice(-days);if(S.length<5)return{sup:[],res:[],poc:null};const lo=Math.min(...S.map(r=>r.l||r.c)),hi=Math.max(...S.map(r=>r.h||r.c));const nb=24,bw=(hi-lo)/nb||1,b=new Array(nb).fill(0);
+  for(const r of S){const tp=((r.h||r.c)+(r.l||r.c)+r.c)/3;b[Math.min(nb-1,Math.max(0,Math.floor((tp-lo)/bw)))]+=(r.v||1)}
+  const avg=b.reduce((x,y)=>x+y,0)/nb,nodes=[];for(let i=0;i<nb;i++){if(b[i]>=avg*1.25&&b[i]>=(b[i-1]||0)&&b[i]>=(b[i+1]||0))nodes.push({p:lo+bw*(i+.5),v:b[i]})}
+  return{sup:nodes.filter(x=>x.p<price*0.995).sort((p,q)=>q.p-p.p),res:nodes.filter(x=>x.p>price*1.005).sort((p,q)=>p.p-q.p),poc:nodes.slice().sort((p,q)=>q.v-p.v)[0]||null}}
+const HZ=[['short',15,45,['Short term (2-4 weeks)','Short term (2-4 hafte)']],['med',60,120,['Medium term (1-3 months)','Medium term (1-3 mahine)']],['long',180,250,['Long term (6-12 months)','Long term (6-12 mahine)']]];
+function levelsFor(a){const R=a.R,n=R.length,price=a.price,c=R.map(r=>r.c),V=volStats(a);
+  return HZ.map(([k,days,win,lb])=>{const w=Math.min(n,win),m=Math.min(price*0.6,price*a.sg*Math.sqrt(days)),vn=volNodes(R,w,price),pv=pivots(R,k==='short'?2:3,w);
+    const supC=[...pv.lo.map(p=>({p,v:0})),...vn.sup.map(x=>({p:x.p,v:1}))].filter(x=>x.p<price*0.995).sort((x,y)=>y.p-x.p);const sup=supC[0]||{p:price-0.8*m,v:0};
+    let entryLo=Math.max(sup.p-0.1*m,price-1.6*m,price*0.05),entryHi=Math.min(price,sup.p+0.3*m);if(entryHi<=entryLo)entryHi=Math.min(price,entryLo+0.25*m);
+    const resC=[...pv.hi,...vn.res.map(x=>x.p)].filter(x=>x>=entryHi+0.7*m).sort((x,y)=>x-y);const target=Math.min(entryHi+3*m,resC[0]??entryHi+1.4*m);
+    const stop=Math.max(entryLo*0.5,entryLo-0.45*m),rr=(target-entryHi)/Math.max(0.01,entryHi-stop);
+    const status=price>entryHi*1.01?'wait':price<entryLo*0.99?'below':'in';
+    const mu=slope(c,Math.min(n,k==='long'?120:k==='med'?60:30)),dE=status==='in'?0:etaDays(price,(entryLo+entryHi)/2,mu,a.sg),dT=Math.min(250,etaDays(status==='in'?price:(entryLo+entryHi)/2,target,mu,a.sg)+dE);
+    const score=(sup.v?1:0)+(V.vr!=null&&V.vr>=1?1:0)+(a.tcls==='grn'?1:0)-(a.tcls==='red'?1:0)-(V.vr!=null&&V.vr<0.6?1:0);
+    return{k,days,label:lb,entryLo,entryHi,target,stop,rr,status,dEntry:dE,dTarget:dT,entryDate:status==='in'?R[n-1].d:addTD(R[n-1].d,dE),exitDate:addTD(R[n-1].d,dT),tgtPct:(target/price-1)*100,stopPct:(stop/price-1)*100,volSup:!!sup.v,poc:vn.poc,conf:score>=2?'hi':score<=-1?'lo':'mid'}})}
+const anaL=a=>a._L||(a._L=levelsFor(a));
+function volNotes(a){const V=volStats(a),L=[];if(!V.has)return [['Volume is not in the saved history yet, so levels use price only. The PSX Watcher on the PC must save volume.','History mein volume abhi save nahi hua, is liye levels sirf qeemat par hain. PC ka PSX Watcher volume save kare.']];
+  const R=a.R,n=R.length,upDay=n>1&&R[n-1].c>=R[n-2].c;
+  if(V.today&&V.v30)L.push([`Volume so far today ${fmV(V.today)} shares; the 30-day daily average is ${fmV(V.v30)} (${V.tr_.toFixed(1)}x).`,`Aaj ab tak ${fmV(V.today)} shares bike; pichle 30 din ka roz ka average ${fmV(V.v30)} (${V.tr_.toFixed(1)} guna).`]);
+  else if(V.v30)L.push([`The 30-day daily average volume is ${fmV(V.v30)} shares.`,`Pichle 30 din ka roz ka average volume ${fmV(V.v30)} shares he.`]);
+  if(V.vr!=null){if(V.vr>1.5&&upDay)L.push(['Last 5 days traded much more than usual while the price rose: buyers are active, which supports the move.','Pichle 5 din normal se bohat zyada volume aur qeemat upar: khareedar sargarm hain, yeh chaal ko sahara deta he.']);
+    else if(V.vr>1.5)L.push(['Last 5 days traded much more than usual while the price fell: sellers are heavy, be careful.','Pichle 5 din normal se bohat zyada volume magar qeemat neeche: bechne wale zyada hain, ehtiyat karein.']);
+    else if(V.vr<0.6)L.push(['Volume has dried up lately: the move is weak and signals are less reliable.','Volume pichle dino mein kam ho gaya: chaal kamzor he aur ishare kam bharosemand hain.']);
+    else L.push(['Volume is normal compared with the last 30 days.','Volume pichle 30 din ke muqable normal he.'])}
+  const lg=anaL(a)[1];if(lg.poc)L.push([`Most shares changed hands near Rs ${pxF(lg.poc.p)} in the last 60 days: that price works like a magnet and a floor or ceiling.`,`Pichle 60 din mein sab se zyada shares Rs ${pxF(lg.poc.p)} ke aas paas bike: yeh qeemat sahara ya rukawat ban sakti he.`]);
+  if(V.turn)L.push(V.turn<5e6?[`Daily traded value is only about Rs ${fmRs(V.turn)}: thin trading, selling in size can be hard.`,`Roz ka kaarobar sirf takreeban Rs ${fmRs(V.turn)}: kam trading, ziada shares bechna mushkil ho sakta he.`]:[`Daily traded value is about Rs ${fmRs(V.turn)}: easy to buy and sell.`,`Roz ka kaarobar takreeban Rs ${fmRs(V.turn)}: khareedna bechna aasan.`]);
+  return L}
+function anaRanges(a){const D=a.D||{},R=a.R,last=a.last,R250=R.slice(-250);
+  const dl=D.low>0?D.low:(last.l||last.c),dh=D.high>0?D.high:(last.h||last.c);
+  return{day:dh>dl?[dl,dh]:null,w52:[D.week52_low>0?D.week52_low:Math.min(...R250.map(r=>r.l||r.c)),D.week52_high>0?D.week52_high:Math.max(...R250.map(r=>r.h||r.c))],circ:D.circuit_low>0&&D.circuit_high>0?[D.circuit_low,D.circuit_high]:null}}
+function rangeRow(label,r,price){if(!r||!(r[1]>r[0]))return '';const pos=Math.max(0,Math.min(100,(price-r[0])/(r[1]-r[0])*100));
+  return `<div class="rgb"><div class="rgl"><span>${label}</span><b>${pxF(r[0])} – ${pxF(r[1])}</b></div><div class="rgt"><i style="left:${pos.toFixed(1)}%"></i></div><div class="rgs">${tr(`Price is ${pos.toFixed(0)}% of the way up · ${((price/r[1]-1)*100).toFixed(1)}% from the high · +${((price/r[0]-1)*100).toFixed(1)}% above the low`,`Qeemat range ke ${pos.toFixed(0)}% par · high se ${((price/r[1]-1)*100).toFixed(1)}% · low se +${((price/r[0]-1)*100).toFixed(1)}% upar`)}</div></div>`}
+function circuitCall(a){const D=a.D;if(!D||!(D.circuit_high>0)||!(D.circuit_low>0))return null;const p=D.price>0?D.price:a.price,ld=D.ldcp>0?D.ldcp:(a.last.ld||a.price);
+  const up=D.circuit_high,lo=D.circuit_low,toUp=(up/p-1)*100,toLo=(1-lo/p)*100,chg=(p/ld-1)*100,lim=(up/ld-1)*100,V=volStats(a);let su=0,sl=0;const rs=[];
+  if(toUp<=1){su+=3;rs.push([`Price is only ${toUp.toFixed(1)}% below the upper circuit.`,`Qeemat upper circuit se sirf ${toUp.toFixed(1)}% neeche he.`])}else if(toUp<=3){su+=1;rs.push([`Price is ${toUp.toFixed(1)}% below the upper circuit.`,`Qeemat upper circuit se ${toUp.toFixed(1)}% neeche he.`])}
+  if(toLo<=1){sl+=3;rs.push([`Price is only ${toLo.toFixed(1)}% above the lower circuit.`,`Qeemat lower circuit se sirf ${toLo.toFixed(1)}% upar he.`])}else if(toLo<=3){sl+=1;rs.push([`Price is ${toLo.toFixed(1)}% above the lower circuit.`,`Qeemat lower circuit se ${toLo.toFixed(1)}% upar he.`])}
+  if(chg>=0.6*lim){su+=2;rs.push([`Already up ${chg.toFixed(1)}% today.`,`Aaj pehle hi ${chg.toFixed(1)}% chadh chuka he.`])}
+  if(chg<=-0.6*lim){sl+=2;rs.push([`Already down ${Math.abs(chg).toFixed(1)}% today.`,`Aaj pehle hi ${Math.abs(chg).toFixed(1)}% gir chuka he.`])}
+  const bv=D.bid_volume||0,av=D.ask_volume||0;
+  if(chg>0&&bv>0&&!(D.ask>0)&&!(av>0)){su+=3;rs.push(['Nobody is selling right now, only buyers are in the queue.','Abhi koi bech nahi raha, sirf khareedar qatar mein hain.'])}
+  else if(chg<0&&av>0&&!(D.bid>0)&&!(bv>0)){sl+=3;rs.push(['Nobody is buying right now, only sellers are in the queue.','Abhi koi kharid nahi raha, sirf bechne wale qatar mein hain.'])}
+  else if(bv>0&&av>0){if(bv>3*av&&chg>0){su+=1;rs.push(['Buy orders are much bigger than sell orders.','Khareed ke orders bechne walon se kaafi bade hain.'])}else if(av>3*bv&&chg<0){sl+=1;rs.push(['Sell orders are much bigger than buy orders.','Bechne ke orders khareedne walon se kaafi bade hain.'])}}
+  if(V.tr_&&V.tr_>2){if(chg>0){su+=1;rs.push(['Volume is already much higher than usual while rising.','Volume normal se bohat zyada aur qeemat upar.'])}else if(chg<0){sl+=1;rs.push(['Volume is already much higher than usual while falling.','Volume normal se bohat zyada aur qeemat neeche.'])}}
+  const hits=a.R.slice(-250).filter(r=>r.ld>0&&Math.abs(r.c/r.ld-1)*100>=0.8*lim).length;
+  const verdict=su>=sl?(su>=3?'up':'none'):(sl>=3?'down':'none'),sc=Math.max(su,sl);
+  return{verdict,level:sc>=6?'hi':sc>=4?'mid':'lo',up,lo,toUp,toLo,chg,lim,reasons:rs,hits}}
+function anaTags(a){const D=a.D||{},price=a.price,V=volStats(a),t=[];const mc=D.market_cap>0?D.market_cap:(D.shares>0?D.shares*price:0);
+  if(price<20)t.push(['r','Penny stock','Penny stock','Price is under Rs 20: cheap per share, but it swings hard and is riskier.','Qeemat Rs 20 se kam: share sasta magar utaar-charhao bohat aur risk zyada.']);
+  if(mc>=150e9)t.push(['g','Blue chip','Blue chip',`Very large, well-known company (market cap Rs ${fmRs(mc)}). Usually steadier.`,`Bohat bari, mashhoor company (market cap Rs ${fmRs(mc)}). Aam taur par zyada mustahkam.`]);
+  else if(mc>=30e9)t.push(['','Mid cap','Mid cap',`Medium-size company (market cap Rs ${fmRs(mc)}). Room to grow, but swings more than blue chips.`,`Darmiyani company (market cap Rs ${fmRs(mc)}). Barhne ki gunjaish, magar blue chip se zyada utaar-charhao.`]);
+  else if(mc>0)t.push(['','Small cap','Small cap',`Small company (market cap Rs ${fmRs(mc)}). Can move fast both ways.`,`Chhoti company (market cap Rs ${fmRs(mc)}). Dono taraf tezi se chal sakti he.`]);
+  const pe=D.pe_ratio;
+  if(pe>0&&pe<8)t.push(['g','Value (low PE)','Sasta (low PE)',`Price is low compared with earnings (PE ${pe.toFixed(1)}). It can be cheap, or the market may expect weaker profits.`,`Kamai ke muqable qeemat kam (PE ${pe.toFixed(1)}). Sasta ho sakta he, ya market ko kam munafe ki umeed ho.`]);
+  else if(pe>25)t.push(['','Growth / expensive','Mehnga / growth',`Market pays a lot for each rupee of earnings (PE ${pe.toFixed(1)}). Needs strong growth to justify it.`,`Market kamai ke muqable bohat zyada qeemat de raha he (PE ${pe.toFixed(1)}). Ise sahi saabit karne ke liye mazboot growth chahiye.`]);
+  else if(pe>0)t.push(['','Fairly priced (PE '+pe.toFixed(1)+')','Munasib qeemat (PE '+pe.toFixed(1)+')','Price is in a normal range compared with earnings.','Qeemat kamai ke muqable aam hadd mein he.']);
+  else t.push(['','No PE','PE nahi','No PE ratio: the company may be making a loss, or the data is missing.','PE nahi mila: company nuqsan mein ho sakti he, ya data maujood nahi.']);
+  try{const ev=divEvents(a.sym,a.R),p=predictDiv(ev,price);if(p&&p.yld>=5)t.push(['g','Dividend stock','Dividend wala share',`Paid about ${p.yld.toFixed(1)}% of the price as dividend in the last 12 months.`,`Pichle 12 mahine mein qeemat ka takreeban ${p.yld.toFixed(1)}% dividend diya.`])}catch(e){}
+  if(a.sg>0.035)t.push(['r','Speculative','Speculative',`Daily swing is about ${(a.sg*100).toFixed(1)}%: the price can jump or drop fast. Only for people who accept high risk.`,`Roz ka utaar-charhao takreeban ${(a.sg*100).toFixed(1)}%: qeemat tezi se upar neeche ho sakti he. Sirf risk lene walon ke liye.`]);
+  if(V.turn&&V.turn<5e6)t.push(['r','Thin trading','Kam trading','Few shares trade each day, so selling a large amount can be hard.','Roz kam shares bikte hain, is liye ziada shares bechna mushkil ho sakta he.']);
+  else if(V.turn>=1e8)t.push(['g','Heavily traded','Zyada trading','Lots of shares trade every day, so it is easy to buy and sell.','Roz bohat shares bikte hain, is liye khareedna bechna aasan he.']);
+  if(D.sector)t.push(['','Sector: '+D.sector,'Sector: '+D.sector,'The industry this company is in.','Company jis sanat se judi he.']);
+  return t}
+function holdAdvice(a,L,C){let h=null;try{h=invCalc().hold.find(x=>x.sym===a.sym)}catch(e){}if(!h)return '';
+  const sh=L[0],md=L[1],lg=L[2],unr=(a.price/h.avg-1)*100,rsi=a.r14||50;let act,why;
+  if(a.price<=md.stop){act='exit';why=[`Price is under the medium-term stop (${pxF(md.stop)}). The trend may be breaking; limiting the loss is an option.`,`Qeemat medium muddat ke stop (${pxF(md.stop)}) se neeche he. Trend toot sakta he; nuqsan rokna ek raasta he.`]}
+  else if(a.price>=sh.target*0.985||(rsi>72&&unr>5)){act='trim';why=[`Price is near the short-term target (${pxF(sh.target)}) or very stretched (RSI ${rsi.toFixed(0)}). Booking part of the profit is an option; keep the rest for the medium target ${pxF(md.target)}.`,`Qeemat short muddat ke target (${pxF(sh.target)}) ke qareeb he ya bohat chadh chuki (RSI ${rsi.toFixed(0)}). Kuch munafa utha lena ek raasta he; baqi medium target ${pxF(md.target)} ke liye rakhein.`]}
+  else if(a.tcls==='red'){act='hold';why=[`The trend is down. Avoid adding more for now; if it falls below ${pxF(md.stop)}, think about exiting.`,`Trend neeche he. Abhi mazeed na khareedein; agar ${pxF(md.stop)} se neeche gaya to nikalne par ghaur karein.`]}
+  else if(a.tcls==='grn'&&md.status!=='wait'){act='add';why=[`The trend is up and the price is in or under the medium entry zone (${pxF(md.entryLo)} – ${pxF(md.entryHi)}). Adding a small amount is an option; stop ${pxF(md.stop)}.`,`Trend upar he aur qeemat medium entry zone (${pxF(md.entryLo)} – ${pxF(md.entryHi)}) mein ya us se neeche he. Thora sa mazeed khareedna ek raasta he; stop ${pxF(md.stop)}.`]}
+  else{act='hold';why=[`No strong reason to change. Keep it and watch ${pxF(md.stop)} (stop) and ${pxF(md.target)} (target).`,`Badalne ki koi mazboot wajah nahi. Rakhein aur ${pxF(md.stop)} (stop) aur ${pxF(md.target)} (target) dekhte rahein.`]}
+  const lab={exit:['EXIT','NIKAL JAYEIN (Exit)'],trim:['TRIM (sell some)','THORA BECHEIN (Trim)'],add:['ADD a little','AUR KHAREEDEIN (Add)'],hold:['HOLD','RAKHEIN (Hold)']}[act];
+  const ex=[];if(C&&C.verdict==='up'&&C.level!=='lo')ex.push(['Upper circuit signal today: avoid selling in a hurry.','Aaj upper circuit ka ishara: jaldbazi mein na bechein.']);if(C&&C.verdict==='down'&&C.level!=='lo')ex.push(['Lower circuit risk today: be careful with new buying.','Aaj lower circuit ka khatra: naya khareedne mein ehtiyat karein.']);
+  ex.push([`Long term view: target ${pxF(lg.target)} (${pxW(lg.exitDate,lg.dTarget)}), stop ${pxF(lg.stop)}.`,`Lambi muddat ka nazariya: target ${pxF(lg.target)} (${pxW(lg.exitDate,lg.dTarget)}), stop ${pxF(lg.stop)}.`]);
+  return `<div class="card advc" style="margin-top:12px"><b class="mont">${tr('If you hold this share','Agar yeh share aap ke paas he')}</b><div class="mut sm" style="margin-top:4px">${tr(`You hold ${Math.round(h.qty*100)/100} shares at average ${pxF(h.avg)}; now ${pxF(a.price)} (${unr>=0?'+':''}${unr.toFixed(1)}%).`,`Aap ke paas ${Math.round(h.qty*100)/100} shares hain, average ${pxF(h.avg)}; abhi ${pxF(a.price)} (${unr>=0?'+':''}${unr.toFixed(1)}%).`)}</div>
+   <div class="cvd ${act==='exit'?'r':act==='hold'?'':'g'}">${tr(lab[0],lab[1])}</div><p class="sm" style="margin:6px 0 0">${tr(why[0],why[1])}</p><ul class="vlist">${ex.map(e=>`<li>${tr(e[0],e[1])}</li>`).join('')}</ul>
+   <p class="mut sm" style="margin:8px 0 0">${tr('This is an estimate from past prices and volume, not advice. Decide with your own research.','Yeh purani qeemat aur volume se andaza he, mashwara nahi. Faisla apni research se karein.')}</p></div>`}
+function anaExtra(a){const L=anaL(a),T=anaTags(a),Rg=anaRanges(a),C=circuitCall(a),VN=volNotes(a);let h='';
+  h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Type of stock','Stock ki qisam')}</b><div class="tgs">${T.map(x=>`<div><span class="tg ${x[0]}">${esc(tr(x[1],x[2]))}</span><span>${esc(tr(x[3],x[4]))}</span></div>`).join('')}</div><p class="mut sm" style="margin:8px 0 0">${tr('Only PE, size, dividend and trading are known here; full fundamentals (profit growth, debt) are not.','Yahan sirf PE, size, dividend aur trading ka pata he; poora fundamental (munafa barhna, qarz) maujood nahi.')}</p></div>`;
+  h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Price ranges','Qeemat ki ranges')}</b>${rangeRow(tr('Day range (low – high)','Aaj ki range (low – high)'),Rg.day,a.price)}${rangeRow(tr('52-week range','52 hafte ki range'),Rg.w52,a.price)}${rangeRow(tr('Circuit range (lower – upper)','Circuit range (lower – upper)'),Rg.circ,a.price)}${Rg.day&&Rg.circ?'':`<p class="mut sm" style="margin:8px 0 0">${tr('Live day and circuit numbers are not available right now.','Aaj aur circuit ke live number abhi nahi mil rahe.')}</p>`}</div>`;
+  h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Circuit watch (estimate)','Circuit ka andaza')}</b>`;
+  if(!C)h+=`<p class="mut sm" style="margin:6px 0 0">${tr('Live circuit data is not available right now.','Circuit ka live data abhi nahi mil raha.')}</p>`;
+  else{const lv={hi:['strong signal','mazboot ishara'],mid:['some signal','kuch ishara'],lo:['weak signal','kamzor ishara']}[C.level];
+    h+=`<div class="sl"><span class="grow">${tr('Upper circuit','Upper circuit')}</span><b class="num grn">${pxF(C.up)}</b><span class="mut">+${C.toUp.toFixed(1)}%</span></div><div class="sl"><span class="grow">${tr('Lower circuit','Lower circuit')}</span><b class="num red">${pxF(C.lo)}</b><span class="mut">-${C.toLo.toFixed(1)}%</span></div>
+     <div class="cvd ${C.verdict==='up'?'g':C.verdict==='down'?'r':''}">${C.verdict==='up'?tr('May hit the UPPER circuit','UPPER circuit lag sakta he'):C.verdict==='down'?tr('May hit the LOWER circuit','LOWER circuit lag sakta he'):tr('No circuit signal right now','Abhi circuit ka koi ishara nahi')}${C.verdict!=='none'?' <span class="mut sm">· '+tr(lv[0],lv[1])+'</span>':''}</div>
+     <ul class="vlist">${C.reasons.length?C.reasons.map(r=>`<li>${tr(r[0],r[1])}</li>`).join(''):`<li>${tr('Price is far from both circuits and there is no unusual rush.','Qeemat dono circuits se door he aur koi ghair mamooli hujoom nahi.')}</li>`}${C.hits?`<li>${tr(`In the last year it moved ${C.lim.toFixed(1)}% or more in a day ${C.hits} times.`,`Pichle saal yeh ek din mein ${C.lim.toFixed(1)}% ya zyada ${C.hits} baar chala.`)}</li>`:''}</ul>
+     <p class="mut sm" style="margin:8px 0 0">${tr('Based on today\'s price, volume so far and the buy/sell queue. It can change within minutes.','Aaj ki qeemat, ab tak ke volume aur khareed/bech ki qatar par. Chand minutes mein badal sakta he.')}</p>`}
+  h+=`</div>`;
+  h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Volume reading','Volume ka jaiza')}</b><ul class="vlist">${VN.map(x=>`<li>${tr(x[0],x[1])}</li>`).join('')}</ul></div>`;
+  h+=`<div class="sec" style="margin-top:14px"><h2>${tr('Entry / exit levels (with volume)','Entry / exit levels (volume ke saath)')}</h2></div><p class="mut sm" style="margin:4px 2px 0">${tr('Levels sit where many shares changed hands before (strong floors and ceilings), sized to each time frame.','Levels wahan hain jahan pehle bohat shares bike (mazboot sahara aur rukawat), har muddat ke hisaab se.')}</p>`;
+  for(const x of L){const stT={in:tr('Price is in the entry zone now.','Qeemat abhi entry zone mein he.'),wait:tr('Price is above the zone: wait for a dip.','Qeemat zone se upar he: girne ka intezar karein.'),below:tr('Price is under the zone: support may be breaking, wait for it to turn up.','Qeemat zone se neeche he: sahara toot sakta he, upar mudne ka intezar karein.')}[x.status];
+    h+=`<div class="card hz-${x.k}" style="margin-top:10px"><div class="row"><b class="mont grow">${tr(x.label[0],x.label[1])}</b><span class="tagx">${tr('Confidence','Bharosa')}: ${confL(x.conf)}</span></div>
+     <div class="sl"><span class="grow">${tr('Entry zone','Entry zone (khareed ki jagah)')}</span><b class="num grn">${pxF(x.entryLo)} – ${pxF(x.entryHi)}</b><span class="mut">${x.status==='in'?tr('now','abhi'):pxW(x.entryDate,x.dEntry)}</span></div>
+     <div class="sl"><span class="grow">${tr('Exit / target','Exit / target')}</span><b class="num grn">${pxF(x.target)}</b><span class="mut">${x.tgtPct>=0?'+':''}${x.tgtPct.toFixed(1)}% · ${pxW(x.exitDate,x.dTarget)}</span></div>
+     <div class="sl"><span class="grow">${tr('Stop-loss','Stop-loss (nuqsan rokne ki hadd)')}</span><b class="num red">${pxF(x.stop)}</b><span class="mut">${x.stopPct.toFixed(1)}%</span></div>
+     <div class="sl"><span class="grow">Reward : Risk</span><b class="num">${x.rr.toFixed(1)} : 1</b><span class="mut">${x.rr>=2?tr('good ratio','achha tanasub'):x.rr>=1?tr('fair','theek'):tr('weak','kamzor')}</span></div>
+     <p class="mut sm" style="margin:6px 0 0">${stT}${x.volSup?' '+tr('Heavy past trading supports this floor.','Is jagah pehle bohat trading hui, is liye sahara mazboot he.'):''}</p></div>`}
+  h+=holdAdvice(a,L,C);return h}
 function chartSvg(a){const R=jRange(a.R);const c=R.map(r=>r.c);const all=a.R.map(r=>r.c),off=a.R.indexOf(R[0]);
   const m20=R.map((_,i)=>sma(all,20,off+i)),m50=R.map((_,i)=>sma(all,50,off+i));
   return jRangeBar()+jLine({id:'sa_'+a.sym,dates:R.map(r=>r.d),label:a.sym,
-    series:[{name:tr('Price','Qeemat'),col:'var(--ch1)',w:2,vals:c},{name:tr('20-day avg','20-din avg'),col:'var(--ch2)',w:1.3,vals:m20},{name:tr('50-day avg','50-din avg'),col:'var(--ch3)',w:1,dash:'3 3',vals:m50}],
-    hl:[{v:a.target,col:'var(--grn)',t:tr('Target','Target')},{v:a.stop,col:'var(--red)',t:tr('Stop','Stop')}],zone:[a.entryLo,a.entryHi]})+jRangeStats(R)+
+    vol:R.some(r=>r.v>0)?R.map(r=>r.v||0):null,series:[{name:tr('Price','Qeemat'),col:'var(--ch1)',w:2,vals:c},{name:tr('20-day avg','20-din avg'),col:'var(--ch2)',w:1.3,vals:m20},{name:tr('50-day avg','50-din avg'),col:'var(--ch3)',w:1,dash:'3 3',vals:m50}],
+    hl:[{v:anaL(a)[1].target,col:'var(--grn)',t:tr('Target','Target')},{v:anaL(a)[1].stop,col:'var(--red)',t:tr('Stop','Stop')}],zone:[anaL(a)[1].entryLo,anaL(a)[1].entryHi]})+jRangeStats(R)+
    `<div class="lgd2">${[['var(--ch1)','',tr('Price','Qeemat'),tr('closing price of the share each day','har din share ki closing qeemat')],
      ['var(--ch2)','',tr('20-day avg','20-din avg'),tr('average of the last 20 days. Price above it = short-term strength, below it = weakness','pichle 20 din ki average. Qeemat is se upar = chhote waqt ki taqat, neeche = kamzori')],
      ['var(--ch3)','dash',tr('50-day avg','50-din avg'),tr('average of the last 50 days, shows the longer trend','pichle 50 din ki average, lamba trend dikhati hai')],
-     ['var(--grn)','z',tr('Entry zone','Entry zone'),tr('green band: suggested price area to buy','hara hissa: khareedne ke liye munasib qeemat')],
-     ['var(--grn)','dash',tr('Target','Target'),tr('price where you may take profit','jahan profit le sakte hain')],
-     ['var(--red)','dash',tr('Stop','Stop'),tr('if price falls below this, exit to limit the loss','agar qeemat is se neeche jaye to nuqsan rokne ke liye nikal jayen')]].map(([c,k,n,d])=>`<div><i class="k ${k}" style="${k==='z'?'background:color-mix(in srgb,'+c+' 30%,transparent)':'border-color:'+c}"></i><div><b>${n}</b> <span>· ${d}</span></div></div>`).join('')}
+     ['var(--grn)','z',tr('Entry zone','Entry zone'),tr('green band: suggested price area to buy (medium term)','hara hissa: khareedne ke liye munasib qeemat (medium muddat)')],
+     ['var(--grn)','dash',tr('Target','Target'),tr('price where you may take profit (medium term)','jahan munafa le sakte hain (medium muddat)')],
+     ['var(--red)','dash',tr('Stop','Stop'),tr('if price falls below this, exit to limit the loss','agar qeemat is se neeche jaye to nuqsan rokne ke liye nikal jayen')]].concat(R.some(r=>r.v>0)?[['var(--mut)','',tr('Volume','Volume'),tr('bars at the bottom: shares traded each day (green = price rose, red = fell). Tall bars mean more interest','neeche ke bars: har din kitne shares bike (hara = qeemat upar, laal = neeche). Ooncha bar yaani zyada dilchaspi')]]:[]).map(([c,k,n,d])=>`<div><i class="k ${k}" style="${k==='z'?'background:color-mix(in srgb,'+c+' 30%,transparent)':'border-color:'+c}"></i><div><b>${n}</b> <span>· ${d}</span></div></div>`).join('')}
     <div class="mut" style="font-size:11px">${tr('Tap or drag on the chart to see the date and values.','Chart par tap karein ya ungli chalayen, tareekh aur qeemat nazar aayegi.')}</div></div>`}
 
 const symList=()=>{const s=new Set(INV().trades.map(t=>t.sym).filter(Boolean));if(PXH.idx)Object.keys(PXH.idx.symbols||{}).forEach(x=>s.add(x));return [...s].sort()};
@@ -4039,16 +4202,11 @@ function saBody(a,mini){
   <div class="g2" style="margin-top:12px"><div class="card kp"><span>Trend</span><b class="${a.tcls}" style="font-size:15px">${a.trend}</b><i>${tr('20-day avg','20-din avg')} ${pxF(a.s20)}${a.s50?' · '+tr('50-day','50-din')+' '+pxF(a.s50):''}</i></div>
    <div class="card kp"><span>Momentum</span><b style="font-size:15px">${esc(a.mom)}</b><i>${tr('Daily swing','Roz ka utaar-charhao')} ~${(a.sg*100).toFixed(1)}%</i></div>
    <div class="card kp"><span>${tr('Support (floor below)','Support (neeche sahara)')}</span><b class="num">${pxF(a.sup)}</b><i>${((a.sup/a.price-1)*100).toFixed(1)}% ${tr('below','neeche')}</i></div>
-   <div class="card kp"><span>${tr('Resistance (ceiling above)','Resistance (upar rukawat)')}</span><b class="num">${pxF(a.res)}</b><i>${((a.res/a.price-1)*100).toFixed(1)}% ${tr('above','upar')}</i></div></div>
-  <div class="card" style="margin-top:12px"><b class="mont">${tr('Entry / exit levels (calculated)','Entry / Exit levels (hisaab se)')}</b>
-   <div class="sl"><span class="grow">${tr('Entry zone','Entry zone (khareed ki jagah)')}</span><b class="num grn">${pxF(a.entryLo)} – ${pxF(a.entryHi)}</b><span class="mut">${a.inZone?tr('in the zone now','abhi zone mein'):pxW(a.entryDate,a.dEntry)}</span></div>
-   <div class="sl"><span class="grow">${tr('Exit / target','Exit / target')}</span><b class="num grn">${pxF(a.target)}</b><span class="mut">+${a.tgtPct.toFixed(1)}% · ${pxW(a.exitDate,a.dTarget)}</span></div>
-   <div class="sl"><span class="grow">${tr('Stop-loss (get out below this)','Stop-loss (yahan se neeche nikal jayen)')}</span><b class="num red">${pxF(a.stop)}</b><span class="mut">${a.stopPct.toFixed(1)}%</span></div>
-   <div class="sl"><span class="grow">Reward : Risk</span><b class="num">${a.rr.toFixed(1)} : 1</b><span class="mut">${a.rr>=2?tr('good ratio','achha tanasub'):a.rr>=1?tr('fair','theek'):tr('weak','kamzor')}</span></div>
-   ${mini?'':`<p class="mut sm" style="margin:8px 0 0">${tr(`Dates are estimates from the speed of the last ${Math.min(30,a.n)} days (${(a.mu*100).toFixed(2)}%/day) and the swings.`,`Tareekhen andaza hain: pichle ${Math.min(30,a.n)} din ki raftaar (${(a.mu*100).toFixed(2)}%/din) aur utaar-charhao se nikali gayi hain.`)} ${up?tr('The trend is down, so the entry estimate is weak.','Trend neeche hai, is liye entry ka andaza kamzor hai.'):''}</p>`}</div>`;
+   <div class="card kp"><span>${tr('Resistance (ceiling above)','Resistance (upar rukawat)')}</span><b class="num">${pxF(a.res)}</b><i>${((a.res/a.price-1)*100).toFixed(1)}% ${tr('above','upar')}</i></div></div>`;
+  h+=anaExtra(a);
   return h}
 async function saRun(sym){sym=(sym||SA.sym||'').toUpperCase().trim();if(!sym)return toast(tr('Type a symbol','Symbol likhein'));SA={sym,busy:true,err:'',res:null};renderInv();
-  try{phIndex().catch(()=>{});let R=await phHist(sym);R=await phLive(sym,R);if(!R.length)throw{code:'nosym'};SA.res=R.length?analyse(sym,R):null}
+  try{phIndex().catch(()=>{});let R=await phHist(sym);R=await phLive(sym,R);if(!R.length)throw{code:'nosym'};SA.res=R.length?analyse(sym,R):null;if(SA.res)SA.res.D=await sbDetail(sym).catch(()=>null)}
   catch(e){SA.err=e&&e.code==='nosym'?tr(`No history for ${sym} on Drive. Check the symbol (e.g. FFC, OGDC).`,`${sym} ki history Drive par nahi mili. Symbol theek likhein (jaise FFC, OGDC).`):phErr(e);if(e&&e.code==='g_login')gLogin(()=>saRun(sym))}
   SA.busy=false;if(ITAB==='ana'&&ASUB==='stk')renderInv()}
 
@@ -4120,7 +4278,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.tar
 /* tapping a stock (saad 2026-12-08): its Analysis + Dividend estimate show above the ledger */
 const SYMI={};
 function symInfoLoad(sym){const o=SYMI[sym];if(o&&(o.busy||Date.now()-o.at<600000))return;SYMI[sym]={busy:true,at:Date.now()};
-  (async()=>{const r={busy:false,at:Date.now()};try{let R=await phHist(sym);R=await phLive(sym,R);if(!R.length)throw{code:'nosym'};r.a=analyse(sym,R);const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
+  (async()=>{const r={busy:false,at:Date.now()};try{let R=await phHist(sym);R=await phLive(sym,R);if(!R.length)throw{code:'nosym'};r.a=analyse(sym,R);r.a.D=await sbDetail(sym).catch(()=>null);const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
     catch(e){r.err=e&&e.code==='nosym'?tr(`No price history for ${sym} on Drive yet.`,`${sym} ki price history Drive par abhi nahi.`):phErr(e);r.code=e&&e.code}SYMI[sym]=r;if(SH.length)refreshSheet()})()}
 function symInfoHtml(sym){const o=SYMI[sym];if(!o||o.busy){symInfoLoad(sym);return `<div class="card mut syminfo" style="margin-top:12px">${esc(tr(`Loading ${sym} analysis and dividend…`,`${sym} ka jaiza aur dividend aa raha hai…`))}</div>`}
   if(o.err)return `<div class="card syminfo" style="margin-top:12px"><b class="mont">${tr('Analysis & dividend','Jaiza aur dividend')}</b><div class="mut sm" style="margin-top:4px">${esc(o.err)}</div></div>`;
