@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Nunito Sans"
 .pcard em{display:inline-block;font-style:normal;font:700 14.5px Sora,sans-serif;padding:4px 9px;border-radius:9px}.pcard em small{font-size:11px;font-weight:600}.pcard em.neg{background:rgba(239,83,80,.22);color:#ff8e8a}.pcard em.pos{background:rgba(52,199,120,.2);color:#6ee7a6}
 .pcard .pos{color:#6ee7a6}.pcard .neg{color:#ff8e8a}.pcard.lite .pos{color:var(--grn,#0b8a55)}.pg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pg3>*:last-child{border-right:0}.pg3 button{color:inherit;background:none}.pg3 b{font-size:15.5px}
 .prow{display:flex}.prow button{flex:1;display:flex;gap:6px;align-items:center;justify-content:center;padding:10px;color:color-mix(in srgb,var(--brand2) 45%,#fff);font:600 12.5px 'Nunito Sans',sans-serif}.prow button+button{border-left:1px solid rgba(255,255,255,.1)}.prow .ic{width:15px;height:15px}
+.sktabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding:2px 0 4px;scrollbar-width:none}.sktabs::-webkit-scrollbar{display:none}.sktabs button{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:600 13px 'Nunito Sans',sans-serif}.sktabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}.sktbl{width:100%;border-collapse:collapse;font-size:12.5px}.sktbl th{text-align:right;color:var(--mut);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.sktbl th:first-child,.sktbl td:first-child{text-align:left}.sktbl td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}.skd{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.skd summary{cursor:pointer;font-size:13.5px}.skchart text{font-family:inherit}
 .seg3{display:flex;gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--line,#eee6f2)}.seg3 button{flex:1;padding:8px 4px;border-radius:10px;font:600 13px 'Nunito Sans',sans-serif;color:var(--mut)}.seg3 button.on{background:var(--card,#fff);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .hrow{display:flex;gap:11px;align-items:center;width:100%;text-align:start;padding:11px 4px;border-bottom:1px solid var(--line)}.hrow .r{text-align:end}.hrow b{font-size:14.5px}.tagx{font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:4px;color:var(--mut)}
 .chipx{padding:5px 10px;border-radius:99px;font:600 12px 'Nunito Sans',sans-serif;color:var(--mut);margin-left:4px}.chipx.on{background:var(--brand);color:#fff}
@@ -2097,12 +2098,188 @@ function mktV(){if(!MKT.rows&&!MKT.busy&&!MKT.err)setTimeout(()=>mktLoad(),0);el
   <div id="mktlist">${mktList()}</div>`}
 function mktDraw(soft){if(typeof ITAB==='undefined'||ITAB!=='port'||PSUB!=='mkt')return;const L=document.getElementById('mktlist');if(soft&&L){L.innerHTML=mktList();return}try{renderInv()}catch(e){}}
 function mktOne(sym){const r=(MKT.rows||[]).find(x=>x.sym===sym);if(!r)return;const held=mktHeld().has(sym);const kv=(k,v)=>`<div><span class="mut sm">${k}</span><br><b class="num">${v}</b></div>`;
-  openSheet({title:sym,html:()=>`<div class="card"><div class="row">${symBadge(sym)}<span class="grow"><b class="mont">${esc(r.name||sym)}</b><div class="mut sm">${esc(r.sec)}</div></span></div>
+  openSheet({title:sym,live:true,html:()=>`<div class="card"><div class="row">${symBadge(sym)}<span class="grow"><b class="mont">${esc(r.name||sym)}</b><div class="mut sm">${esc(r.sec)}</div></span></div>
     <div class="mont num" style="font-size:28px;font-weight:700;margin-top:10px">${f2(r.p)} <span class="sm ${r.cp>=0?'grn':'red'}">${r.cp>=0?'▲':'▼'} ${f2(Math.abs(r.ch))} (${Math.abs(r.cp).toFixed(2)}%)</span></div>
     <div class="g3 sm" style="margin-top:12px;row-gap:10px">${kv(tr('Open','Open'),r.op?f2(r.op):'-')}${kv(tr('High','High'),r.hi?f2(r.hi):'-')}${kv(tr('Low','Low'),r.lo?f2(r.lo):'-')}${kv(tr('Last close','Kal ka close'),r.ldcp?f2(r.ldcp):'-')}${kv(tr('Volume','Volume'),jVol(r.vol))}${kv('P/E',r.pe!=null&&isFinite(r.pe)?r.pe.toFixed(1):'-')}${kv(tr('52 week low','52 hafte low'),r.w52l?f2(r.w52l):'-')}${kv(tr('52 week high','52 hafte high'),r.w52h?f2(r.w52h):'-')}${kv(tr('Market cap','Market cap'),r.mc?jVol(r.mc):'-')}</div></div>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="btn s" data-act="syman" data-v="stk" data-s="${esc(sym)}" style="flex:1">${tr('Analysis','Analysis')}</button>${held?`<button class="btn o" data-act="invsym" data-s="${esc(sym)}" style="flex:1">${tr('My trades','Mere trades')}</button>`:''}</div>
-    <p class="mut sm" style="margin-top:10px">${tr('Live rate from your PSX feed. This is information, not buy or sell advice.','Aap ki PSX feed se live rate. Ye sirf maloomat he, khareedne ya bechne ka mashwara nahi.')}</p>`})}
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn o s" data-act="syman" data-v="stk" data-s="${esc(sym)}" style="flex:1">${tr('Open full page','Poora page kholein')}</button>${held?`<button class="btn o" data-act="invsym" data-s="${esc(sym)}" style="flex:1">${tr('My trades','Mere trades')}</button>`:''}</div>
+    <p class="mut sm" style="margin-top:10px">${tr('Live rate from your PSX feed. This is information, not buy or sell advice.','Aap ki PSX feed se live rate. Ye sirf maloomat he, khareedne ya bechne ka mashwara nahi.')}</p></div>${symInfoHtml(sym)}`})}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mktq'){MKT.q=e.target.value;MKT.lim=80;const L=document.getElementById('mktlist');if(L)L.innerHTML=mktList()}});
+
+/* ---------- saad 2026-12-11 v4: one stock page with Analysis, Company, Financials, Dividends, Announcements; all of it saved in the phone for offline ---------- */
+const SKT={tab:'ana',per:'year'};const CO={};const OFF={db:null,mem:{}};
+function offDb(){if(OFF.db)return OFF.db;OFF.db=new Promise(res=>{try{if(!window.indexedDB)return res(null);const q=indexedDB.open('jeb_off',1);q.onupgradeneeded=()=>{try{q.result.createObjectStore('kv')}catch(e){}};q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});return OFF.db}
+async function offGet(k){if(OFF.mem[k])return OFF.mem[k];const db=await offDb();if(!db){try{const v=localStorage.getItem('jo_'+k);return v?JSON.parse(v):null}catch(e){return null}}
+  return new Promise(res=>{try{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function offSet(k,v){OFF.mem[k]=v;const db=await offDb();if(!db){try{localStorage.setItem('jo_'+k,JSON.stringify(v))}catch(e){}return true}
+  return new Promise(res=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+async function offSetMany(o){Object.assign(OFF.mem,o);const db=await offDb();if(!db){for(const k in o)try{localStorage.setItem('jo_'+k,JSON.stringify(o[k]))}catch(e){}return true}
+  return new Promise(res=>{try{const t=db.transaction('kv','readwrite'),st=t.objectStore('kv');for(const k in o)st.put(o[k],k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+/* price history: Drive first, the saved copy when offline */
+async function skHist(sym){let R;try{R=await phHist(sym);R=await phLive(sym,R)}catch(e){const c=await offGet('ph:'+sym);if(c&&c.R&&c.R.length){R=c.R.slice();R.off=c.at;return R}throw e}
+  if(!R||!R.length){const c=await offGet('ph:'+sym);if(c&&c.R&&c.R.length){R=c.R.slice();R.off=c.at;return R}throw{code:'nosym'}}
+  offSet('ph:'+sym,{at:Date.now(),R:R.slice(-1300).map(r=>({d:r.d,o:r.o,h:r.h,l:r.l,c:r.c,v:r.v,ld:r.ld,tg:r.tg}))}).catch(()=>{});return R}
+const CO_SQL={co:s=>`select * from public.psx_company where symbol='${s}'`,fin:s=>`select * from public.psx_financials where symbol='${s}' order by period_end desc nulls last limit 120`,
+  div:s=>`select * from public.psx_dividends where symbol='${s}' order by coalesce(ex_date,announced) desc nulls last limit 200`,ann:s=>`select * from public.psx_announcements where symbol='${s}' order by ann_date desc nulls last limit 200`};
+const CO_REST={co:'psx_company?select=*',fin:'psx_financials?select=*&order=period_end.desc.nullslast&limit=120',div:'psx_dividends?select=*&order=ex_date.desc.nullslast&limit=200',ann:'psx_announcements?select=*&order=ann_date.desc.nullslast&limit=200'};
+async function coFetch(sym){const out={},bad=[];
+  for(const k of ['co','fin','div','ann']){try{let rows;
+    if(window.claude&&window.claude.use){if(typeof MCP==='undefined'||!MCP||!MCP.callTool)throw{code:'no_mcp'};const r=await MCP.callTool('Supabase','execute_sql',{project_id:SB_PID,query:CO_SQL[k](sym)},{cache:false});rows=mktParse(r&&r.payload)}
+    else{const r=await fetch(SB_URL+'/rest/v1/'+CO_REST[k]+'&symbol=eq.'+encodeURIComponent(sym),{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'});if(!r.ok)throw{code:'http_'+r.status};rows=await r.json()}
+    out[k]=k==='co'?(rows&&rows[0])||null:(rows||[])}catch(e){bad.push(k);out[k]=k==='co'?null:[]}}
+  if(bad.length===4)throw{code:'offline'};return out}
+function skRedraw(){try{refreshSheet()}catch(e){}try{if(typeof ITAB!=='undefined'&&ITAB==='ana'&&!SH.length)renderInv()}catch(e){}}
+function coLoad(sym,force){sym=String(sym||'').toUpperCase();if(!/^[A-Z0-9.\-]{1,15}$/.test(sym))return;const o=CO[sym];if(o&&(o.busy||(!force&&Date.now()-o.t<600000)))return;
+  CO[sym]=Object.assign({},o||{},{busy:true,t:Date.now()});
+  (async()=>{const c=o&&o.data?null:await offGet('co:'+sym);if(c&&c.data){CO[sym]=Object.assign(CO[sym],{data:c.data,at:c.at,off:true});skRedraw()}
+    try{const d=await coFetch(sym);const at=Date.now();CO[sym]=Object.assign(CO[sym],{data:d,at,off:false,err:''});await offSet('co:'+sym,{at,data:d})}
+    catch(e){CO[sym].err=(e&&e.code)||'err'}finally{CO[sym].busy=false;CO[sym].t=Date.now()}skRedraw()})()}
+/* download every company for offline (GitHub version: all stocks; inside Claude: the ones you hold) */
+const COALL={busy:false,n:0,err:'',at:0};
+async function coSaveAll(quiet){if(COALL.busy)return;COALL.busy=true;COALL.err='';COALL.n=0;if(!quiet)skRedraw();
+  try{const by={};const add=(k,rows)=>{for(const r of rows||[]){const s=String(r.symbol||'').toUpperCase();if(!s)continue;const b=by[s]||(by[s]={co:null,fin:[],div:[],ann:[]});if(k==='co')b.co=r;else b[k].push(r)}};
+    if(window.claude&&window.claude.use){let held=[];try{held=invCalc().hold.map(h=>h.sym)}catch(e){}for(const s of held){const d=await coFetch(s).catch(()=>null);if(d)by[s]=d}}
+    else{const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};const T={co:'psx_company',fin:'psx_financials',div:'psx_dividends',ann:'psx_announcements'};
+      for(const k in T){for(let off=0;off<60000;off+=1000){const r=await fetch(SB_URL+'/rest/v1/'+T[k]+'?select=*&order=symbol&limit=1000&offset='+off,{headers:H,cache:'no-store'});if(!r.ok){if(k==='ann')break;throw{code:'http_'+r.status}}const rows=await r.json();add(k,rows);if(rows.length<1000)break}}}
+    const at=Date.now(),put={};for(const s in by){put['co:'+s]={at,data:by[s]};CO[s]=Object.assign(CO[s]||{},{data:by[s],at,off:false,t:at,busy:false})}
+    await offSetMany(put);COALL.n=Object.keys(by).length;COALL.at=at;try{localStorage.setItem('jeb_coall',String(at))}catch(e){}if(!quiet)toast(tr(`${COALL.n} companies saved in this phone`,`${COALL.n} companies is phone mein save ho gayin`))}
+  catch(e){COALL.err=(e&&e.code)||'err';if(!quiet)toast(tr('Could not download now. Check the internet.','Abhi download nahi hua. Internet check karein.'))}finally{COALL.busy=false}skRedraw()}
+function coAuto(){try{if(navigator.onLine===false)return;const last=+localStorage.getItem('jeb_coall')||0;if(Date.now()-last>20*3600000)coSaveAll(true)}catch(e){}}
+setTimeout(()=>{try{if(typeof INV==='function'&&INV().trades&&INV().trades.length)coAuto()}catch(e){}},9000);
+
+/* ---- shared formatters ---- */
+const skN=v=>v==null||v===''||!isFinite(+v)?null:+v;
+const skRs=v=>{v=skN(v);return v==null?'–':(v<0?'-':'')+'Rs '+fmRs(Math.abs(v))};
+const skPc=(v,d=1)=>{v=skN(v);return v==null?'–':(v>=0&&d<9?'':'')+v.toFixed(d)+'%'};
+const skX=(v,d=2)=>{v=skN(v);return v==null?'–':v.toFixed(d)};
+const skDt=d=>d?jD(String(d).slice(0,10)):'–';
+const skFacts=sym=>{const o=CO[sym];return (o&&o.data&&o.data.co&&o.data.co.facts)||{}};
+function skState(sym){const o=CO[sym];if(!o||(!o.data&&o.busy))return `<div class="card mut sm" style="margin-top:10px">${tr('Loading company data…','Company ka data aa raha he…')}</div>`;
+  if(!o.data)return `<div class="card sm" style="margin-top:10px">${tr('Could not load company data. Check the internet; once it loads once, it stays in the phone for offline use.','Company ka data nahi aaya. Internet check karein; ek dafa aa jaye to phone mein offline ke liye save rehta he.')}</div>`;return ''}
+function skSaved(sym){const o=CO[sym];if(!o||!o.at)return '';return `<p class="mut sm" style="margin:8px 2px 0">${o.off?tr('Offline: showing the copy saved in this phone','Offline: phone mein save copy dikh rahi he'):tr('Saved in this phone for offline too','Offline ke liye phone mein bhi save he')} · ${new Date(o.at).toLocaleString(LANG==='en'?'en-GB':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>`}
+
+/* ---- tabs ---- */
+const SKTL=()=>[['ana',tr('Analysis','Analysis')],['co',tr('Company','Company')],['fin',tr('Financials','Financials')],['div',tr('Dividends','Dividends')],['ann',tr('Announcements','Announcements')]];
+function skBar(sym){return `<div class="sktabs" data-noswipe="1">${SKTL().map(([k,l])=>`<button class="${SKT.tab===k?'on':''}" data-act="sktab" data-v="${k}" data-s="${esc(sym)}">${l}</button>`).join('')}</div>`}
+function skPanel(sym,ana){sym=String(sym||'').toUpperCase();coLoad(sym);const t=SKT.tab;
+  return `<div class="skp">${skBar(sym)}${t==='ana'?ana():t==='co'?skCo(sym):t==='fin'?skFin(sym):t==='div'?skDiv(sym):skAnn(sym)}</div>`}
+
+/* ---- Company ---- */
+function skCo(sym){const st=skState(sym);if(st)return st;const D=CO[sym].data,c=D.co||{},F=c.facts||{};
+  const kv=(l,v)=>v==null||v==='–'?'':`<div class="sl"><span class="grow">${l}</span><b class="num">${v}</b></div>`;
+  const kp=Array.isArray(c.key_people)?c.key_people:[];
+  let h=`<div class="card" style="margin-top:10px"><div class="row">${symBadge(sym)}<span class="grow"><b class="mont">${esc(c.name||sym)}</b><div class="mut sm">${esc([c.sector,c.industry].filter(Boolean).join(' · '))}</div></span></div>
+   ${c.profile?`<p class="sm" style="margin:10px 0 0">${esc(c.profile)}</p>`:''}
+   ${kv(tr('Market cap','Market cap'),c.market_cap?skRs(c.market_cap):null)}${kv(tr('Total shares','Kul shares'),c.shares?fmV(c.shares):null)}${kv(tr('Free float (shares that trade)','Free float (jo shares market mein bikte hain)'),c.free_float?fmV(c.free_float)+(c.free_float_pct?' · '+skPc(c.free_float_pct):''):null)}
+   ${kv(tr('Employees','Mulazim'),c.employees?fmV(c.employees):null)}${kv(tr('Year end','Saal ka khatma'),c.fy_end||null)}${kv(tr('Auditor','Auditor'),c.auditor?esc(c.auditor):null)}${kv(tr('Registrar','Registrar'),c.registrar?esc(c.registrar):null)}
+   ${c.address?kv(tr('Address','Pata'),`<span style="font-weight:400">${esc(c.address)}</span>`):''}${c.website&&/^https?:\/\/[^\s"<>]+$/.test(c.website)?kv(tr('Website','Website'),`<span style="font-weight:400">${esc(c.website.replace(/^https?:\/\//,''))}</span>`):''}
+   ${kp.length?`<div class="mut sm" style="margin-top:10px">${tr('Key people','Ahem log')}</div>${kp.slice(0,8).map(p=>`<div class="sl"><span class="grow">${esc(p.name||p[0]||'')}</span><span class="mut sm">${esc(p.role||p[1]||'')}</span></div>`).join('')}`:''}</div>`;
+  const rows=[[tr('P/E (price ÷ yearly earnings)','P/E (qeemat ÷ saal ki kamai)'),skX(F.price_earnings_ttm,1)],[tr('EPS (earning per share, last 12 months)','EPS (fi share kamai, pichle 12 mahine)'),F.earnings_per_share_basic_ttm!=null?'Rs '+skX(F.earnings_per_share_basic_ttm):'–'],
+    [tr('Price ÷ book value','Qeemat ÷ book value'),skX(F.price_book_fq)],[tr('Book value per share','Fi share book value'),F.book_value_per_share_fq!=null?'Rs '+skX(F.book_value_per_share_fq):'–'],
+    [tr('Dividend yield','Dividend yield'),skPc(F.dividends_yield_current??F.dividends_yield)],[tr('Part of profit paid as dividend','Munafe ka kitna hissa dividend'),skPc(F.dividend_payout_ratio_ttm)],
+    [tr('Sales (last 12 months)','Sales (pichle 12 mahine)'),skRs(F.total_revenue_ttm)],[tr('Net profit (last 12 months)','Khalis munafa (pichle 12 mahine)'),skRs(F.net_income_ttm)],
+    [tr('Sales growth vs last year','Sales pichle saal se'),skPc(F.total_revenue_yoy_growth_ttm)],[tr('Profit growth vs last year','Munafa pichle saal se'),skPc(F.net_income_yoy_growth_ttm)],
+    [tr('Gross margin','Gross margin'),skPc(F.gross_margin_ttm)],[tr('Operating margin','Operating margin'),skPc(F.operating_margin_ttm)],[tr('Net margin','Net margin'),skPc(F.net_margin_ttm)],
+    [tr('Return on equity (ROE)','Malikon ke paise par munafa (ROE)'),skPc(F.return_on_equity_fq)],[tr('Return on assets','Assets par munafa'),skPc(F.return_on_assets_fq)],
+    [tr('Debt ÷ equity','Qarz ÷ equity'),skX(F.debt_to_equity_fq)],[tr('Current ratio','Current ratio'),skX(F.current_ratio_fq)],[tr('Total debt','Kul qarz'),skRs(F.total_debt_fq)],[tr('Cash','Cash'),skRs(F.cash_n_short_term_invest_fq)],
+    [tr('Total assets','Kul assets'),skRs(F.total_assets_fq)],[tr('Equity','Equity'),skRs(F.total_equity_fq)],[tr('Beta (swing vs market)','Beta (market ke muqable utaar-charhao)'),skX(F.beta_1_year)],
+    [tr('Last results','Pichla result'),F.earnings_release_date?skDt(new Date(F.earnings_release_date*1000).toISOString()):'–'],[tr('Next results (expected)','Agla result (andaza)'),F.earnings_release_next_date?skDt(new Date(F.earnings_release_next_date*1000).toISOString()):'–']].filter(x=>x[1]&&x[1]!=='–');
+  h+=rows.length?`<div class="card" style="margin-top:10px"><b class="mont">${tr('Key numbers','Ahem number')}</b>${rows.map(x=>kv(x[0],x[1])).join('')}</div>`:`<div class="card mut sm" style="margin-top:10px">${tr('Numbers for this company have not been collected yet. They fill in by themselves every day.','Is company ke number abhi jama nahi hue. Yeh roz khud bharte hain.')}</div>`;
+  h+=`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn o s" style="width:auto" data-act="skall">${COALL.busy?tr('Saving…','Save ho raha he…'):tr('Save all companies for offline','Sab companies offline ke liye save karein')}</button></div>`;
+  return h+skSaved(sym)}
+
+/* ---- Financials ---- */
+function skBars(rows,key){const v=rows.map(r=>skN(r[key])).reverse(),lab=rows.map(r=>r.period).reverse();if(v.filter(x=>x!=null).length<2)return '';
+  const W=340,H=150,T=12,B=20,mx=Math.max(0,...v.map(x=>x||0)),mn=Math.min(0,...v.map(x=>x||0)),sp=(mx-mn)||1,n=v.length,bw=(W-12)/n;const Y=x=>T+(H-T-B)*(1-(x-mn)/sp);
+  return `<svg class="jfit" viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px" role="img" aria-label="${tr('Net profit chart','Munafe ka chart')}"><line x1="6" x2="${W-6}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" style="stroke:var(--line)"/>${v.map((x,i)=>x==null?'':`<rect x="${(6+i*bw+bw*0.15).toFixed(1)}" y="${Math.min(Y(x),Y(0)).toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${Math.max(1,Math.abs(Y(x)-Y(0))).toFixed(1)}" rx="2" style="fill:${x>=0?'var(--grn)':'var(--red)'}" opacity=".75"><title>${esc(lab[i])}: ${skRs(x)}</title></rect>`).join('')}
+   ${v.map((x,i)=>n<=12||i%2===0?`<text x="${(6+i*bw+bw/2).toFixed(1)}" y="${H-5}" font-size="8.5" text-anchor="middle" style="fill:var(--mut)">${esc(String(lab[i]).replace(/^(\d{4})-/,'$1 ').slice(0,8))}</text>`:'').join('')}</svg>`}
+function skFin(sym){const st=skState(sym);if(st)return st;const all=CO[sym].data.fin||[];const per=SKT.per;
+  const rows=all.filter(r=>r.period_type===per).sort((a,b)=>String(b.period_end||b.period).localeCompare(String(a.period_end||a.period))).slice(0,per==='year'?10:12);
+  let h=`<div class="seg3"><button data-act="skper" data-v="year" class="${per==='year'?'on':''}">${tr('Yearly','Saalana')}</button><button data-act="skper" data-v="quarter" class="${per==='quarter'?'on':''}">${tr('Quarterly','Quarterly')}</button></div>`;
+  if(!rows.length)return h+`<div class="card mut sm" style="margin-top:10px">${tr('No results saved for this company yet. They are collected every day; PSX results come from your PC.','Is company ke results abhi save nahi. Yeh roz jama hote hain; PSX ke results aap ke PC se aate hain.')}</div>`+skSaved(sym);
+  const g=(i,k)=>{const a=skN(rows[i][k]),b=rows[i+1]?skN(rows[i+1][k]):null;if(a==null||b==null||!b)return '';const p=(a/Math.abs(b)-1)*100;return `<div class="${p>=0?'grn':'red'}" style="font-size:10.5px">${p>=0?'▲':'▼'}${Math.abs(p).toFixed(0)}%</div>`};
+  h+=`<div class="card" style="margin-top:10px"><b class="mont">${tr('Net profit','Khalis munafa')} · ${per==='year'?tr('by year','saal ba saal'):tr('by quarter','quarter ba quarter')}</b>${skBars(rows,'net_profit')}</div>
+   <div class="card" style="margin-top:10px;overflow-x:auto"><table class="sktbl"><thead><tr><th>${tr('Period','Muddat')}</th><th>${tr('Sales','Sales')}</th><th>${tr('Net profit','Munafa')}</th><th>EPS</th>${per==='year'?`<th>${tr('Dividend / share','Dividend / share')}</th>`:''}</tr></thead><tbody>
+   ${rows.map((r,i)=>`<tr><td>${esc(r.period)}${r.period_end?`<div class="mut" style="font-size:10.5px">${skDt(r.period_end)}</div>`:''}</td><td class="num">${skRs(r.revenue)}${g(i,'revenue')}</td><td class="num ${skN(r.net_profit)<0?'red':''}">${skRs(r.net_profit)}${g(i,'net_profit')}</td><td class="num">${skX(r.eps)}${g(i,'eps')}</td>${per==='year'?`<td class="num">${r.extra&&r.extra.dps!=null?'Rs '+skX(r.extra.dps):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+  const bs=rows.filter(r=>skN(r.total_assets)!=null||skN(r.equity)!=null);
+  if(bs.length)h+=`<div class="card" style="margin-top:10px;overflow-x:auto"><b class="mont">${tr('Balance sheet','Balance sheet')}</b><table class="sktbl" style="margin-top:6px"><thead><tr><th>${tr('Period','Muddat')}</th><th>${tr('Assets','Assets')}</th><th>${tr('Liabilities','Liabilities')}</th><th>${tr('Debt','Qarz')}</th><th>${tr('Equity','Equity')}</th></tr></thead><tbody>
+   ${bs.map(r=>`<tr><td>${esc(r.period)}</td><td class="num">${skRs(r.total_assets)}</td><td class="num">${skRs(r.total_liabilities)}</td><td class="num">${skRs(r.total_debt)}</td><td class="num">${skRs(r.equity)}</td></tr>`).join('')}</tbody></table></div>`;
+  return h+skSaved(sym)}
+
+/* ---- Dividends ---- */
+function skDiv(sym){const st=skState(sym);if(st)return st;const D=CO[sym].data,L=(D.div||[]).slice().sort((a,b)=>String(b.ex_date||b.announced||'').localeCompare(String(a.ex_date||a.announced||'')));
+  const yr=(D.fin||[]).filter(r=>r.period_type==='year'&&r.extra&&r.extra.dps!=null).sort((a,b)=>String(b.period).localeCompare(String(a.period))).slice(0,8);
+  const F=(D.co&&D.co.facts)||{};const kind=k=>({cash:tr('Cash','Naqad'),bonus:tr('Bonus shares','Bonus shares'),right:tr('Right shares','Right shares')})[k]||esc(k||'');
+  let h=`<div class="card" style="margin-top:10px"><b class="mont">${tr('Dividend history','Dividend ki history')}</b>${F.dividends_yield_current!=null?`<div class="mut sm" style="margin-top:4px">${tr('Yield now','Abhi ka yield')}: <b>${skPc(F.dividends_yield_current)}</b></div>`:''}
+   ${L.length?L.map(r=>`<div class="sl"><span class="grow"><b>${r.per_share!=null?'Rs '+skX(r.per_share):r.percent!=null?skX(r.percent,0)+'%':esc(r.details||'')}</b> <span class="tagx">${kind(r.kind)}</span>${r.period?` <span class="mut sm">${esc(r.period)}</span>`:''}<div class="mut sm">${r.ex_date?tr('Ex date','Ex date')+' '+skDt(r.ex_date):''}${r.book_from?' · '+tr('Book closure','Book closure')+' '+skDt(r.book_from)+(r.book_to?' – '+skDt(r.book_to):''):''}${!r.ex_date&&r.announced?tr('Announced','Elaan')+' '+skDt(r.announced):''}</div>${r.details&&r.per_share!=null?`<div class="mut sm">${esc(r.details)}</div>`:''}</span></div>`).join(''):`<p class="mut sm" style="margin:8px 0 0">${tr('No dividend records saved yet for this company.','Is company ke dividend record abhi save nahi.')}</p>`}</div>`;
+  if(yr.length)h+=`<div class="card" style="margin-top:10px"><b class="mont">${tr('Dividend per share by year','Saal ba saal fi share dividend')}</b>${yr.map(r=>`<div class="sl"><span class="grow">${esc(r.period)}</span><b class="num">Rs ${skX(r.extra.dps)}</b></div>`).join('')}</div>`;
+  h+=`<div class="row" style="gap:8px;margin-top:10px"><button class="btn o s" style="width:auto" data-act="syman" data-v="divp" data-s="${esc(sym)}">${tr('Next dividend estimate','Agle dividend ka andaza')}</button></div>`;
+  return h+skSaved(sym)}
+
+/* ---- Announcements ---- */
+function skAnn(sym){const st=skState(sym);if(st)return st;const L=(CO[sym].data.ann||[]).slice().sort((a,b)=>String(b.ann_date||'').localeCompare(String(a.ann_date||''))||String(b.ann_time||'').localeCompare(String(a.ann_time||'')));
+  const ok=u=>/^https:\/\/dps\.psx\.com\.pk\/[^\s"<>]*$/.test(String(u||''));
+  return `<div class="card" style="margin-top:10px"><b class="mont">${tr('Company announcements','Company ke elaanat')}</b><div class="mut sm" style="margin-top:2px">${tr('From PSX, refreshed every day.','PSX se, roz naye aate hain.')}</div>
+   ${L.length?L.slice(0,80).map(r=>`<div class="sl" style="align-items:flex-start"><span class="grow"><b class="sm">${esc(r.title)}</b><div class="mut sm">${skDt(r.ann_date)}${r.ann_time?' · '+esc(r.ann_time):''}${r.category?` · <span class="tagx">${esc(r.category)}</span>`:''}</div></span>${ok(r.url)?`<a class="btn o s" style="width:auto" href="${esc(r.url)}" target="_blank" rel="noopener">${tr('Open','Kholein')}</a>`:''}</div>`).join(''):`<p class="mut sm" style="margin:8px 0 0">${tr('No announcements saved yet. They come from PSX through your PC every day.','Abhi koi elaan save nahi. Yeh roz aap ke PC ke zariye PSX se aate hain.')}</p>`}</div>`+skSaved(sym)}
+
+/* ---- full analysis: trend, volume, rates, RSI and fundamentals for short, medium and long term ---- */
+function skRsiStep(c,step,n){if(step>1){const s=[];for(let i=c.length-1;i>=0;i-=step)s.unshift(c[i]);c=s}return rsi(c,n)}
+function skFund(sym){const F=skFacts(sym),fin=((CO[sym]&&CO[sym].data&&CO[sym].data.fin)||[]).filter(r=>r.period_type==='year').sort((a,b)=>String(b.period).localeCompare(String(a.period)));let s=0;const why=[];
+  const ng=skN(F.net_income_yoy_growth_ttm)??(fin[0]&&fin[1]&&skN(fin[0].net_profit)!=null&&skN(fin[1].net_profit)?(fin[0].net_profit/Math.abs(fin[1].net_profit)-1)*100:null);
+  if(ng!=null){if(ng>10){s+=1;why.push([`Profit grew ${ng.toFixed(0)}% in a year.`,`Munafa saal mein ${ng.toFixed(0)}% barha.`])}else if(ng<-10){s-=1;why.push([`Profit fell ${Math.abs(ng).toFixed(0)}% in a year.`,`Munafa saal mein ${Math.abs(ng).toFixed(0)}% gira.`])}}
+  const de=skN(F.debt_to_equity_fq);if(de!=null){if(de<0.5){s+=0.5;why.push([`Low debt (debt ÷ equity ${de.toFixed(2)}).`,`Qarz kam (qarz ÷ equity ${de.toFixed(2)}).`])}else if(de>2){s-=1;why.push([`High debt (debt ÷ equity ${de.toFixed(2)}).`,`Qarz zyada (qarz ÷ equity ${de.toFixed(2)}).`])}}
+  const roe=skN(F.return_on_equity_fq);if(roe!=null){if(roe>15){s+=1;why.push([`Strong return on equity (${roe.toFixed(0)}%).`,`Malikon ke paise par achha munafa (${roe.toFixed(0)}%).`])}else if(roe<5){s-=0.5;why.push([`Weak return on equity (${roe.toFixed(0)}%).`,`Malikon ke paise par kam munafa (${roe.toFixed(0)}%).`])}}
+  const pe=skN(F.price_earnings_ttm),ni=skN(F.net_income_ttm);if(ni!=null&&ni<0){s-=1;why.push(['The company made a loss in the last 12 months.','Pichle 12 mahine mein company nuqsan mein rahi.'])}else if(pe!=null&&pe>0){if(pe<8){s+=0.5;why.push([`Cheap against earnings (P/E ${pe.toFixed(1)}).`,`Kamai ke muqable sasta (P/E ${pe.toFixed(1)}).`])}else if(pe>30){s-=0.5;why.push([`Expensive against earnings (P/E ${pe.toFixed(1)}).`,`Kamai ke muqable mehnga (P/E ${pe.toFixed(1)}).`])}}
+  const dy=skN(F.dividends_yield_current);if(dy!=null&&dy>=6){s+=0.5;why.push([`Good dividend yield (${dy.toFixed(1)}%).`,`Achha dividend yield (${dy.toFixed(1)}%).`])}
+  return{s:Math.max(-2,Math.min(2,s)),why,has:why.length>0}}
+function skVol(a){const V=volStats(a),D=a.D||{},c=(CO[a.sym]&&CO[a.sym].data&&CO[a.sym].data.co)||{};const ff=skN(c.free_float)||(skN(c.shares)&&skN(c.free_float_pct)?c.shares*c.free_float_pct/100:null);
+  const now=new Date(),pk=new Date(now.getTime()+5*3600000),wd=pk.getUTCDay(),mins=pk.getUTCHours()*60+pk.getUTCMinutes();const open=wd>0&&wd<6&&mins>=570&&mins<930;const frac=open?Math.max(0.05,(mins-570)/360):1;
+  const today=V.today||0,proj=open&&today?today/frac:today;let hold=0;try{const h=invCalc().hold.find(x=>x.sym===a.sym);hold=h?h.qty:0}catch(e){}
+  return{V,ff,open,frac,today,proj,used:V.v30&&today?today/V.v30*100:null,left:V.v30?Math.max(0,V.v30-today):null,easy:V.v30?Math.floor(V.v30*0.1):null,ffDay:ff&&V.v30?V.v30/ff*100:null,hold}}
+function skTerm(a,k){const c=a.R.map(r=>r.c),p=a.price,n=c.length;const cfg={short:[20,1,14,20],med:[50,5,14,60],long:[200,20,10,200]}[k];
+  const s=sma(c,cfg[0]),r=skRsiStep(c,cfg[1],cfg[2]),mu=slope(c,Math.min(n,cfg[3])),V=volStats(a);let sc=0;const why=[];
+  if(s){if(p>s){sc+=1;why.push([`Price is above its ${cfg[0]}-day average (${pxF(s)}).`,`Qeemat ${cfg[0]}-din average (${pxF(s)}) se upar he.`])}else{sc-=1;why.push([`Price is below its ${cfg[0]}-day average (${pxF(s)}).`,`Qeemat ${cfg[0]}-din average (${pxF(s)}) se neeche he.`])}}
+  else why.push([`Not enough history for the ${cfg[0]}-day average yet.`,`${cfg[0]}-din average ke liye history abhi kam he.`]);
+  if(mu>0.0004){sc+=1;why.push(['The trend line points up.','Trend ki lakeer upar ja rahi he.'])}else if(mu<-0.0004){sc-=1;why.push(['The trend line points down.','Trend ki lakeer neeche ja rahi he.'])}
+  if(r!=null){if(r<30){sc+=1;why.push([`RSI ${r.toFixed(0)}: fallen a lot, a bounce is common.`,`RSI ${r.toFixed(0)}: bohat gir chuka, wapas uthna aam he.`])}else if(r>70){sc-=1;why.push([`RSI ${r.toFixed(0)}: risen a lot, a pause or dip is common.`,`RSI ${r.toFixed(0)}: bohat chadh chuka, rukna ya girna aam he.`])}else why.push([`RSI ${r.toFixed(0)}: normal.`,`RSI ${r.toFixed(0)}: normal.`])}
+  if(V.vr!=null&&k!=='long'){if(V.vr>1.3&&sc!==0){sc+=sc>0?1:-1;why.push(['Recent volume is high, which backs the move.','Haal ka volume zyada he, jo is chaal ko sahara deta he.'])}else if(V.vr<0.6)why.push(['Volume is thin, so the signal is weaker.','Volume kam he, is liye ishara kamzor he.'])}
+  if(k==='long'){const f=skFund(a.sym);sc+=f.s;why.push(...f.why);if(!f.has)why.push(['Company results are not saved yet, so this uses price only.','Company ke results abhi save nahi, is liye sirf qeemat se andaza.'])}
+  const L=anaL(a)[{short:0,med:1,long:2}[k]];
+  return{k,sc,r,why,L,v:sc>=2?'g':sc<=-2?'r':'',lab:sc>=2?[tr('Strong','Mazboot')]:sc<=-2?[tr('Weak','Kamzor')]:[tr('Neutral, wait','Darmiyana, intezar')]}}
+const SKC={short:'light-dark(#0e7490,#67e8f9)',med:'light-dark(#15803d,#86efac)',long:'light-dark(#7c3aed,#c4b5fd)'};
+function skTgtChart(a){const L=anaL(a),R=a.R.slice(-120);if(R.length<5)return '';const t=d=>Date.parse(String(d).slice(0,10)+'T12:00:00');const t0=t(R[0].d),tl=t(R[R.length-1].d);
+  const ends=L.map(x=>t(x.exitDate)).filter(isFinite);const te=Math.max(tl+20*86400000,...ends);const ys=[...R.map(r=>r.c),...L.map(x=>x.target),...L.map(x=>x.stop)].filter(v=>v!=null&&isFinite(v));
+  let mn=Math.min(...ys),mx=Math.max(...ys);const pd=((mx-mn)||mx*0.05||1)*0.07;mn-=pd;mx+=pd;const W=340,H=230,T=12,B=18,x0=4,x1=W-46;
+  const X=v=>x0+(x1-x0)*(v-t0)/((te-t0)||1),Y=v=>T+(H-B-T)*(1-(v-mn)/((mx-mn)||1));const xl=X(tl),yl=Y(a.price);
+  const grid=jNice(mn,mx,5).map(v=>`<line class="jg" x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${x1+4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" style="fill:var(--mut)">${jAx(v)}</text>`).join('');
+  const price=R.map((r,i)=>(i?'L':'M')+X(t(r.d)).toFixed(1)+' '+Y(r.c).toFixed(1)).join('');
+  const fan=L.map(x=>{const xe=X(t(x.exitDate)),col=SKC[x.k];return `<path d="M${xl.toFixed(1)} ${yl.toFixed(1)}L${xe.toFixed(1)} ${Y(x.target).toFixed(1)}" style="stroke:${col}" stroke-width="2" fill="none"/><path d="M${xl.toFixed(1)} ${yl.toFixed(1)}L${xe.toFixed(1)} ${Y(x.stop).toFixed(1)}" style="stroke:${col}" stroke-width="1.2" stroke-dasharray="3 3" fill="none" opacity=".75"/>
+     <circle class="jdot" cx="${xe.toFixed(1)}" cy="${Y(x.target).toFixed(1)}" r="3.5" style="fill:${col};stroke:var(--card)" stroke-width="1.5"><title>${tr('Target','Target')} ${pxF(x.target)} · ${skDt(x.exitDate)}</title></circle><circle class="jdot" cx="${xe.toFixed(1)}" cy="${Y(x.stop).toFixed(1)}" r="2.5" style="fill:var(--red)"><title>Stop ${pxF(x.stop)}</title></circle>
+     <text x="${x1+4}" y="${(Y(x.target)+3).toFixed(1)}" font-size="9" font-weight="700" style="fill:${col}">${jAx(x.target)}</text>`}).join('');
+  const lab=[[t0,R[0].d,'start'],[tl,R[R.length-1].d,'middle'],[te,new Date(te).toISOString().slice(0,10),'end']].map(([v,d,an])=>`<text x="${X(v).toFixed(1)}" y="${H-4}" font-size="9" text-anchor="${an}" style="fill:var(--mut)">${esc(jD(d))}</text>`).join('');
+  return `<svg class="jfit skchart" viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px" role="img" aria-label="${tr('Price with short, medium and long term targets','Qeemat aur short, medium, long term targets')}"><rect x="${xl.toFixed(1)}" y="${T}" width="${(x1-xl).toFixed(1)}" height="${H-B-T}" style="fill:var(--line)" opacity=".35"/>${grid}
+    <line x1="${xl.toFixed(1)}" x2="${xl.toFixed(1)}" y1="${T}" y2="${H-B}" style="stroke:var(--mut)" stroke-dasharray="2 2"/><text x="${(xl+3).toFixed(1)}" y="${T+9}" font-size="9" style="fill:var(--mut)">${tr('Today','Aaj')}</text>
+    <path class="jl" d="${price}" fill="none" style="stroke:var(--ch1)" stroke-width="2" stroke-linejoin="round"/>${fan}<circle class="jdot" cx="${xl.toFixed(1)}" cy="${yl.toFixed(1)}" r="3.5" style="fill:var(--ch1);stroke:var(--card)" stroke-width="1.5"/>${lab}</svg>
+   <div class="lgd2">${L.map(x=>`<div><i class="k" style="border-color:${SKC[x.k]}"></i><div><b>${tr(x.label[0],x.label[1])}</b> <span>· ${tr('target','target')} ${pxF(x.target)} (${x.tgtPct>=0?'+':''}${x.tgtPct.toFixed(1)}%) ${pxW(x.exitDate,x.dTarget)} · ${tr('stop','stop')} ${pxF(x.stop)} (${x.stopPct.toFixed(1)}%)</span></div></div>`).join('')}
+    <div class="mut" style="font-size:11px">${tr('Solid line = target, dotted line = stop. Each ends on the date the price may reach it.','Seedhi lakeer = target, nuqton wali = stop. Har lakeer us tareekh par khatam hoti he jab qeemat wahan pohanch sakti he.')}</div></div>`}
+function skVerdict(a){if(!a||a.n<15)return '';coLoad(a.sym);const S=['short','med','long'].map(k=>skTerm(a,k)),Q=skVol(a),V=Q.V;
+  const vol=[];if(V.has){if(Q.used!=null)vol.push([`Today ${fmV(Q.today)} shares have traded: ${Q.used.toFixed(0)}% of a normal day (${fmV(V.v30)}).`,`Aaj ${fmV(Q.today)} shares bik chuke: aam din (${fmV(V.v30)}) ka ${Q.used.toFixed(0)}%.`]);
+    if(Q.open&&Q.today)vol.push([`At this pace today may end near ${fmV(Q.proj)} shares${Q.left?`; about ${fmV(Q.left)} more to reach a normal day`:''}.`,`Isi raftaar se aaj takreeban ${fmV(Q.proj)} shares bikenge${Q.left?`; aam din tak takreeban ${fmV(Q.left)} aur`:''}.`]);
+    else if(!Q.open&&Q.left!=null&&Q.today)vol.push([Q.today>=V.v30?'The market is closed; today traded more than a normal day.':'The market is closed; today traded less than a normal day.',Q.today>=V.v30?'Market band he; aaj aam din se zyada kaarobar hua.':'Market band he; aaj aam din se kam kaarobar hua.']);
+    if(Q.easy)vol.push([`You can usually buy or sell about ${fmV(Q.easy)} shares a day (Rs ${fmRs(Q.easy*a.price)}) without moving the price much.`,`Aam taur par roz takreeban ${fmV(Q.easy)} shares (Rs ${fmRs(Q.easy*a.price)}) bina qeemat hilaye khareed ya bech sakte hain.`]);
+    if(Q.ffDay!=null)vol.push([`A normal day trades ${Q.ffDay.toFixed(2)}% of the free-float shares.`,`Aam din mein free float ka ${Q.ffDay.toFixed(2)}% bikta he.`]);
+    if(Q.hold&&Q.easy)vol.push([`Selling all your ${fmV(Q.hold)} shares would take about ${Math.max(1,Math.ceil(Q.hold/Q.easy))} day(s) at that pace.`,`Aap ke ${fmV(Q.hold)} shares is raftaar se takreeban ${Math.max(1,Math.ceil(Q.hold/Q.easy))} din mein bik sakte hain.`])}
+  else vol.push(['Volume is not saved in the history yet.','History mein volume abhi save nahi.']);
+  const rates=[[`Price ${pxF(a.price)} · 52-week ${pxF(a.lo)} – ${pxF(a.hi)} · support ${pxF(a.sup)} · resistance ${pxF(a.res)}.`,`Qeemat ${pxF(a.price)} · 52 hafte ${pxF(a.lo)} – ${pxF(a.hi)} · sahara ${pxF(a.sup)} · rukawat ${pxF(a.res)}.`]];
+  return `<div class="card" style="margin-top:12px"><b class="mont">${tr('Full analysis','Mukammal analysis')}</b><div class="mut sm">${tr('Trend, volume, rates, RSI and company results together.','Trend, volume, rates, RSI aur company ke results mila kar.')}</div>${skTgtChart(a)}
+   <div class="g3" style="margin-top:10px;gap:8px">${S.map(s=>`<div class="kp card" style="padding:8px"><span>${tr({short:'Short',med:'Medium',long:'Long'}[s.k],{short:'Short',med:'Medium',long:'Long'}[s.k])}</span><b class="${s.v==='g'?'grn':s.v==='r'?'red':''}" style="font-size:14px">${s.lab[0]}</b><i>RSI ${s.r!=null?s.r.toFixed(0):'–'}</i></div>`).join('')}</div>
+   ${S.map(s=>`<details class="skd"><summary><b>${tr(s.L.label[0],s.L.label[1])}</b> · <span class="${s.v==='g'?'grn':s.v==='r'?'red':''}">${s.lab[0]}</span></summary><ul class="vlist">${s.why.map(w=>`<li>${tr(w[0],w[1])}</li>`).join('')}<li>${tr(`Buy zone ${pxF(s.L.entryLo)} – ${pxF(s.L.entryHi)}, target ${pxF(s.L.target)} ${pxW(s.L.exitDate,s.L.dTarget)}, stop ${pxF(s.L.stop)}.`,`Khareed zone ${pxF(s.L.entryLo)} – ${pxF(s.L.entryHi)}, target ${pxF(s.L.target)} ${pxW(s.L.exitDate,s.L.dTarget)}, stop ${pxF(s.L.stop)}.`)}</li></ul></details>`).join('')}
+   <div class="mut sm" style="margin-top:10px"><b>${tr('Volume','Volume')}</b></div><ul class="vlist">${vol.map(w=>`<li>${tr(w[0],w[1])}</li>`).join('')}</ul>
+   <div class="mut sm" style="margin-top:6px"><b>${tr('Rates','Rates')}</b></div><ul class="vlist">${rates.map(w=>`<li>${tr(w[0],w[1])}</li>`).join('')}</ul>
+   ${a.R.off?`<p class="mut sm" style="margin:6px 0 0">${tr('Offline: using the price history saved in this phone.','Offline: phone mein save price history se.')}</p>`:''}
+   <p class="mut sm" style="margin:8px 0 0">${tr('This is an estimate from past prices, volume and results, not advice. Decide with your own research.','Yeh purani qeemat, volume aur results se andaza he, mashwara nahi. Faisla apni research se karein.')}</p></div>`}
+function skFundNote(a){const f=skFund(a.sym);if(!f.has)return tr('Company results show in the Company and Financials tabs once they are collected.','Company ke results jama hone par Company aur Financials tab mein dikhte hain.');
+  return f.why.map(w=>tr(w[0],w[1])).join(' ')}
+function symInfoHtml(sym){const so=SYMI[sym];return skPanel(sym,()=>`${so&&so.a?skVerdict(so.a):''}${symInfoHtmlA(sym)}`)}
 /* ---------- Welcome summary after login ---------- */
 let WELC={};
 function netSummary(){const b=bal();const ac=visAcc('money');const cash=ac.reduce((s,a)=>s+(b[a.id]||0),0);const pp=S.accounts.filter(a=>a.kind==='person');
@@ -3369,6 +3546,9 @@ function invCSV(){const q=v=>{const x=String(v??'');return /[",\n]/.test(x)?'"'+
 
 /* ---------- actions ---------- */
 const ACT={
+  sktab:b=>{SKT.tab=b.dataset.v;if(b.dataset.s&&SKT.tab!=='ana')coLoad(b.dataset.s);skRedraw()},
+  skper:b=>{SKT.per=b.dataset.v;skRedraw()},
+  skall:()=>coSaveAll(false),
   mktref:()=>mktLoad(true),
   mktmore:()=>{MKT.lim+=80;mktDraw(true)},
   mktset:b=>{MKT[b.dataset.k]=b.dataset.v;MKT.lim=80;mktDraw()},
@@ -3868,8 +4048,12 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='helpq'){HQ=e.t
 window.__jebHelp={go:helpGo,ids:()=>HELP.map(h=>h.id)};
 /* ---------- Version, "What's new", update alert (saad 2026-12-09) ----------
    Bump APPV (+ WHATS, + version.json in the GitHub repo) on EVERY publish. The GitHub app reads version.json and shows a bar when the build there is newer. */
-const APPV={v:'2026-12-11',build:3};
+const APPV={v:'2026-12-11',build:4};
 const WHATS=[
+ {b:4,d:'2026-12-11',t:[
+  ['Tap any PSX stock: Analysis, Company, Financials, Dividends and Announcements tabs on one page.','Kisi bhi PSX share par tap karein: Analysis, Company, Financials, Dividends aur Announcements ke tabs ek hi page par.'],
+  ['Full analysis: trend, volume (traded today and left), rates, RSI and company results, with short, medium and long term targets drawn ahead by date.','Mukammal analysis: trend, volume (aaj kitna bika, kitna baqi), rates, RSI aur company ke results, aur short, medium, long term targets tareekh ke hisaab se chart par.'],
+  ['Company data, results, dividends and announcements update every day and are saved in your phone, so they show offline too.','Company ka data, results, dividends aur elaanat roz update hote hain aur phone mein save rehte hain, is liye offline bhi dikhte hain.']]},
  {b:3,d:'2026-12-11',t:[
   ['Compare any number of weeks, months, quarters or years, by normal year or financial year (July to June).','Jitne chahein hafte, mahine, quarter ya saal compare karein, normal saal ya financial year (July se June) ke hisaab se.'],
   ['Same month or quarter against last year, or 2 to 6 years back: ask "nov ka kharcha pichle saal ke nov se".','Wahi mahina ya quarter pichle saal se, ya 2 se 6 saal pehle se: "nov ka kharcha pichle saal ke nov se" poochein.'],
@@ -4675,7 +4859,7 @@ function holdAdvice(a,L,C){let h=null;try{h=invCalc().hold.find(x=>x.sym===a.sym
    <div class="cvd ${act==='exit'?'r':act==='hold'?'':'g'}">${tr(lab[0],lab[1])}</div><p class="sm" style="margin:6px 0 0">${tr(why[0],why[1])}</p><ul class="vlist">${ex.map(e=>`<li>${tr(e[0],e[1])}</li>`).join('')}</ul>
    <p class="mut sm" style="margin:8px 0 0">${tr('This is an estimate from past prices and volume, not advice. Decide with your own research.','Yeh purani qeemat aur volume se andaza he, mashwara nahi. Faisla apni research se karein.')}</p></div>`}
 function anaExtra(a){const L=anaL(a),T=anaTags(a),Rg=anaRanges(a),C=circuitCall(a),VN=volNotes(a);let h='';
-  h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Type of stock','Stock ki qisam')}</b><div class="tgs">${T.map(x=>`<div><span class="tg ${x[0]}">${esc(tr(x[1],x[2]))}</span><span>${esc(tr(x[3],x[4]))}</span></div>`).join('')}</div><p class="mut sm" style="margin:8px 0 0">${tr('Only PE, size, dividend and trading are known here; full fundamentals (profit growth, debt) are not.','Yahan sirf PE, size, dividend aur trading ka pata he; poora fundamental (munafa barhna, qarz) maujood nahi.')}</p></div>`;
+  h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Type of stock','Stock ki qisam')}</b><div class="tgs">${T.map(x=>`<div><span class="tg ${x[0]}">${esc(tr(x[1],x[2]))}</span><span>${esc(tr(x[3],x[4]))}</span></div>`).join('')}</div><p class="mut sm" style="margin:8px 0 0">${esc(skFundNote(a))}</p></div>`;
   h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Price ranges','Qeemat ki ranges')}</b>${rangeRow(tr('Day range (low – high)','Aaj ki range (low – high)'),Rg.day,a.price)}${rangeRow(tr('52-week range','52 hafte ki range'),Rg.w52,a.price)}${rangeRow(tr('Circuit range (lower – upper)','Circuit range (lower – upper)'),Rg.circ,a.price)}${Rg.day&&Rg.circ?'':`<p class="mut sm" style="margin:8px 0 0">${tr('Live day and circuit numbers are not available right now.','Aaj aur circuit ke live number abhi nahi mil rahe.')}</p>`}</div>`;
   h+=`<div class="card" style="margin-top:12px"><b class="mont">${tr('Circuit watch (estimate)','Circuit ka andaza')}</b>`;
   if(!C)h+=`<p class="mut sm" style="margin:6px 0 0">${tr('Live circuit data is not available right now.','Circuit ka live data abhi nahi mil raha.')}</p>`;
@@ -4717,7 +4901,7 @@ function saV(){if(!SA.sym){SA.sym=heldSyms()[0]||'';if(SA.sym&&!SA.busy)setTimeo
   if(SA.busy)return h+`<div class="card mut" style="margin-top:12px">${esc(tr(`Loading ${SA.sym} history…`,`${SA.sym} ki history aa rahi hai…`))}</div>`;
   if(SA.err)return h+`<div class="card" style="margin-top:12px">${esc(SA.err)}</div>`;
   if(!a)return h;
-  return h+saBody(a)+NOTE()}
+  return h+skPanel(a.sym,()=>skVerdict(a)+saBody(a))+NOTE()}
 function saBody(a,mini){
   if(a.n<15)return `<div class="card" style="margin-top:12px"><b>${esc(a.sym)}</b>: ${tr(`only ${a.n} days of history so far. A good calculation needs at least 30 days (better 200). On the PC, download older dates with <b>PSX Download</b>.`,`abhi sirf ${a.n} din ki history hai. Achhe hisaab ke liye kam az kam 30 din (behtar 200) chahiye. PC par <b>PSX Download</b> se purani dates ki files bhi download kar lein.`)}</div>`;
   const nm=PXH.idx&&PXH.idx.symbols&&PXH.idx.symbols[a.sym]?PXH.idx.symbols[a.sym][0]:'';const up=a.tcls==='red';
@@ -4729,7 +4913,7 @@ function saBody(a,mini){
   h+=anaExtra(a);
   return h}
 async function saRun(sym){sym=(sym||SA.sym||'').toUpperCase().trim();if(!sym)return toast(tr('Type a symbol','Symbol likhein'));SA={sym,busy:true,err:'',res:null};renderInv();
-  try{phIndex().catch(()=>{});let R=await phHist(sym);R=await phLive(sym,R);if(!R.length)throw{code:'nosym'};SA.res=R.length?analyse(sym,R):null;if(SA.res)SA.res.D=await sbDetail(sym).catch(()=>null)}
+  try{phIndex().catch(()=>{});let R=await skHist(sym);SA.res=R.length?analyse(sym,R):null;if(SA.res)SA.res.D=await sbDetail(sym).catch(()=>null)}
   catch(e){SA.err=e&&e.code==='nosym'?tr(`No history for ${sym} on Drive. Check the symbol (e.g. FFC, OGDC).`,`${sym} ki history Drive par nahi mili. Symbol theek likhein (jaise FFC, OGDC).`):phErr(e);if(e&&e.code==='g_login')gLogin(()=>saRun(sym))}
   SA.busy=false;if(ITAB==='ana'&&ASUB==='stk')renderInv()}
 
@@ -4801,9 +4985,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.tar
 /* tapping a stock (saad 2026-12-08): its Analysis + Dividend estimate show above the ledger */
 const SYMI={};
 function symInfoLoad(sym){const o=SYMI[sym];if(o&&(o.busy||Date.now()-o.at<600000))return;SYMI[sym]={busy:true,at:Date.now()};
-  (async()=>{const r={busy:false,at:Date.now()};try{let R=await phHist(sym);R=await phLive(sym,R);if(!R.length)throw{code:'nosym'};r.a=analyse(sym,R);r.a.D=await sbDetail(sym).catch(()=>null);const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
+  (async()=>{const r={busy:false,at:Date.now()};try{let R=await skHist(sym);r.a=analyse(sym,R);r.a.D=await sbDetail(sym).catch(()=>null);const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
     catch(e){r.err=e&&e.code==='nosym'?tr(`No price history for ${sym} on Drive yet.`,`${sym} ki price history Drive par abhi nahi.`):phErr(e);r.code=e&&e.code}SYMI[sym]=r;if(SH.length)refreshSheet()})()}
-function symInfoHtml(sym){const o=SYMI[sym];if(!o||o.busy){symInfoLoad(sym);return `<div class="card mut syminfo" style="margin-top:12px">${esc(tr(`Loading ${sym} analysis and dividend…`,`${sym} ka jaiza aur dividend aa raha hai…`))}</div>`}
+function symInfoHtmlA(sym){const o=SYMI[sym];if(!o||o.busy){symInfoLoad(sym);return `<div class="card mut syminfo" style="margin-top:12px">${esc(tr(`Loading ${sym} analysis and dividend…`,`${sym} ka jaiza aur dividend aa raha hai…`))}</div>`}
   if(o.err)return `<div class="card syminfo" style="margin-top:12px"><b class="mont">${tr('Analysis & dividend','Jaiza aur dividend')}</b><div class="mut sm" style="margin-top:4px">${esc(o.err)}</div></div>`;
   return `<div class="syminfo"><div class="sec" style="margin-top:14px"><h2>${tr('Analysis','Jaiza')}</h2></div>${saBody(o.a,true)}
    <div class="sec" style="margin-top:14px"><h2>${tr('Dividend','Dividend')}</h2></div><div class="card" style="margin-top:8px">${o.p?dpPredCards(o.p):`<div class="mut sm">${tr('No dividend record found yet.','Abhi koi dividend record nahi mila.')}</div>`}
