@@ -1,7 +1,11 @@
 /* ---------- Version, "What's new", update alert (saad 2026-12-09) ----------
    Bump APPV (+ WHATS, + version.json in the GitHub repo) on EVERY publish. The GitHub app reads version.json and shows a bar when the build there is newer. */
-const APPV={v:'2026-12-12',build:6};
+const APPV={v:'2026-12-12',build:7};
 const WHATS=[
+ {b:7,d:'2026-12-12',t:[
+  ['Levels record: every trading day Jeb saves the entry, target and stop levels from Stock Analysis for your stocks by itself, and checks later whether the target or the stop was reached and when. Open it in Analytics → Levels record; tap a stock for the day-by-day detail and status report.','Levels ka record: Jeb har karobari din Stock ka jaiza ke entry, target aur stop levels aap ke stocks ke liye khud save karta he, aur baad mein check karta he ke target ya stop laga ya nahi, aur kab. Analytics → Levels ka record mein dekhein; din ba din tafseel aur status report ke liye stock par tap karein.'],
+  ['Roman Urdu: the stock Analysis tab now says Jaiza everywhere.','Roman Urdu: stock ka Analysis tab ab har jagah Jaiza kehta he.'],
+  ['Reports: swiping on a chart changes the month again (a zoomed chart still pans).','Reports: chart par swipe karne se mahina phir badalta he (zoom kiya hua chart ab bhi sarakta he).']]},
  {b:6,d:'2026-12-12',t:[
   ['Changing the language now switches every screen and message at once.','Zubaan badalne se ab har screen aur message foran badal jata he.'],
   ['Jeb checks for a new version by itself, shows "Updating" and can update automatically. Menu also has Check for update.','Jeb khud naya version check karta he, "Updating" dikhata he aur khud update ho sakta he. Menu mein Update check bhi he.'],
@@ -17,7 +21,7 @@ const WHATS=[
   ['Financials: profit/loss, EPS and sales charts by quarter or year, and the latest result vs the same period last year.','Financials: quarter ya saal ke hisaab se munafa/nuqsan, EPS aur sales ke charts, aur naya result pichle saal ki isi muddat ke muqable mein.']]},
  {b:4,d:'2026-12-11',t:[
   ['Tap any PSX stock: Analysis, Company, Financials, Dividends and Announcements tabs on one page.','Kisi bhi PSX share par tap karein: Analysis, Company, Financials, Dividends aur Announcements ke tabs ek hi page par.'],
-  ['Full analysis: trend, volume (traded today and left), rates, RSI and company results, with short, medium and long term targets drawn ahead by date.','Mukammal analysis: trend, volume (aaj kitna bika, kitna baqi), rates, RSI aur company ke results, aur short, medium, long term targets tareekh ke hisaab se chart par.'],
+  ['Full analysis: trend, volume (traded today and left), rates, RSI and company results, with short, medium and long term targets drawn ahead by date.','Mukammal jaiza: trend, volume (aaj kitna bika, kitna baqi), rates, RSI aur company ke results, aur short, medium, long term targets tareekh ke hisaab se chart par.'],
   ['Company data, results, dividends and announcements update every day and are saved in your phone, so they show offline too.','Company ka data, results, dividends aur elaanat roz update hote hain aur phone mein save rehte hain, is liye offline bhi dikhte hain.']]},
  {b:3,d:'2026-12-11',t:[
   ['Compare any number of weeks, months, quarters or years, by normal year or financial year (July to June).','Jitne chahein hafte, mahine, quarter ya saal compare karein, normal saal ya financial year (July se June) ke hisaab se.'],

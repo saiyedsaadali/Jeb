@@ -631,6 +631,17 @@ textarea.inp{padding:12px 14px;min-height:110px;resize:vertical;line-height:1.5}
 .jfit .jl{filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--brand2) 25%,transparent))}
 @media (prefers-reduced-motion:reduce){.hrow,.mtag{transition:none}.hrow:active{transform:none}}
 </style>
+<style>/* Levels record (2026-12-12) */
+.lvp{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px;background:var(--chip);white-space:nowrap}
+.lvp.g{background:color-mix(in srgb,var(--grn) 18%,transparent);color:var(--grn)}.lvp.r{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.lvnow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:8px}
+.lvlv{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.lvlv span{color:var(--mut)}.lvlv b{color:var(--ink)}.lvlv b.grn{color:var(--grn)}.lvlv b.red{color:var(--red)}
+.lvchips{display:flex;flex-wrap:wrap;gap:6px}.lvchips .chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:99px;padding:3px 4px 3px 10px;font-size:12.5px;font-weight:700}
+.lvx{border:0;background:none;color:var(--mut);font-size:16px;line-height:1;padding:0 6px;cursor:pointer}
+.lvsum .kp b{font-size:18px}
+.lvday .row{gap:8px}
+@media (min-width:900px){.lvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.lvsum{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
 <div id="dlgs"></div>
 
 <script>
@@ -869,7 +880,9 @@ function docsOf(){
   const meta=JSON.parse(JSON.stringify(S));delete meta.txs;const months={};
   for(const t of S.txs){const m=t.date.slice(0,7);(months[m]=months[m]||[]).push(t)}
   meta.months=Object.keys(months).sort();const out={};
-  for(const k in synced)if(k.startsWith('tx_'))out[k]={list:[]};
+  for(const k in synced)if(k.startsWith('tx_')||k.startsWith('lv_'))out[k]={list:[]};
+  /* levels record: one online part per stock so no part gets too big */
+  if(meta.lvl&&meta.lvl.log){const lg=meta.lvl.log;meta.lvl=Object.assign({},meta.lvl);delete meta.lvl.log;meta.lvSyms=Object.keys(lg).sort();for(const k of meta.lvSyms)out['lv_'+k]={list:lg[k]}}
   for(const m in months)out['tx_'+m]={list:months[m]};
   out.meta=meta;return out}
 function persist(){try{localStorage.setItem(skey('hk_state'),JSON.stringify(S))}catch(e){}}
@@ -900,10 +913,11 @@ async function syncLoad(){if(!DB)return;const pid=PID;setSync('loading');
     if(m.exists){const meta=JSON.parse(JSON.stringify(m.data()));
       if((meta.rev||0)>(S.rev||0)){const txs=[];
         for(const mo of meta.months||[]){const s=await col().doc(docId('tx_'+mo)).get();if(s.exists)txs.push(...JSON.parse(JSON.stringify(s.data().list||[])))}if(pid!==PID)return;
-        delete meta.months;S={...fresh(),...meta,txs};persist();synced={};
+        if(meta.lvSyms){const lg={};for(const k of meta.lvSyms){try{const s=await col().doc(docId('lv_'+k)).get();if(s.exists)lg[k]=JSON.parse(JSON.stringify(s.data().list||[]))}catch(e){}}if(pid!==PID)return;meta.lvl=Object.assign({},meta.lvl||{},{log:lg})}
+        delete meta.lvSyms;delete meta.months;S={...fresh(),...meta,txs};persist();synced={};
         const d=docsOf();for(const k in d)synced[k]=JSON.stringify(d[k]);
         setSync('ok');runRecurring();render();refreshSheet();return}
-      for(const mo of meta.months||[])synced['tx_'+mo]='?'}
+      for(const mo of meta.months||[])synced['tx_'+mo]='?';for(const k of meta.lvSyms||[])synced['lv_'+k]='?'}
     if(S.rev)flush();else setSync('ok');
   }catch(e){setSync('err')}}
 async function saveReceipt(id,data){R[id]=data;try{localStorage.setItem(skey('hk_r'),JSON.stringify(R))}catch(e){}
@@ -1106,9 +1120,9 @@ function swPeek(dir){const c=swCtx();const v0=c&&c.view;if(!v0||c.sheet)return n
   document.addEventListener('touchstart',e=>{on=false;EDGE=null;reset();if(RUN){const R=RUN;RUN=null;R();if(!e.target.isConnected)return}if(e.touches.length!==1)return;const t=e.touches[0];
     if(t.clientX<24&&!SH.length&&!document.querySelector('.dlgw,.langpick,.lock,.rmw')){EDGE={x:t.clientX,y:t.clientY,t:Date.now()};return}
     if(t.clientX<20||t.clientX>innerWidth-20)return;
-    const c=swCtx();if(!c||!c.el.contains(e.target))return;if(e.target.closest('header.top,.shead .topbar,.nav,.lchart,.jz,.rng'))return;if(hScroll(e.target,c.el))return;
+    const c=swCtx();if(!c||!c.el.contains(e.target))return;if(e.target.closest('header.top,.shead .topbar,.nav,.lchart,.jz.zoomed,.rng'))return;if(hScroll(e.target,c.el))return;
     x0=x1=lx=t.clientX;y0=y1=t.clientY;t0=lt=Date.now();vx=0;on=true},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];if(!t)return;x1=t.clientX;y1=t.clientY;const dx=x1-x0,dy=y1-y0;
+  document.addEventListener('touchmove',e=>{if(!on)return;if(e.touches.length>1&&lock===null){on=false;return}const t=e.touches[0];if(!t)return;x1=t.clientX;y1=t.clientY;const dx=x1-x0,dy=y1-y0;
     {const n=Date.now(),dt=n-lt;if(dt>0){vx=vx*.4+((x1-lx)/dt)*.6;lx=x1;lt=n}}
     if(lock===null){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.1)lock='h';else if(Math.abs(dy)>10)lock='v'}
     if(lock!=='h')return;if(e.cancelable)e.preventDefault();
@@ -2349,7 +2363,7 @@ function skState(sym){const o=CO[sym];if(!o||(!o.data&&o.busy))return `<div clas
 function skSaved(sym){const o=CO[sym];if(!o||!o.at)return '';return `<p class="mut sm" style="margin:8px 2px 0">${o.off?tr('Offline: showing the copy saved in this phone','Offline: phone mein save copy dikh rahi he'):tr('Saved in this phone for offline too','Offline ke liye phone mein bhi save he')} · ${new Date(o.at).toLocaleString(LANG==='en'?'en-GB':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>`}
 
 /* ---- tabs ---- */
-const SKTL=()=>[['ana',tr('Analysis','Analysis')],['co',tr('Company','Company')],['fin',tr('Financials','Financials')],['div',tr('Dividends','Dividends')],['ann',tr('Announcements','Announcements')]];
+const SKTL=()=>[['ana',tr('Analysis','Jaiza')],['co',tr('Company','Company')],['fin',tr('Financials','Financials')],['div',tr('Dividends','Dividends')],['ann',tr('Announcements','Announcements')]];
 function skBar(sym){return `<div class="sktabs" data-noswipe="1">${SKTL().map(([k,l])=>`<button class="${SKT.tab===k?'on':''}" data-act="sktab" data-v="${k}" data-s="${esc(sym)}">${l}</button>`).join('')}</div>`}
 function skPanel(sym,ana){sym=String(sym||'').toUpperCase();coLoad(sym);const t=SKT.tab;
   return `<div class="skp">${skBar(sym)}${t==='ana'?ana():t==='co'?skCo(sym):t==='fin'?skFin(sym):t==='div'?skDiv(sym):skAnn(sym)}</div>`}
@@ -2476,7 +2490,7 @@ function skVerdict(a){if(!a||a.n<15)return '';coLoad(a.sym);const S=['short','me
     if(Q.hold&&Q.easy)vol.push([`Selling all your ${fmV(Q.hold)} shares would take about ${Math.max(1,Math.ceil(Q.hold/Q.easy))} day(s) at that pace.`,`Aap ke ${fmV(Q.hold)} shares is raftaar se takreeban ${Math.max(1,Math.ceil(Q.hold/Q.easy))} din mein bik sakte hain.`])}
   else vol.push(['Volume is not saved in the history yet.','History mein volume abhi save nahi.']);
   const rates=[[`Price ${pxF(a.price)} · 52-week ${pxF(a.lo)} – ${pxF(a.hi)} · support ${pxF(a.sup)} · resistance ${pxF(a.res)}.`,`Qeemat ${pxF(a.price)} · 52 hafte ${pxF(a.lo)} – ${pxF(a.hi)} · sahara ${pxF(a.sup)} · rukawat ${pxF(a.res)}.`]];
-  return `<div class="card" style="margin-top:12px"><b class="mont">${tr('Full analysis','Mukammal analysis')}</b><div class="mut sm">${tr('Trend, volume, rates, RSI and company results together.','Trend, volume, rates, RSI aur company ke results mila kar.')}</div>${skTgtChart(a)}
+  return `<div class="card" style="margin-top:12px"><b class="mont">${tr('Full analysis','Mukammal jaiza')}</b><div class="mut sm">${tr('Trend, volume, rates, RSI and company results together.','Trend, volume, rates, RSI aur company ke results mila kar.')}</div>${skTgtChart(a)}
    <div class="g3" style="margin-top:10px;gap:8px">${S.map(s=>`<div class="kp card" style="padding:8px"><span>${tr({short:'Short',med:'Medium',long:'Long'}[s.k],{short:'Short',med:'Medium',long:'Long'}[s.k])}</span><b class="${s.v==='g'?'grn':s.v==='r'?'red':''}" style="font-size:14px">${s.lab[0]}</b><i>RSI ${s.r!=null?s.r.toFixed(0):'–'}</i></div>`).join('')}</div>
    ${S.map(s=>`<details class="skd"><summary><b>${tr(s.L.label[0],s.L.label[1])}</b> · <span class="${s.v==='g'?'grn':s.v==='r'?'red':''}">${s.lab[0]}</span></summary><ul class="vlist">${s.why.map(w=>`<li>${tr(w[0],w[1])}</li>`).join('')}<li>${tr(`Buy zone ${pxF(s.L.entryLo)} – ${pxF(s.L.entryHi)}, target ${pxF(s.L.target)} ${pxW(s.L.exitDate,s.L.dTarget)}, stop ${pxF(s.L.stop)}.`,`Khareed zone ${pxF(s.L.entryLo)} – ${pxF(s.L.entryHi)}, target ${pxF(s.L.target)} ${pxW(s.L.exitDate,s.L.dTarget)}, stop ${pxF(s.L.stop)}.`)}</li></ul></details>`).join('')}
    <div class="mut sm" style="margin-top:10px"><b>${tr('Volume','Volume')}</b></div><ul class="vlist">${vol.map(w=>`<li>${tr(w[0],w[1])}</li>`).join('')}</ul>
@@ -4408,7 +4422,7 @@ function pchSheet(){return{title:tr('Chart','Chart')+' · '+PCH.sym,live:true,ht
    ${jRangeStats(R)}
    <div class="lgd2"><div><i class="k" style="border-color:var(--ch1)"></i><div><b>${tr('Price','Qeemat')}</b> <span>· ${tr('closing price each day','har din ki closing qeemat')}</span></div></div><div><i class="k" style="border-color:var(--ch2)"></i><div><b>${tr('20-day avg','20-din avg')}</b> <span>· ${tr('short-term trend','chhote waqt ka trend')}</span></div></div><div><i class="k dash" style="border-color:var(--ch3)"></i><div><b>${tr('50-day avg','50-din avg')}</b> <span>· ${tr('longer trend','lamba trend')}</span></div></div>
    <div class="mut" style="font-size:11px">${tr('Tap or drag on the chart to see the date and values.','Chart par tap karein ya ungli chalayen, tareekh aur qeemat nazar aayegi.')}</div></div></div>
-   <div class="row" style="gap:8px;margin-top:12px"><button class="btn o s" style="width:auto" data-act="syman" data-v="stk" data-s="${esc(PCH.sym)}">${tr('Stock analysis','Share ka analysis')}</button><button class="btn o s" style="width:auto" data-act="invsym" data-s="${esc(PCH.sym)}">${tr('Open stock ledger','Share ka ledger kholein')}</button></div>`}}}
+   <div class="row" style="gap:8px;margin-top:12px"><button class="btn o s" style="width:auto" data-act="syman" data-v="stk" data-s="${esc(PCH.sym)}">${tr('Stock analysis','Share ka jaiza')}</button><button class="btn o s" style="width:auto" data-act="invsym" data-s="${esc(PCH.sym)}">${tr('Open stock ledger','Share ka ledger kholein')}</button></div>`}}}
 async function pchOpen(sym){sym=String(sym||'').toUpperCase();if(!sym)return;Object.assign(PCH,{sym,R:null,busy:true,err:''});openSheet(pchSheet());
   try{const o=typeof SYMI!=='undefined'&&SYMI[sym];let R=o&&o.a&&o.a.R;if(!R){try{phIndex().catch(()=>{})}catch(_){}R=await phHist(sym);R=await phLive(sym,R)}if(!R||!R.length)throw{code:'nosym'};PCH.R=R}
   catch(e){PCH.err=e&&e.code==='nosym'?tr(`No price history for ${sym}.`,`${sym} ki qeemat ki history nahi mili.`):phErr(e)}
@@ -4540,8 +4554,12 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='helpq'){HQ=e.t
 window.__jebHelp={go:helpGo,ids:()=>HELP.map(h=>h.id)};
 /* ---------- Version, "What's new", update alert (saad 2026-12-09) ----------
    Bump APPV (+ WHATS, + version.json in the GitHub repo) on EVERY publish. The GitHub app reads version.json and shows a bar when the build there is newer. */
-const APPV={v:'2026-12-12',build:6};
+const APPV={v:'2026-12-12',build:7};
 const WHATS=[
+ {b:7,d:'2026-12-12',t:[
+  ['Levels record: every trading day Jeb saves the entry, target and stop levels from Stock Analysis for your stocks by itself, and checks later whether the target or the stop was reached and when. Open it in Analytics → Levels record; tap a stock for the day-by-day detail and status report.','Levels ka record: Jeb har karobari din Stock ka jaiza ke entry, target aur stop levels aap ke stocks ke liye khud save karta he, aur baad mein check karta he ke target ya stop laga ya nahi, aur kab. Analytics → Levels ka record mein dekhein; din ba din tafseel aur status report ke liye stock par tap karein.'],
+  ['Roman Urdu: the stock Analysis tab now says Jaiza everywhere.','Roman Urdu: stock ka Analysis tab ab har jagah Jaiza kehta he.'],
+  ['Reports: swiping on a chart changes the month again (a zoomed chart still pans).','Reports: chart par swipe karne se mahina phir badalta he (zoom kiya hua chart ab bhi sarakta he).']]},
  {b:6,d:'2026-12-12',t:[
   ['Changing the language now switches every screen and message at once.','Zubaan badalne se ab har screen aur message foran badal jata he.'],
   ['Jeb checks for a new version by itself, shows "Updating" and can update automatically. Menu also has Check for update.','Jeb khud naya version check karta he, "Updating" dikhata he aur khud update ho sakta he. Menu mein Update check bhi he.'],
@@ -4557,7 +4575,7 @@ const WHATS=[
   ['Financials: profit/loss, EPS and sales charts by quarter or year, and the latest result vs the same period last year.','Financials: quarter ya saal ke hisaab se munafa/nuqsan, EPS aur sales ke charts, aur naya result pichle saal ki isi muddat ke muqable mein.']]},
  {b:4,d:'2026-12-11',t:[
   ['Tap any PSX stock: Analysis, Company, Financials, Dividends and Announcements tabs on one page.','Kisi bhi PSX share par tap karein: Analysis, Company, Financials, Dividends aur Announcements ke tabs ek hi page par.'],
-  ['Full analysis: trend, volume (traded today and left), rates, RSI and company results, with short, medium and long term targets drawn ahead by date.','Mukammal analysis: trend, volume (aaj kitna bika, kitna baqi), rates, RSI aur company ke results, aur short, medium, long term targets tareekh ke hisaab se chart par.'],
+  ['Full analysis: trend, volume (traded today and left), rates, RSI and company results, with short, medium and long term targets drawn ahead by date.','Mukammal jaiza: trend, volume (aaj kitna bika, kitna baqi), rates, RSI aur company ke results, aur short, medium, long term targets tareekh ke hisaab se chart par.'],
   ['Company data, results, dividends and announcements update every day and are saved in your phone, so they show offline too.','Company ka data, results, dividends aur elaanat roz update hote hain aur phone mein save rehte hain, is liye offline bhi dikhte hain.']]},
  {b:3,d:'2026-12-11',t:[
   ['Compare any number of weeks, months, quarters or years, by normal year or financial year (July to June).','Jitne chahein hafte, mahine, quarter ya saal compare karein, normal saal ya financial year (July se June) ke hisaab se.'],
@@ -4769,12 +4787,12 @@ const ROWM={
   invsym:el=>{const s=el.dataset.s;return{title:s,items:[
     ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym(el)],
     ['chart',T('Chart','Chart'),()=>ACT.pchart({dataset:{s}})],
-    ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
+    ['trend',T('Stock analysis','Share ka jaiza'),()=>syman(s,'stk')],
     ['coins',T('Dividend prediction','Dividend ka andaza'),()=>syman(s,'divp')]]}},
   dpone:el=>{const s=el.dataset.s;return{title:s,items:[
     ['coins',T('Dividend details','Dividend ki tafseel'),()=>ACT.dpone(el)],
     ['chart',T('Chart','Chart'),()=>ACT.pchart({dataset:{s}})],
-    ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
+    ['trend',T('Stock analysis','Share ka jaiza'),()=>syman(s,'stk')],
     ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym({dataset:{s}})]]}},
   invedit:el=>{const t=INV().trades.find(x=>x.id===el.dataset.id);if(!t)return null;return{title:(t.sym||'')+' · '+(t.date||''),items:[
     ['edit',T('Open / edit','Kholein / badlein'),()=>ACT.invedit(el)],
@@ -5471,7 +5489,7 @@ function saV(){if(!SA.sym){SA.sym=heldSyms()[0]||'';if(SA.sym&&!SA.busy)setTimeo
   if(SA.busy)return h+`<div class="card mut" style="margin-top:12px">${esc(tr(`Loading ${SA.sym} history…`,`${SA.sym} ki history aa rahi hai…`))}</div>`;
   if(SA.err)return h+`<div class="card" style="margin-top:12px">${esc(SA.err)}</div>`;
   if(!a)return h;
-  return h+skPanel(a.sym,()=>skVerdict(a)+saBody(a))+NOTE()}
+  return h+skPanel(a.sym,()=>skVerdict(a)+saBody(a)+lvMini(a.sym))+NOTE()}
 function saBody(a,mini){
   if(a.n<15)return `<div class="card" style="margin-top:12px"><b>${esc(a.sym)}</b>: ${tr(`only ${a.n} days of history so far. A good calculation needs at least 30 days (better 200). On the PC, download older dates with <b>PSX Download</b>.`,`abhi sirf ${a.n} din ki history hai. Achhe hisaab ke liye kam az kam 30 din (behtar 200) chahiye. PC par <b>PSX Download</b> se purani dates ki files bhi download kar lein.`)}</div>`;
   const nm=PXH.idx&&PXH.idx.symbols&&PXH.idx.symbols[a.sym]?PXH.idx.symbols[a.sym][0]:'';
@@ -5483,7 +5501,7 @@ function saBody(a,mini){
   h+=anaExtra(a);
   return h}
 async function saRun(sym){sym=(sym||SA.sym||'').toUpperCase().trim();if(!sym)return toast(tr('Type a symbol','Symbol likhein'));SA={sym,busy:true,err:'',res:null};renderInv();
-  try{phIndex().catch(()=>{});let R=await skHist(sym);SA.res=R.length?analyse(sym,R):null;if(SA.res)SA.res.D=await sbDetail(sym).catch(()=>null)}
+  try{phIndex().catch(()=>{});let R=await skHist(sym);SA.res=R.length?analyse(sym,R):null;if(SA.res)SA.res.D=await sbDetail(sym).catch(()=>null);try{lvSeen(SA.res)}catch(e){}}
   catch(e){SA.err=e&&e.code==='nosym'?tr(`No history for ${sym} on Drive. Check the symbol (e.g. FFC, OGDC).`,`${sym} ki history Drive par nahi mili. Symbol theek likhein (jaise FFC, OGDC).`):phErr(e);if(e&&e.code==='g_login')gLogin(()=>saRun(sym))}
   SA.busy=false;if(ITAB==='ana'&&ASUB==='stk')renderInv()}
 
@@ -5545,9 +5563,9 @@ async function dpAll(){DP.allBusy=true;DP.prog=null;renderInv();const out=[];con
 
 /* hook into Analytics tab */
 const _anaV0=anaV;
-anaV=function(){const two=`<div class="seg3" style="margin-top:8px">${[['stk',tr('Stock Analysis','Stock ka jaiza')],['divp',tr('Dividend Prediction','Dividend ka andaza')]].map(([v,l])=>`<button data-act="isub" data-k="a" data-v="${v}" class="${ASUB===v?'on':''}">${l}</button>`).join('')}</div>`;
+anaV=function(){const two=`<div class="seg3" style="margin-top:8px">${[['stk',tr('Stock Analysis','Stock ka jaiza')],['divp',tr('Dividend Prediction','Dividend ka andaza')],['lvl',tr('Levels record','Levels ka record')]].map(([v,l])=>`<button data-act="isub" data-k="a" data-v="${v}" class="${ASUB===v?'on':''}">${l}</button>`).join('')}</div>`;
   const top=seg('a',[['perf','Performance'],['inc','Income'],['alloc','Allocation']],ASUB);
-  if(ASUB==='stk')return top+two+saV();if(ASUB==='divp')return top+two+dpV();
+  if(ASUB==='stk')return top+two+saV();if(ASUB==='divp')return top+two+dpV();if(ASUB==='lvl')return top+two+lvV();
   const b=_anaV0();return b.includes(top)?b.replace(top,top+two):two+b};
 Object.assign(ACT,{dpf:b=>{DP.f=b.dataset.v;renderInv()},sago:()=>saRun(($('#sasym')||{}).value),dpgo:()=>dpRun(($('#dpsym')||{}).value),dpall:()=>dpAll(),
   dpone:b=>{DP.sym=b.dataset.s;dpRun(b.dataset.s);$('#iscroll').scrollTop=0},syman:b=>{closeAll();ITAB='ana';ASUB=b.dataset.v||'stk';if(ASUB==='stk'){SA.sym=b.dataset.s;saRun(b.dataset.s)}else{DP.sym=b.dataset.s;dpRun(b.dataset.s)}renderInv()}});
@@ -5555,7 +5573,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.tar
 /* tapping a stock (saad 2026-12-08): its Analysis + Dividend estimate show above the ledger */
 const SYMI={};
 function symInfoLoad(sym){const o=SYMI[sym];if(o&&(o.busy||Date.now()-o.at<600000))return;SYMI[sym]={busy:true,at:Date.now()};
-  (async()=>{const r={busy:false,at:Date.now()};try{let R=await skHist(sym);r.a=analyse(sym,R);r.a.D=await sbDetail(sym).catch(()=>null);const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
+  (async()=>{const r={busy:false,at:Date.now()};try{let R=await skHist(sym);r.a=analyse(sym,R);r.a.D=await sbDetail(sym).catch(()=>null);try{lvSeen(r.a)}catch(e){}const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
     catch(e){r.err=e&&e.code==='nosym'?tr(`No price history for ${sym} on Drive yet.`,`${sym} ki price history Drive par abhi nahi.`):phErr(e);r.code=e&&e.code}SYMI[sym]=r;if(SH.length)refreshSheet()})()}
 function symInfoHtmlA(sym){const o=SYMI[sym];if(!o||o.busy){symInfoLoad(sym);return `<div class="card mut syminfo" style="margin-top:12px">${esc(tr(`Loading ${sym} analysis and dividend…`,`${sym} ka jaiza aur dividend aa raha hai…`))}</div>`}
   if(o.err)return `<div class="card syminfo" style="margin-top:12px"><b class="mont">${tr('Analysis & dividend','Jaiza aur dividend')}</b><div class="mut sm" style="margin-top:4px">${esc(o.err)}</div></div>`;
@@ -5564,6 +5582,123 @@ function symInfoHtmlA(sym){const o=SYMI[sym];if(!o||o.busy){symInfoLoad(sym);ret
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn o s" style="width:auto" data-act="pchart" data-s="${esc(sym)}">${ic('chart')} ${tr('Chart','Chart')}</button><button class="btn o s" style="width:auto" data-act="syman" data-v="stk" data-s="${esc(sym)}">${tr('Full analysis','Poora jaiza')}</button><button class="btn o s" style="width:auto" data-act="syman" data-v="divp" data-s="${esc(sym)}">${tr('Dividend details','Dividend ki tafseel')}</button></div></div>${NOTE()}</div>`}
 window.__jebPSX={analyse,symInfoHtml,SYMI,predictDiv,divEvents,addTD,phHist,get SA(){return SA},get DP(){return DP}};
 
+/* ---------- Levels record (saad 2026-12-12) ----------
+   Jeb saves, by itself and every trading day, the entry / target / stop levels that Stock Analysis gives for
+   each stock (short, medium and long term), even when they did not change. Later prices then show whether each
+   level was reached: target hit, stop hit, bought and running, waiting for entry, no entry, or time over.
+   Stored in S.lvl so it goes to Drive with the rest of the data. Nothing here is advice. */
+const LVK=['short','med','long'];
+const LVWIN={short:20,med:65,long:250};
+const LVMAXREC=260,LVMAXSYM=30;
+const LV={busy:false,prog:null,k:'all',dk:'short',sym:'',err:'',R:{}};
+function lvS(){if(!S.lvl||typeof S.lvl!=='object')S.lvl={};const o=S.lvl;if(!Array.isArray(o.syms))o.syms=[];if(!o.log||typeof o.log!=='object')o.log={};if(!Array.isArray(o.off))o.off=[];return o}
+const lvR2=v=>Math.round((+v||0)*100)/100;
+/* the stocks Jeb follows: the ones you hold + the ones you opened in Stock Analysis or added here; removed ones stay out */
+function lvSyms(){const o=lvS(),s=new Set();heldSyms().forEach(x=>s.add(x));o.syms.forEach(x=>s.add(x));o.off.forEach(x=>s.delete(x));return [...s].filter(Boolean).slice(0,LVMAXSYM)}
+function lvLevels(rec,a){if(!rec)return null;if(rec.L)return rec.L;a=a||[];for(let i=a.indexOf(rec)-1;i>=0;i--)if(a[i].L)return a[i].L;return null}
+/* save today's levels for one analysed stock (one record per stock per trading day; a later run the same day replaces it) */
+function lvRecord(a){if(!a||!a.R||a.n<15||!a.last)return false;let L;try{L=anaL(a)}catch(e){return false}if(!L||L.length<3)return false;
+  const o=lvS(),sym=a.sym,d=String(a.last.d).slice(0,10);const lst=o.log[sym]=o.log[sym]||[];
+  const lv=L.map(x=>[lvR2(x.entryLo),lvR2(x.entryHi),lvR2(x.target),lvR2(x.stop)]),stt=L.map(x=>x.status),cf=L.map(x=>x.conf);
+  let i=lst.findIndex(r=>r.d===d);const prev=(i>=0?lst.slice(0,i):lst).filter(r=>r.d<d);let pL=null;for(let j=prev.length-1;j>=0;j--)if(prev[j].L){pL=prev[j].L;break}
+  const same=pL&&JSON.stringify(pL)===JSON.stringify(lv);const rec={d,p:lvR2(a.price),st:stt,cf};if(!same)rec.L=lv;
+  if(i>=0){const old=lst[i];if(JSON.stringify(old.L||null)===JSON.stringify(rec.L||null)&&old.p===rec.p)return false;lst[i]=rec}else{lst.push(rec);lst.sort((x,y)=>x.d.localeCompare(y.d))}
+  /* keep the newest records; the oldest kept one must carry its own levels */
+  if(lst.length>LVMAXREC){const cut=lst.length-LVMAXREC;let keepL=null;for(let j=0;j<=cut;j++)if(lst[j].L)keepL=lst[j].L;lst.splice(0,cut);if(!lst[0].L)lst[0].L=keepL}
+  return true}
+/* check one level set against the prices after the day it was saved */
+function lvCheck(rec,k,R,lst){const ki=LVK.indexOf(k),L=lvLevels(rec,lst);if(!L||ki<0)return null;const [lo,hi,t,s]=L[ki],st0=(rec.st||[])[ki]||'';
+  const B=(R||[]).filter(r=>r.d>rec.d),W=LVWIN[k];let ent=st0==='in',ed=ent?rec.d:'',ep=ent?rec.p:0,n=0;
+  const out=(code,date,extra)=>Object.assign({code,date:date||'',ed,ep,days:n},extra||{});
+  for(const b of B){if(n>=W)break;n++;const h=b.h||b.c,l=b.l||b.c;
+    if(!ent){if(l<=hi&&h>=lo){ent=true;ed=b.d;ep=Math.min(hi,Math.max(lo,b.o||b.c))}
+      else if(h>=t)return out('miss',b.d);
+      else if(l<=s)return out('brk',b.d)}
+    if(ent){if(l<=s)return out('stop',b.d,{pct:(s/ep-1)*100});if(h>=t)return out('tgt',b.d,{pct:(t/ep-1)*100})}}
+  const last=B.length?B[Math.min(B.length,W)-1]:null;
+  if(n>=W)return out('exp',last&&last.d,ent&&last?{pct:(last.c/ep-1)*100}:null);
+  return ent?out('open','',last?{pct:(last.c/ep-1)*100}:null):out('wait','')}
+const LVST=()=>({tgt:[tr('Target hit','Target lag gaya'),'g'],stop:[tr('Stop hit','Stop lag gaya'),'r'],open:[tr('Bought, running','Entry ho gayi, jari'),''],
+  wait:[tr('Waiting for entry','Entry ka intezar'),''],miss:[tr('Went up, no entry','Entry ke baghair upar gaya'),''],brk:[tr('Fell, no entry','Entry ke baghair gir gaya'),'r'],exp:[tr('Time over','Waqt khatam'),'']});
+const lvKL=k=>({short:tr('Short','Short'),med:tr('Medium','Medium'),long:tr('Long','Long')}[k]);
+/* results for every saved record of a stock; uses the prices loaded this session, else the last saved result */
+function lvRes(sym){const o=lvS(),lst=o.log[sym]||[],R=LV.R[sym];const res=lst.map(rec=>LVK.map((k,ki)=>{if(R){const x=lvCheck(rec,k,R,lst);if(x&&x.code!=='wait'&&x.code!=='open'){(rec.r=rec.r||[])[ki]=[x.code,x.date,x.ed,lvR2(x.ep),x.pct!=null?lvR2(x.pct):null,x.days]}return x}
+    const c=rec.r&&rec.r[ki];return c?{code:c[0],date:c[1],ed:c[2],ep:c[3],pct:c[4],days:c[5]}:{code:(rec.st||[])[ki]==='in'?'open':'wait',date:'',ed:'',ep:0,days:0}}));return{lst,res}}
+function lvStats(keys,ks){const c={tgt:0,stop:0,open:0,wait:0,miss:0,brk:0,exp:0,n:0,days:0},seen=new Set();let gain=0,loss=0,dsum=0;const uniq={tgt:0,stop:0};
+  for(const sym of keys){const {lst,res}=lvRes(sym);lst.forEach((rec,i)=>{c.days++;const L=lvLevels(rec,lst);ks.forEach(k=>{const ki=LVK.indexOf(k),x=res[i][ki];if(!x)return;c.n++;c[x.code]++;
+      const key=sym+'|'+k+'|'+JSON.stringify(L&&L[ki]);if(seen.has(key))return;seen.add(key);
+      if(x.code==='tgt'){uniq.tgt++;gain+=x.pct||0;dsum+=x.days||0}else if(x.code==='stop'){uniq.stop++;loss+=x.pct||0}})})}
+  const closed=uniq.tgt+uniq.stop;return{...c,uniq,rate:closed?uniq.tgt/closed*100:null,avgGain:uniq.tgt?gain/uniq.tgt:null,avgLoss:uniq.stop?loss/uniq.stop:null,avgDays:uniq.tgt?dsum/uniq.tgt:null}}
+/* the daily run: once per trading day, and once more after the market closes */
+const lvPk=()=>new Date(Date.now()+5*3600000);
+function lvDue(){const o=lvS(),pk=lvPk(),d=pk.toISOString().slice(0,10),m=pk.getUTCHours()*60+pk.getUTCMinutes(),wd=pk.getUTCDay();
+  if(o.ran!==d)return true;return wd>0&&wd<6&&m>=945&&(o.ranM||0)<945}
+async function lvRun(force){if(LV.busy)return;if(!force&&!lvDue())return;const syms=lvSyms();if(!syms.length)return;LV.busy=true;LV.err='';LV.prog=[0,syms.length];lvRedraw();let n=0,ch=false,okAny=false;
+  for(const sym of syms){n++;LV.prog=[n,syms.length];if(n%3===0)lvRedraw();
+    try{const R=await skHist(sym);if(!R||!R.length)continue;okAny=true;LV.R[sym]=R;const a=analyse(sym,R);if(lvRecord(a))ch=true;lvRes(sym)}
+    catch(e){if(e&&(e.code==='g_login'||e.code==='no_gm')){LV.err=phErr(e);break}}}
+  const o=lvS();if(okAny){const pk=lvPk();o.ran=pk.toISOString().slice(0,10);o.ranM=pk.getUTCHours()*60+pk.getUTCMinutes();o.at=Date.now();ch=true}
+  LV.busy=false;LV.prog=null;if(ch)lvSave();lvRedraw()}
+function lvSave(){S.rev=Date.now();persist();try{queueSync()}catch(e){}try{drvQueue()}catch(e){}}
+function lvRedraw(){try{if(typeof ITAB!=='undefined'&&ITAB==='ana'&&ASUB==='lvl')renderInv()}catch(e){}try{if(SH.length&&SH[SH.length-1].lv)refreshSheet()}catch(e){}}
+/* an analysis opened by the user is saved too, and the stock joins the list */
+function lvSeen(a){if(!a||!a.sym)return;const o=lvS();o.off=o.off.filter(x=>x!==a.sym);if(!o.syms.includes(a.sym)&&!heldSyms().includes(a.sym)&&lvSyms().length<LVMAXSYM)o.syms.push(a.sym);LV.R[a.sym]=a.R;if(lvRecord(a)){lvRes(a.sym);lvSave()}}
+/* ---- screens ---- */
+const lvPill=x=>{const m=LVST()[x.code]||['',''];return `<span class="lvp ${m[1]}">${esc(m[0])}</span>`};
+function lvKSeg(cur,act){return `<div class="seg3" style="margin-top:10px" data-noswipe="1">${[['all',tr('All','Sab')],...LVK.map(k=>[k,lvKL(k)])].filter(x=>act==='lvdk'?x[0]!=='all':true).map(([v,l])=>`<button data-act="${act}" data-v="${v}" class="${cur===v?'on':''}">${esc(l)}</button>`).join('')}</div>`}
+function lvSumCards(st){const C=(lab,v,cls)=>`<div class="card kp"><span>${lab}</span><b class="${cls||''}">${v}</b></div>`;
+  return `<div class="g3 lvsum" style="margin-top:10px">${C(tr('Target hit','Target lag gaya'),st.tgt,'grn')}${C(tr('Stop hit','Stop lag gaya'),st.stop,'red')}${C(tr('Bought, running','Entry ho gayi, jari'),st.open)}${C(tr('Waiting for entry','Entry ka intezar'),st.wait)}${C(tr('No entry','Entry nahi mili'),st.miss+st.brk)}${C(tr('Time over','Waqt khatam'),st.exp)}</div>
+   <div class="card" style="margin-top:10px"><div class="sl"><span class="grow">${tr('Success rate (target before stop)','Kamyabi (stop se pehle target)')}</span><b class="num">${st.rate==null?'–':st.rate.toFixed(0)+'%'}</b></div>
+    <div class="sl"><span class="grow">${tr('Average gain when the target hit','Target lagne par average faida')}</span><b class="num grn">${st.avgGain==null?'–':'+'+st.avgGain.toFixed(1)+'%'}</b></div>
+    <div class="sl"><span class="grow">${tr('Average loss when the stop hit','Stop lagne par average nuqsan')}</span><b class="num red">${st.avgLoss==null?'–':st.avgLoss.toFixed(1)+'%'}</b></div>
+    <div class="sl"><span class="grow">${tr('Average trading days to the target','Target tak average karobari din')}</span><b class="num">${st.avgDays==null?'–':st.avgDays.toFixed(0)}</b></div>
+    <p class="mut sm" style="margin:6px 0 0">${tr('The same levels saved on many days count once in these numbers.','Kai din ke ek jaise levels in numbers mein ek dafa gine gaye.')}</p></div>`}
+function lvV(){const o=lvS(),syms=lvSyms(),ks=LV.k==='all'?LVK:[LV.k];if(!LV.busy&&lvDue())setTimeout(()=>lvRun(),0);
+  const keys=[...new Set([...syms,...Object.keys(o.log)])].filter(s=>(o.log[s]||[]).length);
+  let h=`<div class="card lvhead" style="margin-top:12px"><b class="mont">${tr('Levels record','Levels ka record')}</b><div class="mut sm" style="margin-top:4px">${tr('Every trading day Jeb saves the entry, target and stop levels it gives for your stocks (short, medium, long), even if they did not change. Then it checks the later prices: was the target or the stop reached, and when.','Jeb har karobari din aap ke stocks ke entry, target aur stop levels (short, medium, long) khud save karta he, chahe woh na badle hon. Phir baad ki qeematon se check karta he: target ya stop laga ya nahi, aur kab.')}</div>
+   <div class="mut sm" style="margin-top:6px">${o.ran?tr(`Last saved: ${dLabel(o.ran)}`,`Aakhri dafa save: ${dLabel(o.ran)}`):tr('Nothing saved yet.','Abhi kuch save nahi hua.')} · ${tr(`Stocks followed: ${syms.length}`,`Zer-e-nazar stocks: ${syms.length}`)}</div>
+   ${LV.busy?`<div class="mut sm" style="margin-top:6px">${esc(tr(`Saving levels… ${LV.prog?LV.prog[0]+' / '+LV.prog[1]:''}`,`Levels save ho rahe hain… ${LV.prog?LV.prog[0]+' / '+LV.prog[1]:''}`))}</div>`:`<button class="btn o s" style="width:auto;margin-top:8px" data-act="lvrun">${ic('refresh')} ${tr('Save and check now','Abhi save aur check karein')}</button>`}
+   ${LV.err?`<div class="sm" style="margin-top:6px">${esc(LV.err)}</div>`:''}</div>`;
+  h+=lvKSeg(LV.k,'lvk');
+  if(!keys.length)h+=`<div class="card mut sm" style="margin-top:10px">${tr('No levels saved yet. Open a stock in Stock Analysis, or add one below; Jeb saves its levels every day from now on.','Abhi koi level save nahi. Stock ka jaiza mein koi stock kholein ya neeche add karein; ab se Jeb roz uske levels save karega.')}</div>`;
+  else{h+=`<div class="sec" style="margin-top:14px"><h2>${tr('Status report','Status report')}</h2></div>`+lvSumCards(lvStats(keys,ks));
+    h+=`<div class="sec" style="margin-top:14px"><h2>${tr('By stock','Har stock')}</h2></div><div class="lvgrid">`+keys.map(sym=>{const st=lvStats([sym],ks),{lst,res}=lvRes(sym),li=lst.length-1;
+      return `<button class="card lvrow" data-act="lvopen" data-s="${esc(sym)}" style="display:block;width:100%;text-align:start;margin-top:8px"><div class="row">${symBadge(sym)}<span class="grow"><b class="mont">${esc(sym)}</b><div class="mut sm">${tr(`Days saved: ${lst.length} · last ${dLabel(lst[li].d)}`,`Save shuda din: ${lst.length} · aakhri ${dLabel(lst[li].d)}`)}</div></span><span class="sm"><b class="grn">✓ ${st.tgt}</b> · <b class="red">✗ ${st.stop}</b></span>${ic('next')}</div>
+       <div class="lvnow">${ks.map(k=>`<span class="mut sm">${esc(lvKL(k))}:</span> ${lvPill(res[li][LVK.indexOf(k)])}`).join(' ')}</div></button>`}).join('')+`</div>`}
+  h+=`<div class="card" style="margin-top:14px"><b class="mont">${tr('Stocks Jeb follows','Jin stocks par Jeb nazar rakhta he')}</b><div class="mut sm" style="margin-top:4px">${tr('Your holdings are always included. Stocks you open in Stock Analysis are added by themselves.','Aap ke paas wale shares hamesha shamil hain. Stock ka jaiza mein khole gaye stocks khud shamil ho jate hain.')}</div>
+   <div class="lvchips" style="margin-top:8px">${syms.map(s=>`<span class="chip">${esc(s)} <button class="lvx" data-act="lvdel" data-s="${esc(s)}" aria-label="${esc(tr('Remove '+s,s+' hatayein'))}">×</button></span>`).join('')||`<span class="mut sm">${tr('None yet.','Abhi koi nahi.')}</span>`}</div>
+   <div class="chf" style="margin-top:8px"><input class="inp" id="lvadd" list="lvaddl" placeholder="${tr('Symbol, e.g. FFC','Symbol, jaise FFC')}" autocapitalize="characters"><datalist id="lvaddl">${symList().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button class="btn" data-act="lvaddgo">${ic('plus')} ${tr('Add','Add karein')}</button></div></div>`;
+  return h+`<p class="mut sm" style="margin:10px 2px 0">⚠️ ${tr('A check of past machine levels, not advice. Prices are daily high and low; a level touched during the day counts as reached.','Purane mashini levels ki jaanch, mashwara nahi. Qeematein roz ki high aur low hain; din mein level choo jaye to laga hua gina jata he.')}</p>`}
+function lvSheet(sym){LV.sym=sym;return{lv:true,live:true,lang:true,wide:true,title:tr('Levels record','Levels ka record')+' · '+sym,html:()=>{const {lst,res}=lvRes(sym),k=LV.dk,ki=LVK.indexOf(k);
+  if(!lst.length)return `<div class="card mut" style="margin-top:12px">${tr('No levels saved for this stock yet.','Is stock ke levels abhi save nahi hue.')}</div>`;
+  const st=lvStats([sym],[k]);let h=lvKSeg(k,'lvdk')+lvSumCards(st);
+  h+=`<div class="sec" style="margin-top:14px"><h2>${tr('Day by day','Din ba din')}</h2></div><p class="mut sm" style="margin:4px 2px 0">${tr('Each day: the price then, the entry zone, target and stop Jeb gave, and what happened after.','Har din: us waqt ki qeemat, Jeb ka diya entry zone, target aur stop, aur baad mein kya hua.')}</p>`;
+  h+=lst.map((rec,i)=>({rec,i})).reverse().map(({rec,i})=>{const L=(lvLevels(rec,lst)||[])[ki]||[0,0,0,0],x=res[i][ki];
+    const what=x.code==='tgt'?tr(`Target ${pxF(L[2])} reached on ${dLabel(x.date)} (${x.days} trading days), ${x.pct>=0?'+':''}${(x.pct||0).toFixed(1)}% from entry ${pxF(x.ep)}.`,`Target ${pxF(L[2])} ${dLabel(x.date)} ko laga (${x.days} karobari din), entry ${pxF(x.ep)} se ${x.pct>=0?'+':''}${(x.pct||0).toFixed(1)}%.`)
+      :x.code==='stop'?tr(`Stop ${pxF(L[3])} hit on ${dLabel(x.date)}, ${(x.pct||0).toFixed(1)}% from entry ${pxF(x.ep)}.`,`Stop ${pxF(L[3])} ${dLabel(x.date)} ko laga, entry ${pxF(x.ep)} se ${(x.pct||0).toFixed(1)}%.`)
+      :x.code==='open'?tr(`Entry at about ${pxF(x.ep)}${x.ed?' on '+dLabel(x.ed):''}; target and stop not reached yet${x.pct!=null?' ('+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'% now)':''}.`,`Entry takreeban ${pxF(x.ep)}${x.ed?' par, '+dLabel(x.ed)+' ko':''}; target aur stop abhi nahi lage${x.pct!=null?' (abhi '+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%)':''}.`)
+      :x.code==='wait'?tr('The price has not come into the entry zone yet.','Qeemat abhi entry zone mein nahi aayi.')
+      :x.code==='miss'?tr(`The price reached the target on ${dLabel(x.date)} without coming down to the entry zone.`,`Qeemat entry zone tak aaye baghair ${dLabel(x.date)} ko target tak pohanch gayi.`)
+      :x.code==='brk'?tr(`The price fell under the stop on ${dLabel(x.date)} without touching the entry zone.`,`Qeemat entry zone choo'e baghair ${dLabel(x.date)} ko stop se neeche gir gayi.`)
+      :tr(`No target or stop within ${LVWIN[k]} trading days${x.pct!=null?'; result '+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%':''}.`,`${LVWIN[k]} karobari din mein na target laga na stop${x.pct!=null?'; nateeja '+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%':''}.`);
+    return `<div class="card lvday" style="margin-top:8px"><div class="row"><b class="grow">${esc(dLabel(rec.d))}${rec.d.slice(0,4)!==today().slice(0,4)?' '+rec.d.slice(0,4):''}</b>${lvPill(x)}</div>
+     <div class="lvlv sm"><span>${tr('Price','Qeemat')} <b class="num">${pxF(rec.p)}</b></span><span>${tr('Entry','Entry')} <b class="num">${pxF(L[0])} – ${pxF(L[1])}</b></span><span>${tr('Target','Target')} <b class="num grn">${pxF(L[2])}</b></span><span>${tr('Stop','Stop')} <b class="num red">${pxF(L[3])}</b></span>${rec.L?'':`<span class="mut">${tr('same as day before','pichle din jaise')}</span>`}</div>
+     <div class="mut sm" style="margin-top:4px">${what}</div></div>`}).join('');
+  if(!LV.R[sym])h+=`<p class="mut sm" style="margin:8px 2px 0">${tr('Showing the last saved results. Prices load with "Save and check now".','Aakhri save shuda nateeje. "Abhi save aur check karein" se qeematein aayengi.')}</p>`;
+  return h+`<button class="btn o s" style="width:auto;margin-top:12px" data-act="syman" data-v="stk" data-s="${esc(sym)}">${tr('Open stock analysis','Stock ka jaiza kholein')}</button>`}}}
+async function lvOpen(sym){sym=String(sym||'').toUpperCase();if(!sym)return;openSheet(lvSheet(sym));if(!LV.R[sym]){try{const R=await skHist(sym);if(R&&R.length){LV.R[sym]=R;lvRes(sym);refreshSheet()}}catch(e){}}}
+/* small card inside Stock Analysis */
+function lvMini(sym){const o=lvS(),lst=o.log[sym]||[];if(!lst.length)return '';const st=lvStats([sym],LVK);
+  return `<div class="card lvmini" style="margin-top:12px"><div class="row"><span class="grow"><b class="mont">${tr('Levels record','Levels ka record')}</b><div class="mut sm">${tr(`Days saved: ${lst.length} · target hit ${st.tgt} · stop hit ${st.stop} · running ${st.open}`,`Save shuda din: ${lst.length} · target laga ${st.tgt} · stop laga ${st.stop} · jari ${st.open}`)}</div></span><button class="btn o s" style="width:auto" data-act="lvopen" data-s="${esc(sym)}">${tr('Open','Kholein')}</button></div></div>`}
+Object.assign(ACT,{lvrun:()=>lvRun(true),lvk:b=>{LV.k=b.dataset.v;renderInv()},lvdk:b=>{LV.dk=b.dataset.v;refreshSheet()},lvopen:b=>lvOpen(b.dataset.s),
+  lvdel:b=>{const s=b.dataset.s,o=lvS();o.syms=o.syms.filter(x=>x!==s);if(!o.off.includes(s))o.off.push(s);lvSave();renderInv();toast(tr(`${s} removed. Its saved record stays.`,`${s} hata diya. Iska save shuda record rehta he.`))},
+  lvaddgo:()=>{const v=String(($('#lvadd')||{}).value||'').toUpperCase().trim();if(!/^[A-Z0-9.\-]{1,15}$/.test(v))return toast(tr('Type a symbol','Symbol likhein'));const o=lvS();o.off=o.off.filter(x=>x!==v);if(!o.syms.includes(v)&&!heldSyms().includes(v))o.syms.push(v);lvSave();renderInv();lvRunOne(v)}});
+async function lvRunOne(sym){try{const R=await skHist(sym);if(R&&R.length){LV.R[sym]=R;if(lvRecord(analyse(sym,R)))lvSave();lvRes(sym);lvRedraw()}}catch(e){toast(e&&e.code==='nosym'?tr(`No history for ${sym}.`,`${sym} ki history nahi mili.`):phErr(e))}}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='lvadd'){e.preventDefault();ACT.lvaddgo()}});
+/* daily: a little after start, then every 30 minutes while Jeb is open */
+setTimeout(()=>{lvRun().catch(()=>{});setInterval(()=>lvRun().catch(()=>{}),1800000)},12000);
+window.__jebLvl={check:lvCheck,record:lvRecord,stats:lvStats,res:lvRes,run:lvRun,due:lvDue,syms:lvSyms,open:lvOpen,LV,get S(){return lvS()}};
+window.__jebLvlDocs=()=>docsOf();
 /* ---------- Delete account (saad 2026-12-08): user deletes their account and every link of it ends:
    Google Drive data files (+ empty Jeb folder), Claude online copy (db), Google sign-in (token revoked),
    everything on this phone (data, receipts, chat memory, caches). Strong confirm: type DELETE (+ PIN if set). ---------- */
@@ -5609,7 +5744,7 @@ async function accDrvWipe(){const dirs=new Set();
   return{files,folders}}
 async function accDbWipe(){if(!DB)return 0;const ids=new Set(),pre=PID==='p0'?null:PID+'__';
   try{const snap=await col().get();(snap.docs||[]).forEach(d=>{const id=String(d.id);if(pre?id.startsWith(pre):!id.includes('__'))ids.add(id)})}catch(e){}
-  ['meta'].concat(Object.keys(synced),[...new Set((S.txs||[]).map(t=>'tx_'+String(t.date).slice(0,7)))],Object.keys(R).map(x=>'rc_'+x)).forEach(k=>ids.add(docId(k)));
+  ['meta'].concat(Object.keys(synced),[...new Set((S.txs||[]).map(t=>'tx_'+String(t.date).slice(0,7)))],Object.keys(R).map(x=>'rc_'+x),Object.keys((S.lvl&&S.lvl.log)||{}).map(x=>'lv_'+x)).forEach(k=>ids.add(docId(k)));
   let n=0;for(const id of ids){try{await col().doc(id).delete();n++}catch(e){}}return n}
 async function accRevoke(){const t=GTOK;if(!t)return false;
   await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,4000);

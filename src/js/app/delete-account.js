@@ -43,7 +43,7 @@ async function accDrvWipe(){const dirs=new Set();
   return{files,folders}}
 async function accDbWipe(){if(!DB)return 0;const ids=new Set(),pre=PID==='p0'?null:PID+'__';
   try{const snap=await col().get();(snap.docs||[]).forEach(d=>{const id=String(d.id);if(pre?id.startsWith(pre):!id.includes('__'))ids.add(id)})}catch(e){}
-  ['meta'].concat(Object.keys(synced),[...new Set((S.txs||[]).map(t=>'tx_'+String(t.date).slice(0,7)))],Object.keys(R).map(x=>'rc_'+x)).forEach(k=>ids.add(docId(k)));
+  ['meta'].concat(Object.keys(synced),[...new Set((S.txs||[]).map(t=>'tx_'+String(t.date).slice(0,7)))],Object.keys(R).map(x=>'rc_'+x),Object.keys((S.lvl&&S.lvl.log)||{}).map(x=>'lv_'+x)).forEach(k=>ids.add(docId(k)));
   let n=0;for(const id of ids){try{await col().doc(id).delete();n++}catch(e){}}return n}
 async function accRevoke(){const t=GTOK;if(!t)return false;
   await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,4000);

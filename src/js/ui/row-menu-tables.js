@@ -18,12 +18,12 @@ const ROWM={
   invsym:el=>{const s=el.dataset.s;return{title:s,items:[
     ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym(el)],
     ['chart',T('Chart','Chart'),()=>ACT.pchart({dataset:{s}})],
-    ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
+    ['trend',T('Stock analysis','Share ka jaiza'),()=>syman(s,'stk')],
     ['coins',T('Dividend prediction','Dividend ka andaza'),()=>syman(s,'divp')]]}},
   dpone:el=>{const s=el.dataset.s;return{title:s,items:[
     ['coins',T('Dividend details','Dividend ki tafseel'),()=>ACT.dpone(el)],
     ['chart',T('Chart','Chart'),()=>ACT.pchart({dataset:{s}})],
-    ['trend',T('Stock analysis','Share ka analysis'),()=>syman(s,'stk')],
+    ['trend',T('Stock analysis','Share ka jaiza'),()=>syman(s,'stk')],
     ['receipt',T('Open stock ledger','Share ka ledger kholein'),()=>ACT.invsym({dataset:{s}})]]}},
   invedit:el=>{const t=INV().trades.find(x=>x.id===el.dataset.id);if(!t)return null;return{title:(t.sym||'')+' · '+(t.date||''),items:[
     ['edit',T('Open / edit','Kholein / badlein'),()=>ACT.invedit(el)],

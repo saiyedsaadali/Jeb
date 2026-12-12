@@ -81,7 +81,7 @@ const ok=(n,c,i)=>{if(c)pass++;else{fail++;bad.push(n+(i?' :: '+String(i).slice(
   const hids=ev('JSON.stringify(window.__jebHelp.ids())');ok('help: build 2-6 topics present',['sms','compare','allstocks','stockpage','aistocks','brokers','refresh','planner','drive2','update','desktop'].every(x=>hids.includes('"'+x+'"')),hids);
   let herr=[];for(const id of JSON.parse(hids)){try{const t=ev('helpTopic('+JSON.stringify(id)+').html()');if(!/hlp-steps/.test(t))herr.push(id+':nosteps');ev('helpGo('+JSON.stringify(id)+')')}catch(e){herr.push(id+':'+e.message)}}ev('closeAll()');ok('help: every topic opens and its button works',!herr.length,herr.join(', '));
   ok('help: new topics show an icon, no broken picture',/hlp-ic/.test(ev('helpTopic("planner").html()'))&&!/help\/en-planner/.test(ev('helpTopic("planner").html()')));
-  ok("what's new: build 6 entry and tips button",ev('WHATS[0].b')===6&&/data-act="tips"/.test(ev('wnSheet().html()')));
+  ok("what's new: build 6 entry and tips button",ev('WHATS.some(w=>w.b===6)')&&ev('WHATS[0].b')===ev('APPV.build')&&/data-act="tips"/.test(ev('wnSheet().html()')));
   ok('menu: Tips row',/data-act="tips"/.test(ev('menuSheet().html()')));
   /* tips */
   ok('tips: sheet has build 6 tips',/Filters/.test(ev('tipsSheet().html()'))||/filter/i.test(ev('tipsSheet().html()')));

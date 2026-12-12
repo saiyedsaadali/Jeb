@@ -51,7 +51,7 @@ function skState(sym){const o=CO[sym];if(!o||(!o.data&&o.busy))return `<div clas
 function skSaved(sym){const o=CO[sym];if(!o||!o.at)return '';return `<p class="mut sm" style="margin:8px 2px 0">${o.off?tr('Offline: showing the copy saved in this phone','Offline: phone mein save copy dikh rahi he'):tr('Saved in this phone for offline too','Offline ke liye phone mein bhi save he')} · ${new Date(o.at).toLocaleString(LANG==='en'?'en-GB':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>`}
 
 /* ---- tabs ---- */
-const SKTL=()=>[['ana',tr('Analysis','Analysis')],['co',tr('Company','Company')],['fin',tr('Financials','Financials')],['div',tr('Dividends','Dividends')],['ann',tr('Announcements','Announcements')]];
+const SKTL=()=>[['ana',tr('Analysis','Jaiza')],['co',tr('Company','Company')],['fin',tr('Financials','Financials')],['div',tr('Dividends','Dividends')],['ann',tr('Announcements','Announcements')]];
 function skBar(sym){return `<div class="sktabs" data-noswipe="1">${SKTL().map(([k,l])=>`<button class="${SKT.tab===k?'on':''}" data-act="sktab" data-v="${k}" data-s="${esc(sym)}">${l}</button>`).join('')}</div>`}
 function skPanel(sym,ana){sym=String(sym||'').toUpperCase();coLoad(sym);const t=SKT.tab;
   return `<div class="skp">${skBar(sym)}${t==='ana'?ana():t==='co'?skCo(sym):t==='fin'?skFin(sym):t==='div'?skDiv(sym):skAnn(sym)}</div>`}

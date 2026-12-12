@@ -55,7 +55,7 @@
  "apps/planner.js",
  "invest/stock-ai.js",
  "google/drive-account.js",
-  "invest/broker-registry.js",
+ "invest/broker-registry.js",
  "app/login-requests.js",
  "ui/interactive-charts.js",
  "ai/chat-extras.js",
@@ -74,5 +74,6 @@
  "app/wiring.js",
  "app/start-1.js",
  "invest/stock-predict.js",
+ "invest/level-log.js",
  "app/delete-account.js"
 ]

@@ -191,7 +191,7 @@ function saV(){if(!SA.sym){SA.sym=heldSyms()[0]||'';if(SA.sym&&!SA.busy)setTimeo
   if(SA.busy)return h+`<div class="card mut" style="margin-top:12px">${esc(tr(`Loading ${SA.sym} history…`,`${SA.sym} ki history aa rahi hai…`))}</div>`;
   if(SA.err)return h+`<div class="card" style="margin-top:12px">${esc(SA.err)}</div>`;
   if(!a)return h;
-  return h+skPanel(a.sym,()=>skVerdict(a)+saBody(a))+NOTE()}
+  return h+skPanel(a.sym,()=>skVerdict(a)+saBody(a)+lvMini(a.sym))+NOTE()}
 function saBody(a,mini){
   if(a.n<15)return `<div class="card" style="margin-top:12px"><b>${esc(a.sym)}</b>: ${tr(`only ${a.n} days of history so far. A good calculation needs at least 30 days (better 200). On the PC, download older dates with <b>PSX Download</b>.`,`abhi sirf ${a.n} din ki history hai. Achhe hisaab ke liye kam az kam 30 din (behtar 200) chahiye. PC par <b>PSX Download</b> se purani dates ki files bhi download kar lein.`)}</div>`;
   const nm=PXH.idx&&PXH.idx.symbols&&PXH.idx.symbols[a.sym]?PXH.idx.symbols[a.sym][0]:'';
@@ -203,7 +203,7 @@ function saBody(a,mini){
   h+=anaExtra(a);
   return h}
 async function saRun(sym){sym=(sym||SA.sym||'').toUpperCase().trim();if(!sym)return toast(tr('Type a symbol','Symbol likhein'));SA={sym,busy:true,err:'',res:null};renderInv();
-  try{phIndex().catch(()=>{});let R=await skHist(sym);SA.res=R.length?analyse(sym,R):null;if(SA.res)SA.res.D=await sbDetail(sym).catch(()=>null)}
+  try{phIndex().catch(()=>{});let R=await skHist(sym);SA.res=R.length?analyse(sym,R):null;if(SA.res)SA.res.D=await sbDetail(sym).catch(()=>null);try{lvSeen(SA.res)}catch(e){}}
   catch(e){SA.err=e&&e.code==='nosym'?tr(`No history for ${sym} on Drive. Check the symbol (e.g. FFC, OGDC).`,`${sym} ki history Drive par nahi mili. Symbol theek likhein (jaise FFC, OGDC).`):phErr(e);if(e&&e.code==='g_login')gLogin(()=>saRun(sym))}
   SA.busy=false;if(ITAB==='ana'&&ASUB==='stk')renderInv()}
 
@@ -265,9 +265,9 @@ async function dpAll(){DP.allBusy=true;DP.prog=null;renderInv();const out=[];con
 
 /* hook into Analytics tab */
 const _anaV0=anaV;
-anaV=function(){const two=`<div class="seg3" style="margin-top:8px">${[['stk',tr('Stock Analysis','Stock ka jaiza')],['divp',tr('Dividend Prediction','Dividend ka andaza')]].map(([v,l])=>`<button data-act="isub" data-k="a" data-v="${v}" class="${ASUB===v?'on':''}">${l}</button>`).join('')}</div>`;
+anaV=function(){const two=`<div class="seg3" style="margin-top:8px">${[['stk',tr('Stock Analysis','Stock ka jaiza')],['divp',tr('Dividend Prediction','Dividend ka andaza')],['lvl',tr('Levels record','Levels ka record')]].map(([v,l])=>`<button data-act="isub" data-k="a" data-v="${v}" class="${ASUB===v?'on':''}">${l}</button>`).join('')}</div>`;
   const top=seg('a',[['perf','Performance'],['inc','Income'],['alloc','Allocation']],ASUB);
-  if(ASUB==='stk')return top+two+saV();if(ASUB==='divp')return top+two+dpV();
+  if(ASUB==='stk')return top+two+saV();if(ASUB==='divp')return top+two+dpV();if(ASUB==='lvl')return top+two+lvV();
   const b=_anaV0();return b.includes(top)?b.replace(top,top+two):two+b};
 Object.assign(ACT,{dpf:b=>{DP.f=b.dataset.v;renderInv()},sago:()=>saRun(($('#sasym')||{}).value),dpgo:()=>dpRun(($('#dpsym')||{}).value),dpall:()=>dpAll(),
   dpone:b=>{DP.sym=b.dataset.s;dpRun(b.dataset.s);$('#iscroll').scrollTop=0},syman:b=>{closeAll();ITAB='ana';ASUB=b.dataset.v||'stk';if(ASUB==='stk'){SA.sym=b.dataset.s;saRun(b.dataset.s)}else{DP.sym=b.dataset.s;dpRun(b.dataset.s)}renderInv()}});
@@ -275,7 +275,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.tar
 /* tapping a stock (saad 2026-12-08): its Analysis + Dividend estimate show above the ledger */
 const SYMI={};
 function symInfoLoad(sym){const o=SYMI[sym];if(o&&(o.busy||Date.now()-o.at<600000))return;SYMI[sym]={busy:true,at:Date.now()};
-  (async()=>{const r={busy:false,at:Date.now()};try{let R=await skHist(sym);r.a=analyse(sym,R);r.a.D=await sbDetail(sym).catch(()=>null);const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
+  (async()=>{const r={busy:false,at:Date.now()};try{let R=await skHist(sym);r.a=analyse(sym,R);r.a.D=await sbDetail(sym).catch(()=>null);try{lvSeen(r.a)}catch(e){}const ev=divEvents(sym,R);r.ev=ev;r.p=predictDiv(ev,R[R.length-1].c)}
     catch(e){r.err=e&&e.code==='nosym'?tr(`No price history for ${sym} on Drive yet.`,`${sym} ki price history Drive par abhi nahi.`):phErr(e);r.code=e&&e.code}SYMI[sym]=r;if(SH.length)refreshSheet()})()}
 function symInfoHtmlA(sym){const o=SYMI[sym];if(!o||o.busy){symInfoLoad(sym);return `<div class="card mut syminfo" style="margin-top:12px">${esc(tr(`Loading ${sym} analysis and dividend…`,`${sym} ka jaiza aur dividend aa raha hai…`))}</div>`}
   if(o.err)return `<div class="card syminfo" style="margin-top:12px"><b class="mont">${tr('Analysis & dividend','Jaiza aur dividend')}</b><div class="mut sm" style="margin-top:4px">${esc(o.err)}</div></div>`;

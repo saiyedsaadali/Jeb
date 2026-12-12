@@ -6,7 +6,9 @@ function docsOf(){
   const meta=JSON.parse(JSON.stringify(S));delete meta.txs;const months={};
   for(const t of S.txs){const m=t.date.slice(0,7);(months[m]=months[m]||[]).push(t)}
   meta.months=Object.keys(months).sort();const out={};
-  for(const k in synced)if(k.startsWith('tx_'))out[k]={list:[]};
+  for(const k in synced)if(k.startsWith('tx_')||k.startsWith('lv_'))out[k]={list:[]};
+  /* levels record: one online part per stock so no part gets too big */
+  if(meta.lvl&&meta.lvl.log){const lg=meta.lvl.log;meta.lvl=Object.assign({},meta.lvl);delete meta.lvl.log;meta.lvSyms=Object.keys(lg).sort();for(const k of meta.lvSyms)out['lv_'+k]={list:lg[k]}}
   for(const m in months)out['tx_'+m]={list:months[m]};
   out.meta=meta;return out}
 function persist(){try{localStorage.setItem(skey('hk_state'),JSON.stringify(S))}catch(e){}}
@@ -37,10 +39,11 @@ async function syncLoad(){if(!DB)return;const pid=PID;setSync('loading');
     if(m.exists){const meta=JSON.parse(JSON.stringify(m.data()));
       if((meta.rev||0)>(S.rev||0)){const txs=[];
         for(const mo of meta.months||[]){const s=await col().doc(docId('tx_'+mo)).get();if(s.exists)txs.push(...JSON.parse(JSON.stringify(s.data().list||[])))}if(pid!==PID)return;
-        delete meta.months;S={...fresh(),...meta,txs};persist();synced={};
+        if(meta.lvSyms){const lg={};for(const k of meta.lvSyms){try{const s=await col().doc(docId('lv_'+k)).get();if(s.exists)lg[k]=JSON.parse(JSON.stringify(s.data().list||[]))}catch(e){}}if(pid!==PID)return;meta.lvl=Object.assign({},meta.lvl||{},{log:lg})}
+        delete meta.lvSyms;delete meta.months;S={...fresh(),...meta,txs};persist();synced={};
         const d=docsOf();for(const k in d)synced[k]=JSON.stringify(d[k]);
         setSync('ok');runRecurring();render();refreshSheet();return}
-      for(const mo of meta.months||[])synced['tx_'+mo]='?'}
+      for(const mo of meta.months||[])synced['tx_'+mo]='?';for(const k of meta.lvSyms||[])synced['lv_'+k]='?'}
     if(S.rev)flush();else setSync('ok');
   }catch(e){setSync('err')}}
 async function saveReceipt(id,data){R[id]=data;try{localStorage.setItem(skey('hk_r'),JSON.stringify(R))}catch(e){}
