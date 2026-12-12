@@ -1,0 +1,31 @@
+/* voice: "MEBL ke 100 share 250 pe khareede", "OGDC 50 shares 180 par beche", "MEBL ka 5000 dividend mila tax 750", "broker ko 20 hazar bheje" */
+const PSXN=[[/meezan|میزان/,'MEBL'],[/ogdc|oil (and|&) gas|او جی ڈی سی/,'OGDC'],[/engro fert|اینگرو فرٹ/,'EFERT'],[/engro|اینگرو/,'ENGRO'],[/hub ?power|hubco|حب پاور/,'HUBC'],[/lucky|لکی/,'LUCK'],[/pakistan petroleum|\bppl\b|پی پی ایل/,'PPL'],[/mari|ماری/,'MARI'],[/fauji fert|فوجی فرٹیلائزر/,'FFC'],[/\bsystems?\b|سسٹمز?/,'SYS'],[/\bpso\b|پی ایس او/,'PSO'],[/kapco|کیپکو/,'KAPCO'],[/united bank|\bubl\b|یو بی ایل/,'UBL'],[/habib bank|\bhbl\b|ایچ بی ایل/,'HBL'],[/\bmcb\b|ایم سی بی/,'MCB'],[/bank al ?habib|بینک الحبیب/,'BAHL'],[/bank alfalah|الفلاح/,'BAFL'],[/nishat|نشاط/,'NML'],[/attock refinery|اٹک ریفائنری/,'ATRL'],[/searle|سرل/,'SEARL']];
+function guessSym(low,toks){const known=[...new Set(INV().trades.map(t=>t.sym).filter(Boolean))];
+  for(const t of toks){const u=t.toUpperCase();if(known.includes(u))return u}
+  for(const t of toks){if(t.length<3)continue;const tl=nv(translit(t));const hit=known.find(k=>{const kk=k.toLowerCase();return tl===kk||(kk.length>=4&&lev(tl,kk)<=1)});if(hit)return hit}
+  for(const [re,sym] of PSXN)if(re.test(low))return sym;
+  const STOP=/^(ke|ka|ki|ko|se|pe|par|mein|me|share|shares|rate|tax|div|dividend|mila|mile|liye|diye|buy|sell|kal|aaj|and|aur|the|of|at|rs|pkr|hazar|hazaar|lakh|sau|broker|cash|deposit|bheje|beche|bechay|khareede|kharide|khareeda|bought|sold|charges|fee|withdraw)$/i;
+  const cand=toks.find(t=>/^[a-z]{2,8}$/i.test(t)&&!STOP.test(t));return cand?cand.toUpperCase():''}
+function parseInvLocal(text){const out=[];const lines=String(text).split(/\n/);if(lines.some(l=>BRKRE.test(l))){for(const l of lines){const b=brokerLine(l);if(b)out.push(b)}if(out.length)return out}let s=String(text).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/(\d),(?=\d{3})/g,'$1');
+  const parts=s.split(/\n|[;،]|,(?!\d)|\s+aur\s+|\s+اور\s+|\s+phir\s+|\s+پھر\s+|\s+and\s+/i).map(x=>x.trim()).filter(Boolean);
+  for(const p of parts){const low=p.toLowerCase();const toks=low.replace(/(?<!\d)\.|\.(?!\d)|[,،!?؟]/g,' ').replace(/@/g,' @ ').split(/\s+/).filter(Boolean);const has=re=>re.test(low);
+    const nums=[];for(let i=0;i<toks.length;i++){let v=numOf(toks[i],true),j=i+1;if(v==null&&MULW[toks[i]]){v=1;j=i}if(v==null)continue;let amt=v;while(j<toks.length&&MULW[toks[j]]){amt*=MULW[toks[j]];j++;const nx=j<toks.length&&!/^\d/.test(toks[j])?numOf(toks[j],true):null;if(j>i+1&&nx!=null&&nx<amt&&!MULW[toks[j]]){const m2=j+1<toks.length&&MULW[toks[j+1]];if(!m2){amt+=nx;j++}}}nums.push({v:amt,i,end:j});i=j-1}
+    if(!nums.length)continue;
+    const type=has(/div|ڈیویڈنڈ|ڈیوڈنڈ|منافع/)?'dividend':has(/bech|بیچ|sell|sold|فروخت/)?'sell':has(/khareed|kharid|kharee|خرید|buy|bought|purchase/)?'buy':has(/nikal|نکال|withdraw|wapas le/)?'withdraw':has(/charges|fee|فیس|cgt/)?'fee':has(/deposit|jama|جمع|bhej|بھیج|dale|ڈالے|transfer/)?'deposit':(nums.length>=2?'buy':'deposit');
+    const near=(n,re,dir)=>{const t=dir<0?toks[n.i-1]:toks[n.end];return !!t&&re.test(t)};
+    const used=new Set();const take=f=>{const n=nums.find(x=>!used.has(x)&&f(x));if(n)used.add(n);return n};
+    const tax=take(n=>near(n,/^(tax|ٹیکس|wht|cgt)$/i,-1));const ch=take(n=>near(n,/^(commission|charges|کمیشن)$/i,-1));
+    let qty=take(n=>near(n,/^(share|shares|شیئر|شیئرز|شئیر|عدد|qty)$/i,1));
+    let rate=take(n=>near(n,/^(@|rate|ریٹ|at|pe|par|پر|پہ)$/i,-1)||(near(n,/^(pe|par|پر|پہ|rupay|rupees|روپے)$/i,1)));
+    const rest=nums.filter(n=>!used.has(n));
+    const e={type,date:has(/\bkal\b|(^|\s)کل(\s|$)/)?addDays(today(),-1):today(),sym:'',qty:0,rate:0,amount:0,charges:ch?ch.v:0,tax:tax?tax.v:0,note:String(p).slice(0,80)};
+    if(type==='buy'||type==='sell'){if(!qty)qty=rest.shift();if(!rate)rate=rest.shift();e.qty=qty?qty.v:0;e.rate=rate?rate.v:0;e.amount=Math.round(e.qty*e.rate*100)/100;e.sym=guessSym(low,toks)}
+    else{const a=rest.sort((x,y)=>y.v-x.v)[0]||qty||rate;e.amount=a?a.v:0;if(type==='dividend')e.sym=guessSym(low,toks)}
+    out.push(e)}
+  return out}
+const invValid=e=>(e.type==='buy'||e.type==='sell')?!!(e.sym&&e.qty>0&&e.rate>0):e.type==='dividend'?!!(e.sym&&e.amount>0):e.amount>0;
+async function parseClaudeInv(text){const known=[...new Set(INV().trades.map(t=>t.sym).filter(Boolean))];
+  const v=await SAMPLE.json(`Turn a Pakistani investor's spoken note (Urdu, Roman Urdu or English, may contain speech-recognition mistakes) about PSX share trades into JSON only: {"entries":[{"type":"buy|sell|dividend|deposit|withdraw|fee","sym":"PSX ticker in capitals or empty","qty":number,"rate":number,"amount":number,"tax":number,"charges":number,"date":"YYYY-MM-DD"}]}. Today is ${today()}. "kal" = yesterday. hazar=1000, lakh=100000. deposit = money sent to the broker. For dividend, amount is before tax. Use a ticker from this list when the note means one of them: ${JSON.stringify(known)}; otherwise the official PSX ticker. Note: <<${text}>>`,{modelTier:'quick'});
+  return (v&&v.entries||[]).map(x=>{const e={type:INVT[x.type]?x.type:'buy',date:/^\d{4}-\d\d-\d\d$/.test(x.date||'')?x.date:today(),sym:String(x.sym||'').toUpperCase().slice(0,10),qty:+x.qty||0,rate:+x.rate||0,amount:+x.amount||0,charges:+x.charges||0,tax:+x.tax||0,note:text.slice(0,80)};if((e.type==='buy'||e.type==='sell')&&!e.amount)e.amount=Math.round(e.qty*e.rate*100)/100;return e})}
+const invPreview=(e,i)=>{const bad=!invValid(e);const out=['buy','withdraw','fee'].includes(e.type);return `<div class="tx ${out?'m':'p'}" style="${bad?'outline:2px solid var(--red)':''}">${e.sym?symBadge(e.sym):`<span class="av">${ic('coins')}</span>`}<span class="grow"><div class="t">${INVT[e.type]}${e.sym?' · '+esc(e.sym):''}</div><div class="s">${e.qty?f2(e.qty)+' @ '+f2(e.rate)+' · ':''}${esc(dLabel(e.date))}${e.tax?' · tax '+f0(e.tax):''}${bad?' · missing details, tap edit':''}</div></span><span class="r"><div class="a num">${f0(e.amount)}</div><div style="display:flex;gap:2px;justify-content:flex-end"><button class="icb" style="width:36px;height:36px" data-act="vedit" data-i="${i}" aria-label="Edit">${ic('edit','mut')}</button><button class="icb" style="width:36px;height:36px" data-act="vdel" data-i="${i}" aria-label="Remove">${ic('x','mut')}</button></div></span></div>`};
+

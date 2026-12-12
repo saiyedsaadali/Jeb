@@ -1,0 +1,9 @@
+// Loads a Jeb html file in jsdom and returns the window. Usage: require('./load')(path)
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
+module.exports=async function(file,opt={}){let html=fs.readFileSync(file,'utf8');const i=html.lastIndexOf('applyZoom();applyTheme();');if(i<0)throw new Error('hook point not found');html=html.slice(0,i)+'window.__ev=function(s){return eval(s)};'+html.slice(i);const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e&&e.message||e)));vc.on('error',e=>errs.push('console.error '+e));vc.on('jsdomError',e=>errs.push('JE '+(e.detail&&e.detail.stack||e.stack)));
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:opt.url||'https://saiyedsaadali.github.io/Jeb/',virtualConsole:vc,beforeParse(w){
+    w.addEventListener('error',e=>errs.push('WE '+e.message+' @'+e.lineno));w.fetch=async(...a)=>{if(w.__fetch)return w.__fetch(...a);throw new Error('offline')};w.matchMedia=w.matchMedia||(()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}}));
+    w.scrollTo=()=>{};for(const n of ['q','k'])if(!(n in w.HTMLFormElement.prototype))Object.defineProperty(w.HTMLFormElement.prototype,n,{configurable:true,get(){return this.elements.namedItem(n)}});w.requestAnimationFrame=f=>setTimeout(f,0);w.cancelAnimationFrame=clearTimeout;w.HTMLElement.prototype.scrollIntoView=function(){};w.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};w.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};
+    if(opt.lang)w.localStorage.setItem('hk_lang',opt.lang);if(opt.today){const RD=w.Date;const T=new RD(opt.today+'T10:00:00').getTime();w.Date=class extends RD{constructor(...a){if(!a.length)super(T);else super(...a)}static now(){return T}};}
+  }});
+  await new Promise(r=>setTimeout(r,300));dom.errs=errs;dom.ev=s=>dom.window.__ev(s);return dom}

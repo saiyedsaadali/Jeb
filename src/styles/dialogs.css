@@ -1,0 +1,20 @@
+
+.dlgw{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:grid;place-items:center;padding:20px}
+.dlg{background:var(--card);border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg h3{font-size:19px;margin-bottom:6px}
+.dlg .acts{display:flex;gap:10px;margin-top:20px}.dlg .acts .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:light-dark(#16201f,#e6eeee);color:light-dark(#fff,#16201f);padding:12px 18px;border-radius:12px;z-index:70;font-size:15px;max-width:90vw;text-align:center}
+.lock{position:fixed;inset:0;background:var(--brand);color:#fff;z-index:80;display:grid;place-items:center;text-align:center}
+.lock .pins{display:flex;gap:14px;justify-content:center;margin:20px 0 28px}
+.lock .pins i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}.lock .pins i.f{background:#fff}
+.lock .kp{display:grid;grid-template-columns:repeat(3,72px);gap:16px}
+.lock .kp button{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font:600 26px Sora,sans-serif}
+.lock.shake .pins{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.langpick{position:fixed;inset:0;z-index:95;background:linear-gradient(160deg,#3b2a5a,#ee6a50);display:grid;place-items:center;padding:24px;color:#fff;text-align:center}
+.lpbox{width:min(380px,100%)}.lplogo{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center;margin:0 auto 14px}.lplogo .ic{width:34px;height:34px}
+.langpick h2{font:700 22px Sora,sans-serif;margin:0 0 6px}.lpq{opacity:.9;margin:0 0 22px;line-height:1.5}
+.langpick button{display:block;width:100%;text-align:start;background:#fff;color:#1f1729;border-radius:16px;padding:16px 18px;margin-top:12px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.langpick button b{display:block;font:700 18px Sora,sans-serif}.langpick button small{color:#8a8195;font-size:13px}.lpn{opacity:.8;font-size:12.5px;margin-top:22px}
+.pgh{grid-column:1/-1;font:700 12px Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:-6px;text-align:start;padding-left:4px}
+.cgch{margin:-4px 0 12px}.cgch button{min-height:32px;font-size:12.5px;padding:0 12px}

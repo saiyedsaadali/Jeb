@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3b2a5a">
+<title>Jeb · Apna Hisaab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400&display=swap" rel="stylesheet">
+<!-- @style styles/base.css -->
+<!-- @style styles/theme-polish.css id="polish" -->
+
+<!-- @style styles/rows-tables.css -->
+
+<!-- @style styles/guide-steps.css -->
+
+<!-- @style styles/help.css -->
+
+<!-- @style styles/chat-mic.css -->
+
+<!-- @style styles/buttons-fixes.css -->
+
+<!-- @style styles/excel-row.css -->
+</head>
+<body>
+<!-- @part parts/icons.svg -->
+
+<!-- @style styles/topbar.css -->
+<div id="app">
+<header class="top">
+  <div class="topbar"><button class="icb" data-act="settings" aria-label="Settings"><svg class="ic"><use href="#i-menu"/></svg></button><h1 id="ttl">Jeb</h1><span class="tbr"><button class="icb tipb" data-act="tips" aria-label="Tips"><svg class="ic"><use href="#i-bulb"/></svg></button><button class="icb" data-act="mic" aria-label="Voice entry"><svg class="ic"><use href="#i-mic"/></svg></button></span></div>
+  <div class="months" id="months"></div>
+</header>
+
+<!-- @style styles/home-cards.css -->
+<div id="scroller"><div class="zin"><div class="band"></div><main id="view"></main></div></div>
+
+<!-- @style styles/nav.css -->
+<nav class="nav"><div>
+  <b class="navbrand"><svg class="ic"><use href="#i-wallet"/></svg>Jeb</b>
+  <button data-act="tab" data-t="home"><svg class="ic"><use href="#i-home"/></svg>Summary</button>
+  <button data-act="tab" data-t="money"><svg class="ic"><use href="#i-money"/></svg>Wallets</button>
+  <button class="fab" data-act="addtx" aria-label="Add transaction"><span><svg class="ic"><use href="#i-plus"/></svg></span><i class="fabt">New Entry</i></button>
+  <button data-act="chat"><svg class="ic"><use href="#i-chat"/></svg>Jeb AI</button>
+  <button data-act="tab" data-t="insights"><svg class="ic"><use href="#i-chart"/></svg>Reports</button>
+</div></nav>
+</div>
+<div class="invapp" id="invapp" hidden>
+  <header class="top"><div class="topbar"><button class="icb" data-act="settings" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 style="text-align:center"><small>Jeb</small>Invest</h1><span class="tbr"><button class="icb" data-act="invrefresh" aria-label="Refresh rates and data"><svg class="ic"><use href="#i-refresh"/></svg></button><button class="icb" data-act="invmic" aria-label="Voice trade"><svg class="ic"><use href="#i-mic"/></svg></button></span></div><div class="months" id="imonths"></div></header>
+  <div class="scr" id="iscroll"><div class="zin"><div class="band"></div><main id="iview"></main></div></div>
+  <nav class="nav"><div>
+    <b class="navbrand"><svg class="ic"><use href="#i-trend"/></svg>Jeb Invest</b>
+    <button data-act="itab" data-t="port"><svg class="ic"><use href="#i-coins"/></svg>Portfolio</button>
+    <button data-act="itab" data-t="ana"><svg class="ic"><use href="#i-trend"/></svg>Analytics</button>
+    <button class="fab" data-act="invadd" aria-label="New trade"><span><svg class="ic"><use href="#i-plus"/></svg></span><i class="fabt">New trade</i></button>
+    <button data-act="itab" data-t="dash"><svg class="ic"><use href="#i-chart"/></svg>Hisaab</button>
+    <button data-act="itab" data-t="trades"><svg class="ic"><use href="#i-hist"/></svg>Trades</button>
+  </div></nav>
+</div>
+<div class="invapp trvapp" id="trvapp" hidden>
+  <header class="top"><div class="topbar"><button class="icb" data-act="settings" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 style="text-align:center"><small>Jeb</small>Travel</h1><span class="icb" aria-hidden="true"></span></div></header>
+  <div class="scr"><div class="zin"><div class="band"></div><main id="tview"></main></div></div>
+</div>
+<div class="invapp plotapp" id="plotapp" hidden>
+  <header class="top"><div class="topbar"><button class="icb" data-act="settings" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 style="text-align:center"><small>Jeb</small>Plots</h1><button class="icb" data-act="plotadd" aria-label="Plot add"><svg class="ic"><use href="#i-plus"/></svg></button></div></header>
+  <div class="scr"><div class="zin"><div class="band"></div><main id="pview"></main></div></div>
+</div>
+<div class="invapp goldapp" id="goldapp" hidden>
+  <header class="top"><div class="topbar"><button class="icb" data-act="settings" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 style="text-align:center"><small>Jeb</small>Gold</h1><button class="icb" data-act="goldrate" aria-label="Gold rate"><svg class="ic"><use href="#i-edit"/></svg></button></div></header>
+  <div class="scr"><div class="zin"><div class="band"></div><main id="gview"></main></div></div>
+</div>
+<div class="invapp cmtapp" id="cmtapp" hidden>
+  <header class="top"><div class="topbar"><button class="icb" data-act="settings" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 style="text-align:center"><small>Jeb</small>Committee</h1><button class="icb" data-act="cmtadd" aria-label="Committee add"><svg class="ic"><use href="#i-plus"/></svg></button></div></header>
+  <div class="scr"><div class="zin"><div class="band"></div><main id="cview"></main></div></div>
+</div>
+<div class="invapp rentapp" id="rentapp" hidden>
+  <header class="top"><div class="topbar"><button class="icb" data-act="settings" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 style="text-align:center"><small>Jeb</small>Kiraya</h1><button class="icb" data-act="rentadd" aria-label="Add house"><svg class="ic"><use href="#i-plus"/></svg></button></div></header>
+  <div class="scr"><div class="zin"><div class="band"></div><main id="rview"></main></div></div>
+</div>
+<div class="jblock" id="jblock" hidden></div>
+<!-- @style styles/committee.css -->
+
+
+<!-- @style styles/plots.css -->
+<!-- @style styles/desktop.css -->
+<div id="sheets"></div>
+
+<!-- @style styles/dialogs.css -->
+<!-- @style styles/build6.css -->
+<div id="dlgs"></div>
+
+<script>
+<!-- @scripts -->
+</script>
+</body>
+</html>

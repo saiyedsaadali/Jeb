@@ -1,0 +1,24 @@
+
+/* rows: tap selects the whole row (no text selection) + options menu; tables/lists get filter + sort (saad 2026-12-08) */
+.tx,.li,.list,.stbl tbody tr,.tt tbody tr,.gt tbody tr,.psch tbody tr,.card.row,.hrow,.wrow,.drow,.zrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tx.rowsel,.li.rowsel,tr.rowsel>td,.card.rowsel{background:color-mix(in srgb,var(--brand2) 16%,var(--card))!important;transition:background .15s}
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tw>table{min-width:100%}
+.dpt td{white-space:nowrap}.dpt td:first-child{white-space:normal}.dpt td small{color:var(--mut);font-size:11px;margin-left:3px}
+th.gxs{cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none}
+th.gxs::after{content:"\2195";opacity:.35;margin-inline-start:4px;font-size:.85em}
+th.gxs[data-dir=asc]::after{content:"\2191";opacity:1;color:var(--brand2)}th.gxs[data-dir=desc]::after{content:"\2193";opacity:1;color:var(--brand2)}
+.gxbar{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
+.gxbar input,.gxbar select{min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:14px}
+.gxbar input{flex:1;min-width:0}.gxbar select{flex:none;max-width:52%}
+.gxbar .gxn{flex:none;font-size:12px;color:var(--mut)}
+.gxhide{display:none!important}
+.rmw{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.28);animation:rmf .15s ease-out}
+.rm{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:6px;animation:rmu .22s cubic-bezier(.22,.8,.24,1)}
+.rm .rmh{padding:10px 12px 9px;font-weight:700;font-size:14px;color:var(--mut);border-bottom:1px solid var(--rowline);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm button{display:flex;gap:12px;align-items:center;width:100%;min-height:50px;padding:0 12px;font-size:16px;border-radius:12px;text-align:start;background:none;color:inherit}
+.rm button:hover,.rm button:focus-visible{background:var(--chip)}
+.rm button.d{color:#e5484d}.rm button .ic{flex:none;opacity:.8}
+.rm .rmc{justify-content:center;font-weight:700;margin-top:6px;background:var(--chip)}
+@keyframes rmf{from{opacity:0}}@keyframes rmu{from{transform:translateY(30px);opacity:.3}}
+@media(min-width:900px){.rmw{background:rgba(0,0,0,.08)}.rm{left:auto;right:auto;bottom:auto;width:280px;margin:0;animation:rmf .12s}.rm button{min-height:42px;font-size:15px}}

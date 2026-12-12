@@ -1,0 +1,5 @@
+
+.xlrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.xlrow button{padding:7px 12px;border-radius:99px;background:var(--chip);color:var(--ink);font:700 12.5px "Nunito Sans",sans-serif}.xlrow button.on{background:var(--brand2);color:#fff}
+.xlst{margin-top:8px;font-size:12px}
+.xli .fl{font-size:22px;width:34px;text-align:center;flex:none}
+html[dir=rtl] .tx,html[dir=rtl] .hrow,html[dir=rtl] .li{text-align:start}

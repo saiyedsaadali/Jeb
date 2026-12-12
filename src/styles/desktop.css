@@ -1,0 +1,70 @@
+
+/* ---------- desktop layout (wide screens, 2026-12-08): side menu, wide two-column pages, sheets open as a side panel ---------- */
+.navbrand,.fabt{display:none}
+@media (min-width:900px){
+  #app{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .invapp:not([hidden]):has(> .nav){display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #app>header.top,.invapp>header.top{grid-column:2;grid-row:1}
+  #app>#scroller,.invapp>.scr{grid-column:2;grid-row:2}
+  #app>.nav,.invapp>.nav{grid-column:1;grid-row:1/span 2;border-top:0;border-right:1px solid var(--line);box-shadow:none;padding:0;overflow-y:auto}
+  .nav>div{max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:18px 14px}
+  .nav .navbrand{display:flex;align-items:center;gap:10px;padding:6px 12px 14px;font:800 20px Sora,sans-serif;color:var(--ink)}
+  .nav .navbrand .ic{width:26px;height:26px;color:var(--brand2)}
+  .nav button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:600;text-align:start}
+  .nav button:hover{background:var(--chip)}
+  .nav button.on{background:color-mix(in srgb,var(--brand2) 13%,transparent)}
+  .nav .fab{order:-1;align-self:stretch;justify-content:center;margin:2px 0 14px;background:var(--brand2);color:#fff;font:700 15px Sora,sans-serif;box-shadow:0 8px 18px -8px color-mix(in srgb,var(--brand2) 60%,transparent)}
+  .nav .fab:hover{background:var(--brand2);filter:brightness(1.06)}
+  .nav .fab span{width:auto;height:auto;margin:0;background:none;box-shadow:none;display:inline-grid}
+  .nav .fab .ic{width:22px;height:22px}
+  .nav .fabt{display:inline;font-style:normal}
+  .nav .navbrand{order:-2}
+  .topbar,.months{max-width:1120px}
+  main{max-width:1120px;padding-left:28px;padding-right:28px}
+  :is(#view,.swghost)[data-tab=home],:is(#view,.swghost)[data-tab=money]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
+  :is(#view,.swghost)[data-tab=home]>*,:is(#view,.swghost)[data-tab=money]>*{grid-column:1;min-width:0}
+  :is(#view,.swghost)[data-tab=home]>.sec,:is(#view,.swghost)[data-tab=money]>.sec{grid-column:2;grid-row:1/span 30;padding-top:30px}
+  :is(#view,.swghost)[data-tab=money]>.sec{padding-top:66px}
+  :is(#view,.swghost)[data-tab=insights]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+  :is(#view,.swghost)[data-tab=insights]>*{min-width:0}
+  :is(#view,.swghost)[data-tab=insights]>:first-child{grid-column:1/-1}
+  .acard{width:190px}.acard.all{width:250px}
+  /* sheets (Menu, forms, lists) = panel on the right, page stays visible behind */
+  .sheet{left:auto;width:min(620px,100vw);border-left:1px solid var(--line);box-shadow:-30px 0 70px -24px rgba(0,0,0,.45);animation:sidein .24s ease-out}
+  #sheets:has(.sheet)::before{content:'';position:fixed;inset:0;z-index:29;background:rgba(12,8,22,.36);animation:fadein .2s}
+  .shead .topbar{max-width:none}
+}
+@keyframes sidein{from{transform:translateX(60px);opacity:.3}}
+@keyframes fadein{from{opacity:0}}
+
+/* ---------- build 6 (2026-12-12): every app uses the full width on a computer ---------- */
+.hgrid{display:block}
+@media (min-width:900px){
+  /* apps without a side menu (Gold, Travel, Plots, Committee, Rent) already get the wide main; keep forms readable */
+  .tabs4,.amt,.radios{max-width:760px}
+  .sheet.wide .sbody{max-width:860px}
+  /* stock lists and holdings in two columns */
+  .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start}
+  .hgrid>.hrow{margin-top:10px}
+  #iview .card .hgrid>.hrow{border-bottom:1px solid var(--line)}
+  /* invest summary + segment row side by side with roomy cards */
+  #iview>.card,#iview>.sumc{border-radius:22px}
+  /* filters panel: chips in a wider grid, sort stays at the end */
+  .mfpanel .mfrow{flex-wrap:wrap}
+  .mfscroll{overflow:visible;flex-wrap:wrap}
+  /* planner and yearly events: cards in two columns */
+  .plgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .plit{max-width:none}
+  /* sheets that hold big content (stock page, planner, refresh) get more room */
+  .sheet.wide{width:min(900px,100vw)}
+  /* bigger hover feedback for mouse users */
+  .hrow:hover,.li:hover{background:color-mix(in srgb,var(--brand2) 6%,var(--card))}
+  .chipx:hover{filter:brightness(1.05)}
+  /* tips popup sits bottom right instead of across the screen */
+  .tippop{left:auto;right:24px;bottom:24px;max-width:380px;margin:0}
+}
+@media (min-width:1400px){
+  .topbar,.months{max-width:1280px}
+  main{max-width:1280px}
+  .hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

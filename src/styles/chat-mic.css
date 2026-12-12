@@ -1,0 +1,4 @@
+
+.chf .chmic{flex:none;width:48px;padding:0}.chf .chmic.rec{background:#e5484d;color:#fff;border-color:#e5484d;animation:recp 1s infinite}
+@keyframes recp{50%{box-shadow:0 0 0 6px rgba(229,72,77,.25)}}
+.sheet.fromleft{animation:fromleft .26s cubic-bezier(.22,.8,.24,1)}@keyframes fromleft{from{transform:translateX(-100%)}}
